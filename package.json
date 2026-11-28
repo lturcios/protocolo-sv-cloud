@@ -10,7 +10,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "eslint . --max-warnings=0 && depcruise apps packages scripts --config .dependency-cruiser.cjs && prettier --check .",
+    "lint": "eslint . --max-warnings=0 && depcruise apps packages scripts --config .dependency-cruiser.cjs && prettier --check . && node scripts/check-legal-constants.mjs",
     "format": "prettier --write .",
     "prepare": "husky",
     "typecheck": "turbo run typecheck",
