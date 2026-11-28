@@ -22,6 +22,9 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - S15 [E02-T04] Nacido 1990-03-16, a 2026-03-15 → "treinta y cinco años"; a 2026-03-16 → "treinta y seis años".
 - S16 [E02-T05] "01234567-8" → "cero uno dos tres cuatro cinco seis siete guion ocho".
 - S17 [E02-T05] `folioToWords(22)` → "VEINTIDÓS"; `folioToWords(100)` → "CIEN".
+- S18 [E02-T06] Todos los casos del CSV pasan.
+- S19 [E02-T06] El README documenta la API y las opciones con ejemplos.
+- S20 [E02-T06] DoD específica: si un caso del CSV parece incorrecto, no lo cambies: anótalo y pregunta a Luis.
 
 ## Tasks
 
@@ -30,6 +33,7 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - [x] E02-T03 · S8-S12 · ruta: packages/num-letras/src/money.ts (inline) · commit: 70250fb
 - [x] E02-T04 · S13-S15 · ruta: packages/num-letras/src/dates.ts (inline) · commit: e4929b2
 - [x] E02-T05 · S16-S17 · ruta: packages/num-letras/src/documents.ts (inline) · commit: d78c2f8
+- [x] E02-T06 · S18-S20 · ruta: packages/num-letras/src/casos.test.ts, README (inline) · commit: b5c7cc4
 
 ## Log
 
@@ -60,3 +64,7 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - L25 2026-11-28 E02-T05 RED: `pnpm --filter @psv/num-letras test` con stubs → 22 failed | 171 passed (193); fallan todas las nuevas.
 - L26 2026-11-28 E02-T05 GREEN: `src/documents.ts` → 193 passed; líneas 100 % (120/120); typecheck limpio. Las 3 filas `digits` y las 5 `folio` del CSV pasan.
 - L27 2026-11-28 E02-T05 VERIFY: `pnpm -w verify` → 21/21. S16 CUMPLE (test "S16: \"01234567-8\" digit by digit with \"guion\"") · S17 CUMPLE (test "S17: 22 → \"VEINTIDÓS\"; 100 → \"CIEN\""). Propiedad (500 casos): una palabra por carácter y cada dígito igual a `toWords`. Los errores no repiten el documento (probado). DONE: commit d78c2f8. Tamaño S: sin dod-verifier.
+- L28 2026-11-28 E02-T06 tarea original: "Objetivo: prueba que recorre `fixtures/num-letras/casos.csv` (100% en verde) + README del paquete. Por qué: FR-LET-05; casos acordados con Luis. Refs: FR-LET-05. Pasos sugeridos: parser CSV simple (función, entrada JSON, esperado). Verificación: `pnpm --filter @psv/num-letras test`"
+- L29 2026-11-28 E02-T06 decisiones: (a) Excepción a test-first: la prueba recorre comportamiento ya implementado (T01–T05), así que no hay RED real. Para que pueda fallar de verdad: cuenta todas las líneas de datos del archivo (70) y exige que cada una se ejecute, y falla ante una función u opción desconocida (no se ignora nada en silencio). (b) El CSV real usa `entrada` en texto plano (no JSON) y opciones `clave=valor`, como dice fixtures/num-letras/README.md; se sigue ese formato. (c) Las pruebas por función de T01–T05 se mantienen; esta es la prueba única de FR-LET-05.
+- L30 2026-11-28 E02-T06 evidencia: `src/casos.test.ts` recorre las 70 filas (toWords 39, money 8, date 5, time 6, age 4, digits 3, folio 5) → 3 passed. Comprobación de que puede fallar: con una copia alterada del CSV (`folio;22;;VEINTIDOS`) la prueba falla con "line 69 folio(22): \"VEINTIDÓS\" ≠ \"VEINTIDOS\""; luego se restauró el CSV (`git diff` vacío). README: tabla de la API con entradas, opciones y ejemplos, más la sección "Casos de referencia" con la regla de no editar casos sin Luis. En la tabla, las barras `|` dentro de las celdas rompían el Markdown; se cambiaron por "o".
+- L31 2026-11-28 E02-T06 VERIFY: `pnpm -w verify` → 21/21; num-letras 196 passed, líneas 100 % (120/120). S18 CUMPLE (test "S18: every case passes (100 %)") · S19 CUMPLE (README §API y secciones por función) · S20 CUMPLE (ningún caso del CSV parece incorrecto; no se modificó ninguno). DONE: commit b5c7cc4. Última tarea de E02: se lanza la revisión de cierre.
