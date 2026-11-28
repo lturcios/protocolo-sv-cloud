@@ -25,7 +25,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
 | E01-T01 | Tipos, enums y aritmética de posiciones · M | E00-T03 | DONE | 2026-11-28 | e46035a |   |
-| E01-T02 | Parámetros de reglas legales · S | E01-T01 | TODO |   |   |   |
+| E01-T02 | Parámetros de reglas legales · S | E01-T01 | DONE | 2026-11-28 | aa559bc |   |
 | E01-T03 | Cálculo de plazos del libro · M | E01-T02 | TODO |   |   |   |
 | E01-T04 | Validación de DUI y generador de pruebas · S | E01-T01 | TODO |   |   |   |
 | E01-T05 | Catálogo de errores de dominio · S | E01-T01 | TODO |   |   |   |
