@@ -72,6 +72,25 @@ computeBookDeadlines({ authorizedAt: '2026-09-21', exhaustedAt: '2027-03-10', cl
 
 Fechas inválidas, `exhaustedAt` anterior a `authorizedAt` o un feriado mal formado lanzan `RangeError`.
 
+## DUI (DR-060, FR-CLI-01 CA1)
+
+Verificador: cada uno de los 8 dígitos por los pesos 9, 8, 7, 6, 5, 4, 3, 2; `v = (10 - (suma mod 10)) mod 10`. El algoritmo es de uso público y está pendiente de confirmar con DUI reales (advertencia en docs/07): un DUI inválido genera advertencia, no bloqueo. Nunca registres un DUI en logs (docs/11).
+
+| Export | Qué hace |
+| --- | --- |
+| `normalizeDui(input)` | Quita espacios y guiones: `'0123 4567-8'` → `'01234567-8'`; `null` si no quedan 9 dígitos. No revisa el verificador. |
+| `isValidDui(dui)` | `true` si tiene el formato exacto `########-#` y el verificador coincide. |
+| `formatDui(digits)` | `'012345678'` → `'01234567-8'`; `RangeError` si no son exactamente 9 dígitos. |
+| `duiCheckDigit(first8)` | Dígito verificador de los primeros 8 dígitos. |
+
+Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par; p. ej. `00000000-0` y `05000000-0` son ambos válidos).
+
+## Datos de prueba (`@psv/domain/testing`)
+
+Solo para pruebas y fixtures; el código de producción no lo importa.
+
+- `fakeDui(seed)`: DUI ficticio y determinista con verificador válido, en el rango `9#######-#`. Los DUI actuales empiezan con 0, así que es poco probable que coincida con una persona real (no es garantía).
+
 ## Errores de dominio (docs/17)
 
 `DomainError(code, details?)` toma del catálogo `DOMAIN_ERRORS` (`src/errors.ts`) la clave i18n del mensaje y el estado HTTP sugerido. `details` nunca lleva datos personales. Por ahora el catálogo tiene solo el área `RULE`; E01-T05 agrega las demás.

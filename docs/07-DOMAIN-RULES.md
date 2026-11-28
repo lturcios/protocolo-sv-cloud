@@ -73,6 +73,8 @@ Notas de cómputo de plazos (`computeBookDeadlines`, E01-T03):
 | DR-062 | La edad se expresa a la fecha del otorgamiento | Práctica | Alta | `ageAt(birthDate, grantedAt)` |
 | DR-063 | Una persona jurídica comparece por medio de su representante, cuya personería se relaciona en el instrumento | Práctica | Alta | `Representation.personeriaText` reutilizable |
 
+> **Advertencia (DR-060, E01-T04):** el algoritmo del dígito verificador es de uso público y no está confirmado con una fuente oficial. Debe validarse con 5 DUI reales anonimizados cuando Luis pueda (no bloquea). Mientras tanto, un DUI que no pasa la validación genera advertencia, no bloqueo. Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par); el verificador no detecta todos los errores de digitación.
+
 ## G. Letras (detalle para `@psv/num-letras`)
 
 | ID | Regla | Ejemplo |
