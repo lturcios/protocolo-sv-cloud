@@ -36,6 +36,16 @@
 - `pnpm -w lint` revisa todo el monorepo desde la raíz: ESLint (config compartida en `@psv/config/eslint`, typescript-eslint `strict` + `stylistic`), dependency-cruiser (`.dependency-cruiser.cjs`, reglas de dependencia de docs/04 §2) y `prettier --check`.
 - Restricciones por área: `packages/layout-engine` no puede usar `document`, `window`, `Buffer`, `process` ni importar `fs`/`path` (ADR-0001); `apps/web/src/features/sheet-view` no puede usar `measureText` ni `getBoundingClientRect` (ADR-0001); `apps/web/src/features/**/*.tsx` no puede tener texto JSX literal fuera de pruebas (ADR-0007).
 - Prettier (`printWidth` 100, comillas simples, `trailingComma: all`) formatea código y configuración. Ignora a propósito los `*.md` (especificación escrita a mano), `.claude/` y `fixtures/` (datos de prueba cuyos bytes no deben cambiar). `pnpm format` aplica el formato.
+- Solo los archivos de configuración de herramientas de un paquete (`*.config.ts`, p. ej. `vitest.config.ts`) pueden importar `@psv/config`; el código de `src/` de los paquetes no.
+
+## Pruebas (Vitest)
+- Cada paquete con pruebas tiene `vitest.config.ts` con el preset compartido y su umbral de cobertura de líneas de NFR-MAINT-01:
+  ```ts
+  import { definePsvVitestConfig } from '@psv/config/vitest';
+  export default definePsvVitestConfig({ coverageLines: 95 });
+  ```
+- Script del paquete: `"test": "vitest run"`. La cobertura (v8, reportes `text` y `json-summary`) corre siempre, así que `pnpm -w test` falla si un paquete baja de su umbral. El preset exige `coverageLines`.
+- Un paquete agrega el script `test` solo cuando ya tiene pruebas; Vitest falla si no encuentra ninguna.
 
 ## Documentación
 - En español. Cada paquete tiene `README.md` con propósito, API pública, ejemplos y cómo probar.

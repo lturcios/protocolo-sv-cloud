@@ -1,4 +1,7 @@
 // Package dependency rules from docs/04 §2, checked by `pnpm -w lint`.
+
+// Tooling config files (vitest.config.ts, etc.) may import @psv/config; package source may not.
+const TOOLING_CONFIG = '(^|/)[^/]+\\.config\\.(ts|mts|js|mjs|cjs)$';
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -13,14 +16,14 @@ module.exports = {
       name: 'leaf-packages-no-internal-deps',
       severity: 'error',
       comment: 'domain, num-letras, calc and fonts depend on no internal package (docs/04 §2).',
-      from: { path: '^packages/(domain|num-letras|calc|fonts)/' },
+      from: { path: '^packages/(domain|num-letras|calc|fonts)/', pathNot: TOOLING_CONFIG },
       to: { path: '^packages/', pathNot: '^packages/$1/' },
     },
     {
       name: 'layout-engine-allowed-deps',
       severity: 'error',
       comment: 'layout-engine may only depend on domain and fonts (docs/04 §2).',
-      from: { path: '^packages/layout-engine/' },
+      from: { path: '^packages/layout-engine/', pathNot: TOOLING_CONFIG },
       to: { path: '^packages/', pathNot: '^packages/(layout-engine|domain|fonts)/' },
     },
     {
@@ -34,14 +37,14 @@ module.exports = {
       name: 'pdf-renderer-allowed-deps',
       severity: 'error',
       comment: 'pdf-renderer may only depend on layout-engine, domain and fonts (docs/04 §2).',
-      from: { path: '^packages/pdf-renderer/' },
+      from: { path: '^packages/pdf-renderer/', pathNot: TOOLING_CONFIG },
       to: { path: '^packages/', pathNot: '^packages/(pdf-renderer|layout-engine|domain|fonts)/' },
     },
     {
       name: 'api-contract-allowed-deps',
       severity: 'error',
       comment: 'api-contract may only depend on domain (docs/04 §2).',
-      from: { path: '^packages/api-contract/' },
+      from: { path: '^packages/api-contract/', pathNot: TOOLING_CONFIG },
       to: { path: '^packages/', pathNot: '^packages/(api-contract|domain)/' },
     },
     {
