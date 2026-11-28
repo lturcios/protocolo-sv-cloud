@@ -37,6 +37,24 @@ toWords(200, { gender: 'f' });    // "doscientas"
 toWords(221001, { gender: 'f' }); // "doscientas veintiún mil una"
 ```
 
+## Montos en dólares (DR-071, FR-LET-02)
+
+`moneyToWords(monto, { case?, cents?, currency? })` recibe el monto como **texto** (`"25000.50"`), nunca como número de coma flotante: `0` o un entero sin ceros a la izquierda, con 0, 1 o 2 decimales. Cualquier otra forma (más de 2 decimales, negativo, separador de miles, espacios) o un monto de 10^12 dólares o más lanza `RangeError`.
+
+```ts
+moneyToWords("25000.50", { case: "upper" });
+// "VEINTICINCO MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON 50/100"
+moneyToWords("1000000", { case: "upper" });   // "UN MILLÓN DE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA"
+moneyToWords("0.05", { case: "upper", cents: "WORDS" });
+// "CERO DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON CINCO CENTAVOS DE DÓLAR"
+moneyToWords("1.00");                            // "un dólar de los Estados Unidos de América"
+```
+
+- El entero va con apócope: "UN DÓLAR", "VEINTIÚN DÓLARES", "VEINTIÚN MIL DÓLARES". Singular solo para 1.
+- "DE DÓLARES" cuando el entero termina en millón o millones ("UN MILLÓN DE DÓLARES"; pero "UN MILLÓN QUINIENTOS MIL DÓLARES").
+- Centavos: `FRACTION` (por defecto) siempre con dos dígitos ("CON 05/100"; "5.5" son 50 centavos); `WORDS` → "CON UN CENTAVO DE DÓLAR" / "CON CINCO CENTAVOS DE DÓLAR". Sin centavos no se agrega nada.
+- En minúsculas, el nombre del país conserva sus mayúsculas: "dólares de los Estados Unidos de América".
+
 ## Cómo probar
 
 ```bash
