@@ -17,6 +17,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - S10 [E00-T02] Un archivo de prueba en `packages/domain` que importe de `apps/api` produce error de lint (prueba documentada en el Log y luego eliminada).
 - S11 [E00-T02] Un archivo en `packages/layout-engine` que use `document` produce error de lint.
 - S12 [E00-T02] Un commit sin `[EXX-TNN]` es rechazado por commitlint.
+- S13 [E00-T03] `pnpm -w test` ejecuta Vitest en todos los paquetes que tengan pruebas.
+- S14 [E00-T03] Un paquete con cobertura por debajo de su umbral hace fallar `pnpm -w test`.
 
 ## Tasks
 
@@ -24,6 +26,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [ ] E00-T10 · S4,S5 · ruta: fixtures/sheet-profiles · HUMANO (BLOCKED-HUMAN) · commit: 597d270 (plantilla)
 - [x] E00-T11 · S6,S7,S8 · ruta: .gitattributes + docs/17 · inline · commit: fffa83f
 - [x] E00-T02 · S9,S10,S11,S12 · ruta: raíz (eslint, prettier, dependency-cruiser, husky, commitlint) + packages/config + docs/17 · inline · commit: 8a0e5fe
+- [x] E00-T03 · S13,S14 · ruta: packages/config/vitest + raíz · inline · commit: a69d1b0
 
 ## Log
 
@@ -51,3 +54,10 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L22 2026-11-27 E00-T02 commitlint: `chore: no task id` → 1; `feat(api): add health endpoint [E00-T06]` → 0; `[E00-T6]` → 1; ID no al final → 1; `chore(release): v0.1.0` → 0; tipo `style` → 1; los 6 commits existentes de la rama → 0. `git commit --allow-empty -m "chore: no task id"` real → rechazado por husky commit-msg y HEAD sin cambios (S12).
 - L23 2026-11-28 E00-T02 VERIFY: `pnpm -w lint` → exit 0 (S9); `pnpm turbo run lint` → 1 tarea (`//#lint`); `pnpm -w typecheck|test|test:golden` → exit 0. Commit 8a0e5fe pasó por los hooks reales (lint-staged + commitlint). Clon limpio: `pnpm install --frozen-lockfile` → 0, `core.hooksPath=.husky/_`, `pnpm -w lint` → 0, commit sin ID → 1, commit con ID → 0. S9 CUMPLE · S10 CUMPLE · S11 CUMPLE · S12 CUMPLE. DoD específica: docs/17 §Git documenta `--no-verify` / `HUSKY=0` para emergencias. Nota: dependency-cruiser imprime un falso "globally installed" solo cuando corre desde `pnpm run`; usa el binario local y no afecta el resultado. `scripts/backlog-check.mjs` reformateado con Prettier (sin cambios de lógica; `node scripts/backlog-check.mjs` sigue OK).
 - L24 2026-11-28 E00-T02 DONE: commit 8a0e5fe. Siguiente elegible: E00-T03.
+- L25 2026-11-28 Pregunta de Luis (literal): "Solo como pregunta ¿después de cada tarea completa podrías hacer el commit de una vez para que apliques el requerimiento de incluir el ID al final? Si la respuesta es sí, no me basta con que sea sí ya, que tambien necesito que esta decisión no afecte a lo establecido en el plan". Respuesta: ya es el flujo del plan (CLAUDE.md §5 paso 8 y §7, skill psv-workflow §6, DoD T13). Cada tarea cierra con un commit de trabajo y otro de registro (STATUS/ODD con el hash), los dos con el ID; push y merge siguen siendo de Luis. No cambia el plan.
+- L26 2026-11-28 E00-T03 runner: Vitest 5.1.2 + @vitest/coverage-v8 5.1.2 (aprobados en docs/04 §5), vía `pnpm -w test` → `turbo run test`. Preset `@psv/config/vitest` → `definePsvVitestConfig({ coverageLines })`: entorno node, `src/**/*.test.{ts,tsx}`, cobertura v8 siempre activa, reportes `text` + `json-summary`, umbral de líneas (NFR-MAINT-01 mide líneas); lanza un error si falta `coverageLines`.
+- L27 2026-11-28 E00-T03 RED: paquete temporal `packages/pipeline-probe` (umbral 95) con `add.test.ts` escrito antes que el código; `add` lanza "not implemented" → `pnpm -w test` → 1 failed, exit 1.
+- L28 2026-11-28 E00-T03 GREEN: `add = a + b` → 1 passed, cobertura 100 %, exit 0. S14: se agregó `subtract` sin prueba → pruebas en verde pero "Coverage for lines (50%) does not meet global threshold (95%)", exit 1. S13: con dos paquetes de prueba (`pipeline-probe`, `pipeline-probe-b`) → "Tasks: 2 successful, 2 total"; el preset sin `coverageLines` lanza un error.
+- L29 2026-11-28 E00-T03 hallazgo y corrección: con un `vitest.config.ts` en `packages/domain`, la regla de T02 `leaf-packages-no-internal-deps` fallaba (`packages/domain/vitest.config.ts → packages/config/vitest/index.js`). Se agregó `pathNot: TOOLING_CONFIG` (`*.config.{ts,mts,js,mjs,cjs}`) en el `from` de las reglas de dependencias internas. Comprobado: el config pasa y `packages/domain/src/probe.ts → @psv/config` sigue dando error. Documentado en docs/17. (Un primer intento de editarlo con un reemplazo por regex en node corrompió el archivo, porque `$'` es un patrón especial del reemplazo; se restauró con `git restore` y se editó a mano.)
+- L30 2026-11-28 E00-T03 VERIFY: `pnpm -w lint` con los paquetes de prueba presentes → exit 0 (vitest.config.ts y las pruebas pasan lint). Paquetes de prueba eliminados → `pnpm -w lint|typecheck|test|test:golden` → exit 0. S13 CUMPLE · S14 CUMPLE. docs/17 §Pruebas documenta el uso del preset.
+- L31 2026-11-28 E00-T03 DONE: commit a69d1b0. Siguiente elegible: E00-T04.
