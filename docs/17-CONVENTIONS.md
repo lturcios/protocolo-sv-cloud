@@ -28,6 +28,7 @@
 - Commits Conventional Commits en inglés con ID: `feat(api): create protocol book endpoint [E06-T03]`.
 - Un commit por unidad de trabajo coherente; no mezclar refactor con funcionalidad.
 - Tipos permitidos: feat, fix, refactor, test, docs, chore, perf, build, ci.
+- Finales de línea: `.gitattributes` fuerza LF (`* text=auto eol=lf`) en todos los archivos de texto, sin importar el `core.autocrlf` de cada máquina, y marca como `binary` las imágenes, los PDF y las fuentes. Existe porque los golden files, las huellas sha256 del JSON canónico y `prettier --check` exigen bytes idénticos en Windows, Linux y CI. **No debe relajarse**: un archivo nuevo de tipo binario se agrega a la lista `binary` en vez de quitar la regla general.
 
 ## Documentación
 - En español. Cada paquete tiene `README.md` con propósito, API pública, ejemplos y cómo probar.
