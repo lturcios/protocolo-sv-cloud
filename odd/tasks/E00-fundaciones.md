@@ -33,7 +33,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [x] E00-T02 · S9,S10,S11,S12 · ruta: raíz (eslint, prettier, dependency-cruiser, husky, commitlint) + packages/config + docs/17 · inline · commit: 8a0e5fe
 - [x] E00-T03 · S13,S14 · ruta: packages/config/vitest + raíz · inline · commit: a69d1b0
 - [x] E00-T04 · S15,S16,S17 · ruta: infra/docker · inline · commit: 9e17074
-- [ ] E00-T05 · S18,S19 · ruta: packages/config/src/env.ts + .env.example + scripts/check-env-example.mjs · inline · commit: —
+- [x] E00-T05 · S18,S19 · ruta: packages/config/src/env.ts + .env.example + scripts/check-env-example.mjs · inline · commit: b797067, 46257ff
 
 ## Log
 
@@ -79,3 +79,6 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L40 2026-11-28 E00-T05 S18: mensaje real con el paquete compilado y un esquema tipo API sin JWT_SECRET → "EnvValidationError: Invalid environment configuration:\n  - JWT_SECRET: missing". La API todavía no existe (se crea en E00-T06, que depende de esta tarea). La prueba unitaria es la verificación que pide la ficha. **E00-T06 debe llamar `loadEnv(apiEnvSchema, process.env)` al arrancar `main.ts` y repetir S18 de punta a punta.** S18 CUMPLE (unitaria + demostración).
 - L41 2026-11-28 E00-T05 S19: Claude no puede leer `.env.example`. Se agregó `scripts/check-env-example.mjs`, que comprueba las 18 variables de la ficha, que JWT_SECRET, MFA_ENC_KEY y FILE_KEK sean `<marcadores>` y que las contraseñas de URL y S3_SECRET_KEY sean `dev_only_*`; solo imprime nombres y veredictos. Probado con archivos de prueba propios en el scratchpad: el bueno → PASS, exit 0; el malo → FAIL con 3 problemas (FILE_KEK falta, JWT_SECRET con valor, contraseña real en DATABASE_URL) sin imprimir valores, exit 1; archivo inexistente → exit 2. **Pendiente: Luis ejecuta `node scripts/check-env-example.mjs` sobre el `.env.example` real.** `.env.example` sin commitear hasta tener ese PASS.
 - L42 2026-11-28 E00-T05 VERIFY parcial: `pnpm -w lint|typecheck|test|test:golden` → exit 0; `pnpm -w build` → 1 tarea OK; `packages/config/dist` ignorado por git. README de @psv/config creado (DoD T10). Commit b797067. Estado: IN_PROGRESS hasta que Luis confirme S19.
+- L43 2026-11-28 E00-T05 S19: la primera ejecución de Luis (`node scripts/check-env-example.mjs`) dio "FAIL (3)": JWT_SECRET, MFA_ENC_KEY y FILE_KEK "must be a <marker>, not a value". El checker detectó valores en lugar de marcadores antes de cualquier commit. Luis volvió a poner los marcadores y la segunda ejecución dio "PASS (18 required variables, 3 secret markers, no real values)". S19 CUMPLE.
+- L44 2026-11-28 E00-T05 `.env.example` commiteado sin que Claude lo leyera (sigue bloqueado), con la verificación de Luis como respaldo. El archivo tenía CRLF en el disco y `.gitattributes` (E00-T11) lo normalizó a LF en el índice. Commit 46257ff.
+- L45 2026-11-28 E00-T05 DONE: commits b797067 (loadEnv + checker) y 46257ff (plantilla). Siguiente elegible: E00-T06 (debe conectar `loadEnv` en `main.ts` de la API y repetir S18 con la API real).
