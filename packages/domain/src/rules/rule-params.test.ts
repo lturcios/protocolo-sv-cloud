@@ -56,9 +56,9 @@ describe('RULE_PARAMS', () => {
       verified: false,
     });
     expect(RULE_PARAMS.testimonyWindow).toMatchObject({
-      value: { extraDays: 15 },
-      sourceRef: 'DR-012/LR-003/LR-006',
-      verified: false,
+      value: { extraDays: 15, dayType: 'BUSINESS' },
+      sourceRef: 'DR-012/LR-003/LR-006/LR-009',
+      verified: true,
     });
     expect(RULE_PARAMS['signature.reservedLines']).toMatchObject({
       value: 8,

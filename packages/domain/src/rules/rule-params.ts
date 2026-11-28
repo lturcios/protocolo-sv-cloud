@@ -17,7 +17,10 @@ const VALUE_SCHEMAS = {
     days: z.int().positive(),
     dayType: z.enum(['CALENDAR', 'BUSINESS']),
   }),
-  testimonyWindow: z.strictObject({ extraDays: z.int().nonnegative() }),
+  testimonyWindow: z.strictObject({
+    extraDays: z.int().nonnegative(),
+    dayType: z.enum(['CALENDAR', 'BUSINESS']),
+  }),
   'signature.reservedLines': z.int().nonnegative(),
   'digitalDelivery.scanDpi': z.int().positive(),
 } as const;
@@ -95,11 +98,12 @@ export const RULE_PARAMS: RuleParamTable = deepFreeze({
   },
   testimonyWindow: {
     key: 'testimonyWindow',
-    value: { extraDays: 15 },
+    value: { extraDays: 15, dayType: 'BUSINESS' },
     unit: 'days',
-    sourceRef: 'DR-012/LR-003/LR-006',
-    verified: false,
-    notes: 'Extra window after validity taken from TestimonIA; pending Art. 43 (OQ-009).',
+    sourceRef: 'DR-012/LR-003/LR-006/LR-009',
+    verified: true,
+    notes:
+      'Art. 43 as amended by Decreto 788, Art. 5: 15 business days after the book expires; delivering the electronic book ends it.',
   },
   'signature.reservedLines': {
     key: 'signature.reservedLines',

@@ -2,7 +2,8 @@
  * Book deadlines (FR-BOOK-01 CA3, FR-DL-01): last day to authorize instruments (DR-010),
  * digital delivery due date (DR-011) and end of the testimony window (DR-012). Every value
  * comes from a rule parameter (ADR-0008); `certainty` says whether all of them are verified.
- * Edge cases and assumptions: docs/07 §B, OQ-001, OQ-007, OQ-009, OQ-021, OQ-022.
+ * Edge cases and assumptions: docs/07 §B, OQ-001, OQ-007, OQ-021, OQ-022, OQ-023, OQ-025;
+ * testimony window: LR-009 (Decreto 788).
  */
 import { addDays, addYears, format, isWeekend, subDays } from 'date-fns';
 import { z } from 'zod';
@@ -14,6 +15,11 @@ export interface BookDeadlinesInput {
   readonly authorizedAt: string;
   /** Date the last sheet was used, if the book is exhausted (`YYYY-MM-DD`). */
   readonly exhaustedAt?: string | null;
+  /**
+   * Date the electronic book was delivered to the Sección del Notariado, if it was. Delivery
+   * ends the notary's power to issue testimonies (Art. 43, Decreto 788; LR-009).
+   */
+  readonly deliveredAt?: string | null;
   /** Today's date in El Salvador selects which rule parameters are in force (OQ-021). */
   readonly clock: Clock;
   readonly overrides?: readonly RuleParamOverride[];
@@ -60,6 +66,10 @@ export function computeBookDeadlines(input: BookDeadlinesInput): BookDeadlines {
   if (exhaustedAt !== null && exhaustedAt < authorizedAt) {
     throw new RangeError('exhaustedAt must not be before authorizedAt');
   }
+  const deliveredAt = input.deliveredAt == null ? null : toDate(input.deliveredAt, 'deliveredAt');
+  if (deliveredAt !== null && deliveredAt < (exhaustedAt ?? authorizedAt)) {
+    throw new RangeError('deliveredAt must not be before authorizedAt or exhaustedAt');
+  }
   const holidays = new Set((input.holidays ?? []).map((h) => toIso(toDate(h, 'holidays'))));
 
   const asOf = todayIn(input.clock);
@@ -80,11 +90,20 @@ export function computeBookDeadlines(input: BookDeadlinesInput): BookDeadlines {
       ? addBusinessDays(deliveryStart, delivery.value.days, holidays)
       : addDays(deliveryStart, delivery.value.days);
 
+  // Testimonies: during validity or within extraDays after it (business days by default),
+  // and never after the electronic book is delivered (Art. 43, Decreto 788; LR-009).
+  const testimonyCount =
+    testimony.value.dayType === 'BUSINESS'
+      ? addBusinessDays(lastDay, testimony.value.extraDays, holidays)
+      : addDays(lastDay, testimony.value.extraDays);
+  const testimonyEnd =
+    deliveredAt !== null && deliveredAt < testimonyCount ? deliveredAt : testimonyCount;
+
   const used = [validity, delivery, testimony];
   return {
     lastDayToAuthorize: toIso(lastDay),
     digitalDeliveryDue: toIso(deliveryDue),
-    testimonyWindowEnd: toIso(addDays(lastDay, testimony.value.extraDays)),
+    testimonyWindowEnd: toIso(testimonyEnd),
     certainty: used.every((p) => p.verified) ? 'VERIFIED' : 'UNVERIFIED',
     sourceRefs: used.map((p) => p.sourceRef),
   };

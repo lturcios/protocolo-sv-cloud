@@ -39,7 +39,7 @@ Al agotarse el libro, la aritmética devuelve `null`; el motor de maquetación d
 | `book.minSheets` | 25 hojas | DR-001/LR-001 | sí |
 | `book.validity` | `{ years: 1, lastDayRule: 'DAY_BEFORE_ANNIVERSARY' }` | DR-010/LR-003 (OQ-001) | no |
 | `digitalDelivery` | `{ days: 15, dayType: 'CALENDAR' }` | DR-011/LR-004/LR-005 (OQ-007) | no |
-| `testimonyWindow` | `{ extraDays: 15 }` | DR-012/LR-003/LR-006 (OQ-009) | no |
+| `testimonyWindow` | `{ extraDays: 15, dayType: 'BUSINESS' }` | DR-012/LR-003/LR-006/LR-009 (Decreto 788) | sí |
 | `signature.reservedLines` | 8 renglones | DR-020 | no |
 | `digitalDelivery.scanDpi` | 200 dpi | DR-013/LR-005 | sí |
 
@@ -60,14 +60,14 @@ getRuleParam('digitalDelivery', '2026-11-28');
 ## Reloj y plazos del libro (FR-BOOK-01 CA3, FR-DL-01)
 
 - `Clock { now(): Date }`: la lógica nunca llama a `new Date()` directamente (docs/17). `FixedClock('2026-03-15T16:00:00Z')` congela el tiempo en pruebas. `todayIn(clock, tz = EL_SALVADOR_TZ)` devuelve la fecha `YYYY-MM-DD` en esa zona (America/El_Salvador, RG-03).
-- `computeBookDeadlines({ authorizedAt, exhaustedAt?, clock, overrides?, holidays? })` devuelve `{ lastDayToAuthorize, digitalDeliveryDue, testimonyWindowEnd, certainty, sourceRefs }` usando `book.validity`, `digitalDelivery` y `testimonyWindow`. `certainty` es `VERIFIED` solo si los tres parámetros están verificados. Reglas de cómputo y casos borde: docs/07 §B (notas), OQ-021 y OQ-022.
+- `computeBookDeadlines({ authorizedAt, exhaustedAt?, deliveredAt?, clock, overrides?, holidays? })` devuelve `{ lastDayToAuthorize, digitalDeliveryDue, testimonyWindowEnd, certainty, sourceRefs }` usando `book.validity`, `digitalDelivery` y `testimonyWindow`. Los testimonios terminan el día hábil 15 después del fin de vigencia, o en `deliveredAt` si la entrega del documento electrónico ocurre antes (LR-009, Decreto 788). `certainty` es `VERIFIED` solo si los tres parámetros están verificados. Reglas de cómputo y casos borde: docs/07 §B (notas), OQ-021 y OQ-022.
 
 ```ts
 import { computeBookDeadlines, FixedClock } from '@psv/domain';
 
 computeBookDeadlines({ authorizedAt: '2026-09-21', exhaustedAt: '2027-03-10', clock: new FixedClock('2026-11-28T16:00:00Z') });
-// { lastDayToAuthorize: '2027-09-20', digitalDeliveryDue: '2027-03-25', testimonyWindowEnd: '2027-10-05',
-//   certainty: 'UNVERIFIED', sourceRefs: ['DR-010/LR-003', 'DR-011/LR-004/LR-005', 'DR-012/LR-003/LR-006'] }
+// { lastDayToAuthorize: '2027-09-20', digitalDeliveryDue: '2027-03-25', testimonyWindowEnd: '2027-10-11',
+//   certainty: 'UNVERIFIED', sourceRefs: ['DR-010/LR-003', 'DR-011/LR-004/LR-005', 'DR-012/LR-003/LR-006/LR-009'] }
 ```
 
 Fechas inválidas, `exhaustedAt` anterior a `authorizedAt` o un feriado mal formado lanzan `RangeError`.

@@ -107,13 +107,60 @@ describe('computeBookDeadlines', () => {
     expect(result.digitalDeliveryDue).toBe('2027-03-25');
   });
 
-  it('ends the testimony window extraDays calendar days after validity', () => {
+  it('S26: testimonies end 15 business days after the end of validity (Decreto 788, Art. 43)', () => {
+    // Last day Monday 2027-09-20 + 15 business days = Monday 2027-10-11.
     expect(computeBookDeadlines({ authorizedAt: '2026-09-21', clock }).testimonyWindowEnd).toBe(
-      '2027-10-05',
+      '2027-10-11',
     );
-    const overrides = [always('testimonyWindow', { extraDays: 0 })];
+  });
+
+  it('S26: the testimony business-day count skips the configured holidays', () => {
+    const result = computeBookDeadlines({
+      authorizedAt: '2026-09-21',
+      clock,
+      holidays: ['2027-09-21', '2027-10-01'],
+    });
+    expect(result.testimonyWindowEnd).toBe('2027-10-13');
+  });
+
+  it('S26: delivering the electronic book ends the testimony window', () => {
+    const delivered = computeBookDeadlines({
+      authorizedAt: '2026-09-21',
+      exhaustedAt: '2027-03-10',
+      deliveredAt: '2027-03-20',
+      clock,
+    });
+    expect(delivered.testimonyWindowEnd).toBe('2027-03-20');
+  });
+
+  it('S26: a delivery after the window does not extend it', () => {
+    const late = computeBookDeadlines({
+      authorizedAt: '2026-09-21',
+      deliveredAt: '2027-10-20',
+      clock,
+    });
+    expect(late.testimonyWindowEnd).toBe('2027-10-11');
+  });
+
+  it('S26: exhaustion alone does not end the testimony window (OQ-024)', () => {
+    const exhausted = computeBookDeadlines({
+      authorizedAt: '2026-09-21',
+      exhaustedAt: '2027-03-10',
+      clock,
+    });
+    expect(exhausted.testimonyWindowEnd).toBe('2027-10-11');
+  });
+
+  it('honors a testimony window override in calendar days or of zero days', () => {
+    const calendar = [always('testimonyWindow', { extraDays: 15, dayType: 'CALENDAR' })];
     expect(
-      computeBookDeadlines({ authorizedAt: '2026-09-21', clock, overrides }).testimonyWindowEnd,
+      computeBookDeadlines({ authorizedAt: '2026-09-21', clock, overrides: calendar })
+        .testimonyWindowEnd,
+    ).toBe('2027-10-05');
+    const none = [always('testimonyWindow', { extraDays: 0, dayType: 'BUSINESS' })];
+    expect(
+      computeBookDeadlines({ authorizedAt: '2026-09-21', clock, overrides: none })
+        .testimonyWindowEnd,
     ).toBe('2027-09-20');
   });
 
@@ -123,15 +170,15 @@ describe('computeBookDeadlines', () => {
     expect(result.sourceRefs).toEqual([
       'DR-010/LR-003',
       'DR-011/LR-004/LR-005',
-      'DR-012/LR-003/LR-006',
+      'DR-012/LR-003/LR-006/LR-009',
     ]);
   });
 
   it('S12: is VERIFIED only when every parameter used is verified', () => {
+    // testimonyWindow is verified by default (LR-009); the other two need verified overrides.
     const verifiedAll = [
       always('book.validity', { years: 1, lastDayRule: 'DAY_BEFORE_ANNIVERSARY' }, true),
       always('digitalDelivery', { days: 15, dayType: 'CALENDAR' }, true),
-      always('testimonyWindow', { extraDays: 15 }, true),
     ];
     expect(
       computeBookDeadlines({ authorizedAt: '2026-09-21', clock, overrides: verifiedAll }).certainty,
@@ -140,8 +187,16 @@ describe('computeBookDeadlines', () => {
       computeBookDeadlines({
         authorizedAt: '2026-09-21',
         clock,
-        overrides: verifiedAll.slice(0, 2),
+        overrides: verifiedAll.slice(0, 1),
       }).certainty,
+    ).toBe('UNVERIFIED');
+    const unverifiedTestimony = [
+      ...verifiedAll,
+      always('testimonyWindow', { extraDays: 15, dayType: 'BUSINESS' }, false),
+    ];
+    expect(
+      computeBookDeadlines({ authorizedAt: '2026-09-21', clock, overrides: unverifiedTestimony })
+        .certainty,
     ).toBe('UNVERIFIED');
   });
 
@@ -168,6 +223,12 @@ describe('computeBookDeadlines', () => {
     ['a malformed exhaustedAt', { authorizedAt: '2026-09-21', exhaustedAt: '2027-3-10' }],
     ['exhaustedAt before authorizedAt', { authorizedAt: '2026-09-21', exhaustedAt: '2026-09-20' }],
     ['a malformed holiday', { authorizedAt: '2026-09-21', holidays: ['2027-13-01'] }],
+    ['a malformed deliveredAt', { authorizedAt: '2026-09-21', deliveredAt: '20/03/2027' }],
+    ['deliveredAt before authorizedAt', { authorizedAt: '2026-09-21', deliveredAt: '2026-09-01' }],
+    [
+      'deliveredAt before exhaustedAt',
+      { authorizedAt: '2026-09-21', exhaustedAt: '2027-03-10', deliveredAt: '2027-03-09' },
+    ],
   ])('rejects %s with RangeError', (_label, input) => {
     expect(() => computeBookDeadlines({ ...input, clock })).toThrow(RangeError);
   });
