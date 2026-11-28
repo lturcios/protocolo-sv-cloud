@@ -17,12 +17,16 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - S10 [E02-T03] "1000000" → "UN MILLÓN DE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA".
 - S11 [E02-T03] "0.05" WORDS → "CERO DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON CINCO CENTAVOS DE DÓLAR".
 - S12 [E02-T03] "10.005" → error de validación.
+- S13 [E02-T04] "2026-03-15" → "quince de marzo de dos mil veintiséis"; "2026-03-01" → "uno de marzo de dos mil veintiséis" (opción `firstDay: 'uno' | 'primero'`, por defecto "uno").
+- S14 [E02-T04] 10:30 → "las diez horas y treinta minutos"; 13:00 → "las trece horas"; 1:00 → "la una hora".
+- S15 [E02-T04] Nacido 1990-03-16, a 2026-03-15 → "treinta y cinco años"; a 2026-03-16 → "treinta y seis años".
 
 ## Tasks
 
 - [x] E02-T01 · S1-S4 · ruta: packages/num-letras (inline) · commit: 0769e7b
 - [x] E02-T02 · S5-S7 · ruta: packages/num-letras/src/to-words.ts (inline) · commit: b25b133
 - [x] E02-T03 · S8-S12 · ruta: packages/num-letras/src/money.ts (inline) · commit: 70250fb
+- [x] E02-T04 · S13-S15 · ruta: packages/num-letras/src/dates.ts (inline) · commit: e4929b2
 
 ## Log
 
@@ -43,3 +47,8 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - L15 2026-11-28 E02-T03 RED: `pnpm --filter @psv/num-letras test` con `moneyToWords` vacío → 28 failed | 99 passed (127): fallan todas las de montos, incluidas las de rechazo, porque el stub no lanza error.
 - L16 2026-11-28 E02-T03 GREEN: `src/money.ts` → 127 passed; líneas 100 % (75/75), ramas 95,5 %; typecheck limpio. Lector compartido del CSV para pruebas en `src/test/casos.ts`, excluido del build (`tsconfig.build.json`); `dist` no lo incluye. Las 8 filas `money` del CSV pasan.
 - L17 2026-11-28 E02-T03 VERIFY: `pnpm -w verify` → 21/21. S8 CUMPLE · S9 CUMPLE · S10 CUMPLE · S11 CUMPLE (tests "S8: …" a "S11: …") · S12 CUMPLE (test "S12: rejects … with a validation error": "10.005" y 10 formas inválidas más → RangeError). Propiedad (500 casos): mayúsculas = mayúsculas es-SV de minúsculas, sin dobles espacios, y empieza con `toWords(entero, { apocope: true })`. DONE: commit 70250fb. Tamaño S: sin dod-verifier.
+- L18 2026-11-28 E02-T04 tarea original: "Objetivo: `dateToWords`, `timeToWords`, `ageToWords`. Por qué: FR-LET-03, DR-062. Refs: DR-062, DR-072. Pasos sugeridos: edad con años cumplidos a la fecha dada; 29 de febrero cumple el 28 en años no bisiestos (documentar). Verificación: `pnpm --filter @psv/num-letras test`"
+- L19 2026-11-28 E02-T04 decisiones: (a) Fechas ISO `YYYY-MM-DD` validadas con el calendario real (años bisiestos), sin `Date`; año ≥ 1. El día no lleva apócope ("veintiuno de marzo", fila del CSV); el 1 depende de `firstDay`. (b) `timeToWords(hh, mm)` como en la skill: "hora" es femenino ("la una hora", "las veintiuna horas"); los minutos son masculinos con apócope ("y un minuto", "y veintiún minutos"); 0 minutos se omite. hh 0–23 y mm 0–59 enteros; si no, `RangeError`. La variante "configurable" de la una que menciona DR-072 no está en los criterios: queda fuera. (c) `ageAt(nacimiento, fecha)` devuelve los años cumplidos (DR-062 nombra `ageAt`); quien nació un 29 de febrero cumple el 28 en años no bisiestos; `ageToWords` → "{n} años" con apócope ("cuarenta y un años", "un año"). Fecha anterior al nacimiento → `RangeError`. Se documenta en docs/07 (DR-062) y en el README. (d) Todas aceptan `case: 'upper'`.
+- L20 2026-11-28 E02-T04 RED: `pnpm --filter @psv/num-letras test` con stubs → 44 failed | 127 passed (171); fallan todas las nuevas.
+- L21 2026-11-28 E02-T04 GREEN: `src/dates.ts` (`dateToWords`, `timeToWords`, `ageAt`, `ageToWords`; calendario propio sin `Date`) → 171 passed; líneas 100 % (107/107), ramas 96,55 %; typecheck limpio. Las 15 filas date/time/age del CSV pasan. docs/07 DR-062 documenta la regla del 29 de febrero.
+- L22 2026-11-28 E02-T04 VERIFY: `pnpm -w verify` → 21/21. S13 CUMPLE (tests "S13: …" con firstDay uno y primero) · S14 CUMPLE (test "S14: 10:30, 13:00 and 1:00") · S15 CUMPLE (test "S15: completed years at the given date"). Propiedad (500 casos): la edad sube exactamente en cada cumpleaños. DONE: commit e4929b2. Tamaño S: sin dod-verifier.
