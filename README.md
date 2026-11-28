@@ -21,6 +21,21 @@ Este paquete contiene todo lo que Claude Code necesita para construir el MVP de 
    `/psv-next` toma la siguiente tarea del backlog, crea o actualiza el documento ODD, implementa con pruebas, verifica la DoD y se detiene solo cuando necesita tu intervención.
 4. Las tareas marcadas `HUMANO` requieren algo tuyo (medir hojas reales, imprimir en una impresora física, decidir una pregunta abierta). Claude te dirá exactamente qué necesita.
 
+## Desarrollo
+
+Requisitos: Node 22 (ver `.nvmrc`) y pnpm (versión fijada en `packageManager`; con `corepack enable` se usa la correcta).
+
+```bash
+pnpm install                 # instala dependencias de todo el monorepo
+pnpm turbo run build         # compila todos los paquetes (turbo)
+pnpm dev                     # api + worker + web (desde E00-T06)
+pnpm -w verify               # lint + typecheck + test + test:golden (desde E00-T07)
+```
+
+- Monorepo pnpm workspaces + Turborepo (ADR-0004): apps en `apps/*`, paquetes en `packages/*`.
+- Configuración TypeScript compartida: `packages/config/tsconfig.base.json` (`@psv/config`).
+- TypeScript fijado en 5.9.x: typescript-eslint aún no admite TypeScript 7.
+
 ## Estructura
 
 ```
