@@ -24,8 +24,8 @@ describe('digitsToWords (DR-073, FR-LET-04)', () => {
     expect(digitsToWords('ab-12')).toBe('A B guion uno dos');
   });
 
-  it('reads the hyphen as "guión" when asked', () => {
-    expect(digitsToWords('1-2', { hyphenWord: 'guión' })).toBe('uno guión dos');
+  it('reads the hyphen with another configured word', () => {
+    expect(digitsToWords('1-2', { hyphenWord: 'menos' })).toBe('uno menos dos');
   });
 
   it('upper case', () => {
@@ -91,5 +91,16 @@ describe('folioToWords (DR-074)', () => {
 
   it.each([0, -1, 2.5, Number.NaN])('rejects folio %d with RangeError', (n) => {
     expect(() => folioToWords(n)).toThrow(RangeError);
+  });
+});
+
+describe('hyphen reading configured by the notary (§G)', () => {
+  it('uses the configured word', () => {
+    expect(digitsToWords('1-2', { hyphenWord: 'raya' })).toBe('uno raya dos');
+    expect(digitsToWords('1-2', { hyphenWord: 'guion' })).toBe('uno guion dos');
+  });
+
+  it.each(['', ' ', '-', '2', 'guion!'])('rejects the hyphen word %j', (hyphenWord) => {
+    expect(() => digitsToWords('1-2', { hyphenWord })).toThrow(RangeError);
   });
 });

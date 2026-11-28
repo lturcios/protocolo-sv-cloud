@@ -118,3 +118,14 @@ describe('moneyToWords (DR-071, FR-LET-02)', () => {
     );
   });
 });
+
+describe('moneyToWords rejects out-of-domain options at runtime', () => {
+  it('rejects an unknown cents format or currency', () => {
+    expect(() => moneyToWords('1.50', { cents: 'fraction' as never })).toThrow(RangeError);
+    expect(() => moneyToWords('1.50', { currency: 'EUR' as never })).toThrow(RangeError);
+  });
+
+  it('rejects a non-string amount', () => {
+    expect(() => moneyToWords(5 as unknown as string)).toThrow(RangeError);
+  });
+});

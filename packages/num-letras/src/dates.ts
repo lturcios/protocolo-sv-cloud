@@ -90,20 +90,41 @@ export function timeToWords(hh: number, mm: number, options: WordsCaseOption = {
   return withCase(hours + minutes, options);
 }
 
-/** Completed years on `at` (DR-062); 29 February birthdays count on 28 February. */
-export function ageAt(birthIso: string, atIso: string): number {
+export interface AgeOptions {
+  /**
+   * Birthday of someone born on 29 February in a non-leap year: 28 February (default, as in
+   * fixtures/num-letras/casos.csv) or 1 March. Open question OQ-026; it decides the date of
+   * legal age.
+   */
+  readonly leapBirthday?: 'FEB_28' | 'MAR_1';
+}
+
+/** Completed years on `at` (DR-062). */
+export function ageAt(birthIso: string, atIso: string, options: AgeOptions = {}): number {
+  const rule = options.leapBirthday ?? 'FEB_28';
+  if (rule !== 'FEB_28' && rule !== 'MAR_1') throw new RangeError('Unknown leapBirthday rule');
   const birth = parseIsoDate(birthIso, 'Birth date');
   const at = parseIsoDate(atIso, 'Date');
-  // This year's birthday: 29 February becomes 28 February in non-leap years.
-  const birthdayDay = Math.min(birth.day, daysInMonth(at.year, birth.month));
-  const hadBirthday = at.month > birth.month || (at.month === birth.month && at.day >= birthdayDay);
+  // This year's birthday; 29 February moves to 28 February or 1 March in non-leap years.
+  const movedLeapDay = birth.month === 2 && birth.day === 29 && !isLeapYear(at.year);
+  const [birthdayMonth, birthdayDay] = !movedLeapDay
+    ? [birth.month, birth.day]
+    : rule === 'FEB_28'
+      ? [2, 28]
+      : [3, 1];
+  const hadBirthday =
+    at.month > birthdayMonth || (at.month === birthdayMonth && at.day >= birthdayDay);
   const age = at.year - birth.year - (hadBirthday ? 0 : 1);
   if (age < 0) throw new RangeError('Date must not be before the birth date');
   return age;
 }
 
 /** "treinta y cinco años"; "un año". */
-export function ageToWords(birthIso: string, atIso: string, options: WordsCaseOption = {}): string {
-  const age = ageAt(birthIso, atIso);
+export function ageToWords(
+  birthIso: string,
+  atIso: string,
+  options: WordsCaseOption & AgeOptions = {},
+): string {
+  const age = ageAt(birthIso, atIso, options);
   return withCase(`${toWords(age, { apocope: true })} ${age === 1 ? 'año' : 'años'}`, options);
 }

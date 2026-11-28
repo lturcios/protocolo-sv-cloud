@@ -39,6 +39,13 @@ function cents(value: number, format: 'FRACTION' | 'WORDS'): string {
 }
 
 export function moneyToWords(amount: string, options: MoneyToWordsOptions = {}): string {
+  // Runtime guards for callers outside TypeScript (JSON from the API, templates).
+  if (typeof amount !== 'string') throw new RangeError('Amount must be a decimal string');
+  const format = options.cents ?? 'FRACTION';
+  if (format !== 'FRACTION' && format !== 'WORDS') throw new RangeError('Unknown cents format');
+  if (options.currency !== undefined && options.currency !== 'USD') {
+    throw new RangeError('Only USD is supported');
+  }
   const match = AMOUNT.exec(amount);
   if (match === null) {
     throw new RangeError('Amount must look like 1234 or 1234.5 or 1234.56 (max 2 decimals)');
@@ -47,8 +54,6 @@ export function moneyToWords(amount: string, options: MoneyToWordsOptions = {}):
   if (unitsText.length > MAX_DIGITS) throw new RangeError('Amount must be below 10^12 dollars');
 
   const centsValue = centsText === undefined ? 0 : Number(centsText.padEnd(2, '0'));
-  const words =
-    dollars(Number(unitsText)) +
-    (centsValue === 0 ? '' : cents(centsValue, options.cents ?? 'FRACTION'));
+  const words = dollars(Number(unitsText)) + (centsValue === 0 ? '' : cents(centsValue, format));
   return options.case === 'upper' ? words.toLocaleUpperCase(LOCALE) : words;
 }

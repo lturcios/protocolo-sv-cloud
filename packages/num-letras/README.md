@@ -12,9 +12,9 @@ Todas las funciones aceptan `case: "upper" | "lower"` (minúsculas por defecto; 
 | `moneyToWords(monto, opts?)` | texto decimal con 0–2 decimales | `cents: "FRACTION" o "WORDS"`, `currency: "USD"` | `"1.00"` → "un dólar de los Estados Unidos de América" |
 | `dateToWords(iso, opts?)` | `YYYY-MM-DD` | `firstDay: "uno" o "primero"` | `"2026-03-15"` → "quince de marzo de dos mil veintiséis" |
 | `timeToWords(hh, mm, opts?)` | `hh` 0–23, `mm` 0–59 | — | `(10, 30)` → "las diez horas y treinta minutos" |
-| `ageAt(nacimiento, fecha)` | dos fechas ISO | — | `("1990-03-16", "2026-03-15")` → `35` |
-| `ageToWords(nacimiento, fecha, opts?)` | dos fechas ISO | — | → "treinta y cinco años" |
-| `digitsToWords(doc, opts?)` | dígitos, letras A–Z y guiones | `hyphenWord: "guion" o "guión"` | `"01234567-8"` → "cero uno … guion ocho" |
+| `ageAt(nacimiento, fecha, opts?)` | dos fechas ISO | `leapBirthday: "FEB_28" o "MAR_1"` | `("1990-03-16", "2026-03-15")` → `35` |
+| `ageToWords(nacimiento, fecha, opts?)` | dos fechas ISO | `leapBirthday: "FEB_28" o "MAR_1"` | → "treinta y cinco años" |
+| `digitsToWords(doc, opts?)` | dígitos, letras A–Z y guiones | `hyphenWord`: palabra que configura el notario (por defecto "guion") | `"01234567-8"` → "cero uno … guion ocho" |
 | `folioToWords(n)` | entero ≥ 1 | — | `22` → "VEINTIDÓS" |
 
 Los detalles y más ejemplos de cada función están en las secciones siguientes.
@@ -69,6 +69,7 @@ moneyToWords("1.00");                            // "un dólar de los Estados Un
 
 - El entero va con apócope: "UN DÓLAR", "VEINTIÚN DÓLARES", "VEINTIÚN MIL DÓLARES". Singular solo para 1.
 - "DE DÓLARES" cuando el entero termina en millón o millones ("UN MILLÓN DE DÓLARES"; pero "UN MILLÓN QUINIENTOS MIL DÓLARES").
+- Fuera de TypeScript (JSON de la API, plantillas), `moneyToWords` también rechaza con `RangeError` un monto que no sea texto, un formato de centavos desconocido o una moneda distinta de `USD`.
 - Centavos: `FRACTION` (por defecto) siempre con dos dígitos ("CON 05/100"; "5.5" son 50 centavos); `WORDS` → "CON UN CENTAVO DE DÓLAR" / "CON CINCO CENTAVOS DE DÓLAR". Sin centavos no se agrega nada.
 - En minúsculas, el nombre del país conserva sus mayúsculas: "dólares de los Estados Unidos de América".
 
@@ -85,7 +86,7 @@ ageToWords("1990-03-16", "2026-03-16");              // "treinta y seis años"
 
 - Fechas ISO `YYYY-MM-DD` validadas con el calendario real (años bisiestos), sin objetos `Date`, así que el resultado no depende de la zona horaria. El día 1 se lee "uno" (por defecto) o "primero"; los demás días van sin apócope ("veintiuno de marzo").
 - Horas: "hora" es femenino ("la una hora", "las veintiuna horas"); los minutos van con apócope ("y un minuto", "y veintiún minutos"); 0 minutos se omite. `hh` 0–23 y `mm` 0–59.
-- Edad (DR-062): años cumplidos a la fecha dada (la del otorgamiento). Quien nació un 29 de febrero cumple el 28 en los años no bisiestos. "un año", "cuarenta y un años".
+- Edad (DR-062): años cumplidos a la fecha dada (la del otorgamiento). Quien nació un 29 de febrero cumple, en años no bisiestos, el 28 de febrero (por defecto, como el caso acordado del CSV) o el 1 de marzo con `leapBirthday: "MAR_1"`. La regla está abierta en OQ-026 y decide la fecha de la mayoría de edad. "un año", "cuarenta y un años".
 - Una fecha imposible, una hora fuera de rango o una fecha anterior al nacimiento lanza `RangeError`.
 
 ## Documentos y folios (DR-073, DR-074, FR-LET-04)
@@ -93,12 +94,12 @@ ageToWords("1990-03-16", "2026-03-16");              // "treinta y seis años"
 ```ts
 digitsToWords("01234567-8");                     // "cero uno dos tres cuatro cinco seis siete guion ocho"
 digitsToWords("A1234567");                       // "A uno dos tres cuatro cinco seis siete"
-digitsToWords("1-2", { hyphenWord: "guión" });   // "uno guión dos"
+digitsToWords("1-2", { hyphenWord: "menos" });   // "uno menos dos"
 folioToWords(22);                                // "VEINTIDÓS"
 folioToWords(21);                                // "VEINTIUNO" (sin apócope)
 ```
 
-- `digitsToWords` lee cada dígito, deletrea las letras en mayúscula y lee el guion como "guion" (por defecto, ortografía vigente) o "guión". Solo acepta dígitos, letras A–Z y guiones simples entre grupos; cualquier otra cosa lanza `RangeError`. El mensaje de error nunca repite el documento (es dato personal, docs/11).
+- `digitsToWords` lee cada dígito, deletrea las letras en mayúscula y lee el guion con la palabra que configure el notario (`hyphenWord`, una o más palabras de letras; por defecto "guion", sin tilde según la Ortografía de 2010). Solo acepta dígitos, letras A–Z y guiones simples entre grupos; cualquier otra cosa lanza `RangeError`. El mensaje de error nunca repite el documento (es dato personal, docs/11).
 - `folioToWords` escribe el folio en mayúsculas y sin apócope; un folio menor que 1 o no entero lanza `RangeError`.
 
 ## Casos de referencia (FR-LET-05)

@@ -40,10 +40,26 @@ const rows: Row[] = dataLines.map((raw, i) => {
   return { line: i + 2, fn, input, options, expected };
 });
 
-/** Rejects options a function does not support, so no option is silently ignored. */
+// Allowed values per option; null = free text (validated by the function itself).
+const OPTION_VALUES: Readonly<Record<string, readonly string[] | null>> = {
+  case: ['upper', 'lower'],
+  gender: ['m', 'f'],
+  apocope: ['true', 'false'],
+  cents: ['FRACTION', 'WORDS'],
+  firstDay: ['uno', 'primero'],
+  leapBirthday: ['FEB_28', 'MAR_1'],
+  hyphenWord: null,
+};
+
+/** Rejects unknown options and unknown values, so nothing in the CSV is silently ignored. */
 function pick(row: Row, allowed: readonly string[]): Readonly<Record<string, string>> {
-  for (const key of Object.keys(row.options)) {
-    if (!allowed.includes(key)) throw new Error(`line ${String(row.line)}: unknown option ${key}`);
+  for (const [key, value] of Object.entries(row.options)) {
+    const where = `line ${String(row.line)}`;
+    if (!allowed.includes(key)) throw new Error(`${where}: unknown option ${key}`);
+    const values = OPTION_VALUES[key];
+    if (values !== null && values?.includes(value) !== true) {
+      throw new Error(`${where}: unknown value ${key}=${value}`);
+    }
   }
   return row.options;
 }
@@ -77,14 +93,17 @@ function run(row: Row): string {
       return timeToWords(Number(hh), Number(mm), caseOf(o));
     }
     case 'age': {
-      const o = pick(row, ['case']);
+      const o = pick(row, ['case', 'leapBirthday']);
       const [birth = '', at = ''] = row.input.split('@');
-      return ageToWords(birth, at, caseOf(o));
+      const leapBirthday = o.leapBirthday === 'MAR_1' ? ('MAR_1' as const) : ('FEB_28' as const);
+      return ageToWords(birth, at, { ...caseOf(o), leapBirthday });
     }
     case 'digits': {
       const o = pick(row, ['case', 'hyphenWord']);
-      const hyphenWord = o.hyphenWord === 'guión' ? ('guión' as const) : ('guion' as const);
-      return digitsToWords(row.input, { ...caseOf(o), hyphenWord });
+      return digitsToWords(row.input, {
+        ...caseOf(o),
+        ...(o.hyphenWord === undefined ? {} : { hyphenWord: o.hyphenWord }),
+      });
     }
     case 'folio':
       pick(row, []);
@@ -102,7 +121,6 @@ describe('fixtures/num-letras/casos.csv (FR-LET-05)', () => {
   });
 
   it('S18: every case passes (100 %)', () => {
-    expect(rows).toHaveLength(dataLines.length);
     const failures = rows
       .map((row) => ({ row, actual: run(row) }))
       .filter(({ row, actual }) => actual !== row.expected)

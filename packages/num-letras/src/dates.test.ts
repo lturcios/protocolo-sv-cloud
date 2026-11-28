@@ -164,3 +164,24 @@ describe('ageAt and ageToWords (DR-062)', () => {
     );
   });
 });
+
+describe('29 February birthday rule is a parameter (OQ-026)', () => {
+  it('FEB_28 is the default (casos.csv row 63)', () => {
+    expect(ageAt('2000-02-29', '2025-02-28')).toBe(25);
+    expect(ageAt('2000-02-29', '2025-02-28', { leapBirthday: 'FEB_28' })).toBe(25);
+  });
+
+  it('MAR_1 counts the birthday on 1 March in non-leap years', () => {
+    expect(ageAt('2000-02-29', '2025-02-28', { leapBirthday: 'MAR_1' })).toBe(24);
+    expect(ageAt('2000-02-29', '2025-03-01', { leapBirthday: 'MAR_1' })).toBe(25);
+    expect(ageAt('2000-02-29', '2028-02-29', { leapBirthday: 'MAR_1' })).toBe(28);
+    expect(ageToWords('2000-02-29', '2025-02-28', { leapBirthday: 'MAR_1' })).toBe(
+      'veinticuatro años',
+    );
+  });
+
+  it('does not change other birthdays', () => {
+    expect(ageAt('1990-03-16', '2026-03-16', { leapBirthday: 'MAR_1' })).toBe(36);
+    expect(ageAt('2000-02-28', '2025-02-28', { leapBirthday: 'MAR_1' })).toBe(25);
+  });
+});
