@@ -20,7 +20,7 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - S13 [E01-T03] DoD específica: nota en docs/07 si se decide algún caso borde.
 - S14 [E01-T04] `normalizeDui('012345678')` → `'01234567-8'`.
 - S15 [E01-T04] Propiedades en verde (500 casos).
-- S16 [E01-T04] `isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).
+- S16 [E01-T04] (reescrito 2026-11-28, L27) "no debería permitirse el ingreso de un DUI con el número 00000000-0 por mucho que el algoritmo diga que es válido pero en la vida real el primer número de DUI que existió fue el *1-8": `isValidDui('00000000-0')` → `false`; `isValidDui('00000001-8')` → `true`. Original: `isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).
 - S17 [E01-T04] DoD específica: advertencia en docs/07 de que el algoritmo se valida con 5 DUI reales anonimizados cuando Luis pueda (no bloquea).
 
 ## Tasks
@@ -28,7 +28,7 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - [x] E01-T01 · S1-S5 · ruta: packages/domain (inline) · commit: e46035a
 - [x] E01-T02 · S6-S8 · ruta: packages/domain/src/rules (inline) · commit: aa559bc
 - [x] E01-T03 · S9-S13 · ruta: packages/domain/src/deadlines (inline) · commit: 3d8d2be
-- [x] E01-T04 · S14-S17 · ruta: packages/domain/src/dui.ts, src/testing (inline) · commit: 3e0d8b2
+- [x] E01-T04 · S14-S17 · ruta: packages/domain/src/dui.ts, src/testing (inline) · commit: 3e0d8b2, c7b6026 (reabierta por L27)
 
 ## Log
 
@@ -58,3 +58,8 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - L24 2026-11-28 E01-T04 VERIFY: `pnpm -w verify` → 16/16 tareas; `pnpm audit --prod --audit-level high` → sin vulnerabilidades. S14 CUMPLE (test "S14: formats 9 bare digits as ########-#") · S15 CUMPLE (4 propiedades fast-check de 500 casos: fakeDui válido, detección exacta según peso × diferencia, detección siempre con pesos 9/7/3 y verificador, ida y vuelta de normalizeDui) · S16 CUMPLE (test "S16: accepts 00000000-0") · S17 CUMPLE (advertencia en docs/07 bajo la tabla de DR-060..DR-063; en la primera inserción quedó dentro de la tabla y se movió).
 - L25 2026-11-28 E01-T04 DONE: commit 3e0d8b2. Tamaño S: sin dod-verifier. README de @psv/domain actualizado.
 - L26 2026-11-28 E01-T04 incidente de commit: commitlint rechazó `feat(domain): DUI validation…` (subject-case: "DUI" cuenta como sentence-case) y el comando siguió, así que STATUS tomó el hash anterior y el commit de registro (dfb41a2, local, sin subir) absorbió el código. Luis eligió "Rehacer": `git reset --soft HEAD~1` y dos commits nuevos, el de trabajo 3e0d8b2 y el de registro. Lección: encadenar con `&&` y comprobar el hash del commit antes de registrarlo; en los mensajes, siglas en minúscula (`dui`).
+- L27 2026-11-28 E01-T04 cambio de requisito (Luis, textual): "antes de continuar quiero que dejemos el validador de DUI impecable: no debería permitirse el ingreso de un DUI con el número 00000000-0 por mucho que el algoritmo diga que es válido pero en la vida real el primer número de DUI que existió fue el *1-8 ¿cómo puedo pasar esos 5 números de DUI para hacer las pruebas?"
+- L28 2026-11-28 E01-T04 análisis: `*1-8` = `00000001-8`, coherente con DR-060 (único dígito no cero en peso 2 → suma 2 → v = 8), así que es el DUI válido más bajo. S16 se reescribe y la tarea se reabre. Para los 5 DUI reales: no pasan por el chat ni por el repo (dato personal, docs/11); se agrega `scripts/check-real-duis.mjs`, que lee un archivo fuera del repositorio y reporta solo válido/no válido y el motivo por posición, sin imprimir el número. `duiIssue(value)` devuelve el motivo (`FORMAT`, `ZERO_NUMBER`, `CHECK_DIGIT` o `null`) para el script y para el mensaje de advertencia de FR-CLI-01.
+- L29 2026-11-28 E01-T04 RED (L27): tests nuevos "S16: rejects 00000000-0…", "S16: accepts 00000001-8…" y dos de `duiIssue` → 3 failed | 118 passed (121); el ejemplo de cambio no detectable pasó de 00000000-0/05000000-0 a 01234567-8/06234567-8.
+- L30 2026-11-28 E01-T04 GREEN: `duiIssue` (FORMAT, ZERO_NUMBER, CHECK_DIGIT) e `isValidDui = duiIssue(...) === null` → 121 passed; líneas 100 % (158/158). `scripts/check-real-duis.mjs` + `pnpm check:duis <ruta>` (construye @psv/domain y valida; root devDependency `@psv/domain: workspace:*`). Prueba funcional con un archivo ficticio fuera del repo: 5 líneas → "DUI 1: valid … DUI 3: NOT valid (number 00000000 was never issued) … 2/5 valid", exit 1, sin imprimir números; `00000001-8` → "1/1 valid"; una ruta dentro del repo → "Refusing to read a file inside the repository…"; sin argumento → uso.
+- L31 2026-11-28 E01-T04 VERIFY: `pnpm -w verify` → 16/16; audit sin vulnerabilidades. S14 CUMPLE · S15 CUMPLE · S16 (reescrito) CUMPLE (tests "S16: rejects 00000000-0…" y "S16: accepts 00000001-8…") · S17 CUMPLE (advertencia de docs/07 actualizada con el procedimiento `pnpm check:duis`; DR-060 registra la regla del número cero). DONE: commit c7b6026. Pendiente HUMANO (no bloquea): Luis corre `pnpm check:duis` con 5 DUI reales.
