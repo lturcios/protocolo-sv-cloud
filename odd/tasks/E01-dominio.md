@@ -22,6 +22,8 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - S15 [E01-T04] Propiedades en verde (500 casos).
 - S16 [E01-T04] (reescrito 2026-11-28, L27) "no debería permitirse el ingreso de un DUI con el número 00000000-0 por mucho que el algoritmo diga que es válido pero en la vida real el primer número de DUI que existió fue el *1-8": `isValidDui('00000000-0')` → `false`; `isValidDui('00000001-8')` → `true`. Original: `isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).
 - S17 [E01-T04] DoD específica: advertencia en docs/07 de que el algoritmo se valida con 5 DUI reales anonimizados cuando Luis pueda (no bloquea).
+- S18 [E01-T05] Códigos únicos (prueba que lo comprueba).
+- S19 [E01-T05] Cada código tiene `httpStatus` e `i18nKey`.
 
 ## Tasks
 
@@ -29,6 +31,7 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - [x] E01-T02 · S6-S8 · ruta: packages/domain/src/rules (inline) · commit: aa559bc
 - [x] E01-T03 · S9-S13 · ruta: packages/domain/src/deadlines (inline) · commit: 3d8d2be
 - [x] E01-T04 · S14-S17 · ruta: packages/domain/src/dui.ts, src/testing (inline) · commit: 3e0d8b2, c7b6026 (reabierta por L27)
+- [x] E01-T05 · S18-S19 · ruta: packages/domain/src/errors.ts (inline) · commit: a8f1d2e
 
 ## Log
 
@@ -64,3 +67,8 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - L30 2026-11-28 E01-T04 GREEN: `duiIssue` (FORMAT, ZERO_NUMBER, CHECK_DIGIT) e `isValidDui = duiIssue(...) === null` → 121 passed; líneas 100 % (158/158). `scripts/check-real-duis.mjs` + `pnpm check:duis <ruta>` (construye @psv/domain y valida; root devDependency `@psv/domain: workspace:*`). Prueba funcional con un archivo ficticio fuera del repo: 5 líneas → "DUI 1: valid … DUI 3: NOT valid (number 00000000 was never issued) … 2/5 valid", exit 1, sin imprimir números; `00000001-8` → "1/1 valid"; una ruta dentro del repo → "Refusing to read a file inside the repository…"; sin argumento → uso.
 - L31 2026-11-28 E01-T04 VERIFY: `pnpm -w verify` → 16/16; audit sin vulnerabilidades. S14 CUMPLE · S15 CUMPLE · S16 (reescrito) CUMPLE (tests "S16: rejects 00000000-0…" y "S16: accepts 00000001-8…") · S17 CUMPLE (advertencia de docs/07 actualizada con el procedimiento `pnpm check:duis`; DR-060 registra la regla del número cero). DONE: commit c7b6026. Pendiente HUMANO (no bloquea): Luis corre `pnpm check:duis` con 5 DUI reales.
 - L32 2026-11-28 E01-T04 comprobación HUMANO: Luis corrió `pnpm check:duis C:/Users/l_tur/duis-reales.txt` (el primer intento con `\` falló de forma segura: Git Bash quitó las barras, la ruta cayó dentro del repo y el script se negó a leerla) → "DUI 1: valid … DUI 7: valid · 7/7 valid". DR-060 pasa a certeza Alta en docs/07; S17 cumplido por completo.
+- L33 2026-11-28 E01-T05 tarea original: "Objetivo: `DomainError` y `errors.ts` con códigos `PSV-<AREA>-<NNN>`, clave i18n y estado HTTP sugerido. Por qué: errores consistentes en API y web (docs/17). Refs: docs/17. Pasos sugeridos: áreas iniciales: AUTH, BOOK, SHEET, INSTR, LINE, PRT, AMD, CLI, TPL, CALC, RULE, AUD. Verificación: `pnpm --filter @psv/domain test`"
+- L34 2026-11-28 E01-T05 decisiones: (a) Se extiende el `errors.ts` creado en E01-T02 (L9), no se rehace; `DomainError(code, details?)` no cambia. (b) El catálogo es una lista (`DOMAIN_ERROR_LIST`) de la que se deriva el mapa `DOMAIN_ERRORS`: con un objeto literal las claves repetidas se pisan en silencio, y con la lista la prueba de unicidad (S18) tiene sentido. (c) Solo se registran códigos cuyo caso ya está descrito en el backlog o en docs, citando la fuente; los números que el backlog ya cita quedan fijos (AUTH-004, BOOK-001, BOOK-004, INSTR-010, INSTR-020, LINE-001, PRT-002, TPL-001, AUD-001, RULE-001/002). Los números pueden saltarse y nunca se reutilizan. Las áreas AMD y CALC quedan registradas en `DOMAIN_ERROR_AREAS` sin códigos hasta E09/E12. (d) Los textos en español de cada `i18nKey` no son parte de esta tarea; los aportan E05-T01 (API) y E07 (web).
+- L35 2026-11-28 E01-T05 RED: `pnpm --filter @psv/domain test` con el errors.ts de T02 → 15 failed (`DOMAIN_ERROR_AREAS`/`DOMAIN_ERROR_LIST` inexistentes; de los códigos citados por el backlog solo existían RULE-001/002).
+- L36 2026-11-28 E01-T05 GREEN: catálogo de 25 códigos en 10 áreas (AMD y CALC sin códigos todavía), cada uno con la tarea y el criterio que lo describen → 137 passed; typecheck limpio. En la primera versión varios comentarios citaban la tarea equivocada (p. ej. E05-T05 en vez de E05-T04); se corrigieron mapeando cada línea del backlog a su encabezado `###`.
+- L37 2026-11-28 E01-T05 VERIFY: `pnpm -w verify` → 16/16. S18 CUMPLE (test "S18: every code is unique", más claves i18n únicas) · S19 CUMPLE (test "S19: every code has an httpStatus and an i18nKey"). DONE: commit a8f1d2e. Tamaño S: sin dod-verifier. README de @psv/domain actualizado (reglas para agregar códigos).

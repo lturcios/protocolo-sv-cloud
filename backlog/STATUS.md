@@ -28,7 +28,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E01-T02 | Parámetros de reglas legales · S | E01-T01 | DONE | 2026-11-28 | aa559bc |   |
 | E01-T03 | Cálculo de plazos del libro · M | E01-T02 | DONE | 2026-11-28 | 3d8d2be |   |
 | E01-T04 | Validación de DUI y generador de pruebas · S | E01-T01 | DONE | 2026-11-28 | 3e0d8b2, c7b6026 | DR-060 comprobado con 7 DUI reales (7/7) |
-| E01-T05 | Catálogo de errores de dominio · S | E01-T01 | TODO |   |   |   |
+| E01-T05 | Catálogo de errores de dominio · S | E01-T01 | DONE | 2026-11-28 | a8f1d2e |   |
 | E01-T06 | Documento resuelto: conversión ProseMirror → ResolvedDoc · M | E01-T01 | TODO |   |   |   |
 | E01-T07 | Paquete `@psv/api-contract` · S | E01-T01 | TODO |   |   |   |
 
