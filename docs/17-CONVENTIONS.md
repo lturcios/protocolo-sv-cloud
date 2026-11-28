@@ -47,6 +47,7 @@
 ## Verificación y CI
 - `pnpm -w verify` = `turbo run lint typecheck test test:golden` (ADR-0004). Es el comando de la DoD y el mismo que corre `.github/workflows/ci.yml`.
 - Cuidado: `verify` también es un comando propio de pnpm. Si el script `verify` desapareciera de `package.json`, `pnpm -w verify` respondería "VERIFY is off." con exit 0 sin verificar nada. No borres ni renombres el script.
+- La CI corre `pnpm audit --prod --audit-level high` (docs/11) y falla ante una vulnerabilidad alta o crítica. Si el arreglo todavía no llegó a la dependencia directa, se fuerza la versión corregida con `overrides` en `pnpm-workspace.yaml`, con comentario (advisory, motivo, fecha y quién lo aprobó), y se quita cuando la dependencia publique la corrección. Vigente: `effect ^3.22.1` (GHSA-7589-6fvf-x4pw, vía Prisma 7.10.1).
 - La CI fija cada acción de GitHub por SHA completo (comentario con la versión). Para actualizar una: busca el SHA del commit del tag nuevo (`gh api repos/<dueño>/<repo>/git/ref/tags/<tag>`; si el tag es anotado, desreferéncialo), reemplázalo y valida con `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo rhysd/actionlint:1.7.12` (en Linux/macOS, `-v "$PWD:/repo"`).
 
 ## Pruebas (Vitest)
