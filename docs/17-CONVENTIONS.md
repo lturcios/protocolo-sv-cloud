@@ -29,6 +29,13 @@
 - Un commit por unidad de trabajo coherente; no mezclar refactor con funcionalidad.
 - Tipos permitidos: feat, fix, refactor, test, docs, chore, perf, build, ci.
 - Finales de línea: `.gitattributes` fuerza LF (`* text=auto eol=lf`) en todos los archivos de texto, sin importar el `core.autocrlf` de cada máquina, y marca como `binary` las imágenes, los PDF y las fuentes. Existe porque los golden files, las huellas sha256 del JSON canónico y `prettier --check` exigen bytes idénticos en Windows, Linux y CI. **No debe relajarse**: un archivo nuevo de tipo binario se agrega a la lista `binary` en vez de quitar la regla general.
+- Ganchos (husky): `pre-commit` ejecuta lint-staged (ESLint `--fix` + Prettier sobre los archivos preparados); `commit-msg` ejecuta commitlint, que exige Conventional Commits con uno de los tipos permitidos y el ID de tarea al final del encabezado (`[EXX-TNN]`). Solo `chore(release): …` está exento.
+- **Saltarse los ganchos (solo emergencias)**: `git commit --no-verify` (o `-n`) omite `pre-commit` y `commit-msg`; `HUSKY=0 git commit …` desactiva husky en ese comando. No se usa en el flujo normal. Si se usa, el siguiente paso es corregir el mensaje o el formato y dejar constancia en el `## Log` del documento ODD de la épica.
+
+## Calidad (lint y formato)
+- `pnpm -w lint` revisa todo el monorepo desde la raíz: ESLint (config compartida en `@psv/config/eslint`, typescript-eslint `strict` + `stylistic`), dependency-cruiser (`.dependency-cruiser.cjs`, reglas de dependencia de docs/04 §2) y `prettier --check`.
+- Restricciones por área: `packages/layout-engine` no puede usar `document`, `window`, `Buffer`, `process` ni importar `fs`/`path` (ADR-0001); `apps/web/src/features/sheet-view` no puede usar `measureText` ni `getBoundingClientRect` (ADR-0001); `apps/web/src/features/**/*.tsx` no puede tener texto JSX literal fuera de pruebas (ADR-0007).
+- Prettier (`printWidth` 100, comillas simples, `trailingComma: all`) formatea código y configuración. Ignora a propósito los `*.md` (especificación escrita a mano), `.claude/` y `fixtures/` (datos de prueba cuyos bytes no deben cambiar). `pnpm format` aplica el formato.
 
 ## Documentación
 - En español. Cada paquete tiene `README.md` con propósito, API pública, ejemplos y cómo probar.

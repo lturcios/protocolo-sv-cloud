@@ -12,6 +12,9 @@
     "lint": {
       "dependsOn": ["^build"]
     },
+    "//#lint": {
+      "cache": false
+    },
     "typecheck": {
       "dependsOn": ["^build"]
     },

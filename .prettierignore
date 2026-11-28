@@ -1,0 +1,19 @@
+# Generated or vendored output
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+playwright-report/
+test-results/
+out/
+pnpm-lock.yaml
+
+# Hand-authored specification and agent tooling: keep their authored layout
+*.md
+.claude/
+.atl/
+.engram/
+
+# Test input data: bytes must stay exactly as authored (e.g. pasted Word HTML)
+fixtures/
