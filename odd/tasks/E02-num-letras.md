@@ -20,6 +20,8 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - S13 [E02-T04] "2026-03-15" → "quince de marzo de dos mil veintiséis"; "2026-03-01" → "uno de marzo de dos mil veintiséis" (opción `firstDay: 'uno' | 'primero'`, por defecto "uno").
 - S14 [E02-T04] 10:30 → "las diez horas y treinta minutos"; 13:00 → "las trece horas"; 1:00 → "la una hora".
 - S15 [E02-T04] Nacido 1990-03-16, a 2026-03-15 → "treinta y cinco años"; a 2026-03-16 → "treinta y seis años".
+- S16 [E02-T05] "01234567-8" → "cero uno dos tres cuatro cinco seis siete guion ocho".
+- S17 [E02-T05] `folioToWords(22)` → "VEINTIDÓS"; `folioToWords(100)` → "CIEN".
 
 ## Tasks
 
@@ -27,6 +29,7 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - [x] E02-T02 · S5-S7 · ruta: packages/num-letras/src/to-words.ts (inline) · commit: b25b133
 - [x] E02-T03 · S8-S12 · ruta: packages/num-letras/src/money.ts (inline) · commit: 70250fb
 - [x] E02-T04 · S13-S15 · ruta: packages/num-letras/src/dates.ts (inline) · commit: e4929b2
+- [x] E02-T05 · S16-S17 · ruta: packages/num-letras/src/documents.ts (inline) · commit: d78c2f8
 
 ## Log
 
@@ -52,3 +55,8 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - L20 2026-11-28 E02-T04 RED: `pnpm --filter @psv/num-letras test` con stubs → 44 failed | 127 passed (171); fallan todas las nuevas.
 - L21 2026-11-28 E02-T04 GREEN: `src/dates.ts` (`dateToWords`, `timeToWords`, `ageAt`, `ageToWords`; calendario propio sin `Date`) → 171 passed; líneas 100 % (107/107), ramas 96,55 %; typecheck limpio. Las 15 filas date/time/age del CSV pasan. docs/07 DR-062 documenta la regla del 29 de febrero.
 - L22 2026-11-28 E02-T04 VERIFY: `pnpm -w verify` → 21/21. S13 CUMPLE (tests "S13: …" con firstDay uno y primero) · S14 CUMPLE (test "S14: 10:30, 13:00 and 1:00") · S15 CUMPLE (test "S15: completed years at the given date"). Propiedad (500 casos): la edad sube exactamente en cada cumpleaños. DONE: commit e4929b2. Tamaño S: sin dod-verifier.
+- L23 2026-11-28 E02-T05 tarea original: "Objetivo: `digitsToWords` (DUI, NIT, pasaporte con letras) y `folioToWords`. Por qué: FR-LET-04, DR-073, DR-074. Refs: DR-073, DR-074. Pasos sugeridos: letras de pasaporte se deletrean en mayúscula ("A", "B"); guion como palabra configurable. Verificación: `pnpm --filter @psv/num-letras test`"
+- L24 2026-11-28 E02-T05 decisiones: (a) `digitsToWords(doc, { hyphenWord, case })`: cada dígito en letras sin apócope, cada letra en mayúscula tal cual ("A"), el guion como `hyphenWord` ('guion' por defecto, ortografía vigente; 'guión' opcional), separados por un espacio. Solo se aceptan dígitos, letras A–Z (minúsculas se pasan a mayúscula) y guion; cualquier otro carácter, un texto vacío o un guion al inicio, al final o doble → `RangeError`. FR-LET-04 muestra el guion como " - ", pero DR-073 y S16 dicen "guion": manda DR-073. (b) `folioToWords(n)` = `toWords(n, { case: 'upper' })` sin apócope ("UNO", "VEINTIUNO", DR-074); folio entero ≥ 1, si no `RangeError`. (c) `digitsToWords` recibe un documento personal: el error nunca incluye el valor (docs/11).
+- L25 2026-11-28 E02-T05 RED: `pnpm --filter @psv/num-letras test` con stubs → 22 failed | 171 passed (193); fallan todas las nuevas.
+- L26 2026-11-28 E02-T05 GREEN: `src/documents.ts` → 193 passed; líneas 100 % (120/120); typecheck limpio. Las 3 filas `digits` y las 5 `folio` del CSV pasan.
+- L27 2026-11-28 E02-T05 VERIFY: `pnpm -w verify` → 21/21. S16 CUMPLE (test "S16: \"01234567-8\" digit by digit with \"guion\"") · S17 CUMPLE (test "S17: 22 → \"VEINTIDÓS\"; 100 → \"CIEN\""). Propiedad (500 casos): una palabra por carácter y cada dígito igual a `toWords`. Los errores no repiten el documento (probado). DONE: commit d78c2f8. Tamaño S: sin dod-verifier.
