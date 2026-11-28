@@ -57,6 +57,12 @@
 - Script del paquete: `"test": "vitest run"`. La cobertura (v8, reportes `text` y `json-summary`) corre siempre, así que `pnpm -w test` falla si un paquete baja de su umbral. El preset exige `coverageLines`.
 - Un paquete agrega el script `test` solo cuando ya tiene pruebas; Vitest falla si no encuentra ninguna.
 
+## Pruebas E2E (Playwright)
+- Paquete `e2e/` (`@psv/e2e`): `pnpm -w e2e` compila api y web (turbo `^build`) y corre Playwright en los proyectos `desktop-1280`, `tablet-768` y `mobile-360` (docs/12).
+- Playwright levanta los servidores en modo test: la API compilada con su propio entorno de prueba (`e2e/e2e.env.ts`, sin leer `.env`) en el puerto 3001, y la web con `vite preview` en el 4173. Se cambian con `E2E_API_PORT` / `E2E_WEB_PORT`. Para la API se espera a que el puerto esté abierto (no a `/health`, que puede dar 503 si faltan servicios).
+- Accesibilidad: `@axe-core/playwright` con etiquetas WCAG 2.1 A/AA; cualquier violación `serious` o `critical` hace fallar la prueba.
+- Primera vez en una máquina: `pnpm --filter @psv/e2e exec playwright install chromium`.
+
 ## Documentación
 - En español. Cada paquete tiene `README.md` con propósito, API pública, ejemplos y cómo probar.
 - Los cambios del motor van en `packages/layout-engine/CHANGELOG.md`.

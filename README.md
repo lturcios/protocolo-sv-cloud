@@ -32,6 +32,7 @@ pnpm -w lint                 # ESLint + límites entre paquetes + Prettier (ver 
 pnpm format                  # aplica Prettier
 pnpm dev                     # api (3000) + worker + web (5173); requiere .env y los servicios de Docker
 pnpm -w verify               # lint + typecheck + test + test:golden (lo mismo que corre la CI)
+pnpm -w e2e                  # Playwright (escritorio, tableta, móvil) + axe; ver docs/17
 ```
 
 - Monorepo pnpm workspaces + Turborepo (ADR-0004): apps en `apps/*`, paquetes en `packages/*`.
