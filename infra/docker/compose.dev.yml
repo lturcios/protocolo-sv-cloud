@@ -1,0 +1,86 @@
+# Local development services (ADR-0003, docs/04 §4).
+# Usage (from the repo root): docker compose -f infra/docker/compose.dev.yml up -d
+# Host ports can be changed with PSV_*_PORT variables (see README.md) when a port is already taken.
+# Ports are published on 127.0.0.1 only: dev credentials are public, so never expose them to the LAN.
+name: psv-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev_only_postgres
+    ports:
+      - '127.0.0.1:${PSV_POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - psv_pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d psv']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '127.0.0.1:${PSV_REDIS_PORT:-6379}:6379'
+    volumes:
+      - psv_redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # The upstream minio/minio and minio/mc images are no longer published on Docker Hub.
+  # Chainguard builds of the same MinIO software, pinned by digest for reproducibility.
+  minio:
+    image: chainguard/minio:latest@sha256:b288eaa709ba2f799a39e9a8ceda71a08fabf90109b12c90badba9afff29485c
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: psv-dev
+      MINIO_ROOT_PASSWORD: dev_only_minio_password
+    ports:
+      - '127.0.0.1:${PSV_MINIO_API_PORT:-9000}:9000'
+      - '127.0.0.1:${PSV_MINIO_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - psv_miniodata:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot job: creates the psv-dev bucket once MinIO is healthy, then exits.
+  minio-init:
+    image: chainguard/minio-client:latest@sha256:e6fa3a97652e91c8608d9a870d9b080bc38bb28b91f7f7a0f1250455ec122b8d
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MC_HOST_local: http://psv-dev:dev_only_minio_password@minio:9000
+    command: ['mb', '--ignore-existing', 'local/psv-dev']
+    restart: 'no'
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - '127.0.0.1:${PSV_MAILPIT_UI_PORT:-8025}:8025'
+      - '127.0.0.1:${PSV_MAILPIT_SMTP_PORT:-1025}:1025'
+    volumes:
+      - psv_mailpitdata:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  psv_pgdata:
+  psv_redisdata:
+  psv_miniodata:
+  psv_mailpitdata:

@@ -6,7 +6,7 @@ Validar el backlog y ver la siguiente tarea: `node scripts/backlog-check.mjs` ·
 
 | Orden | Épica | Ficha | Resultado al cerrar | Tareas |
 | --- | --- | --- | --- | --- |
-| 1 | E00 · Fundaciones | [E00-fundaciones.md](epics/E00-fundaciones.md) | Monorepo con verify, CI, servicios dev; medición de papel solicitada a Luis | 10 |
+| 1 | E00 · Fundaciones | [E00-fundaciones.md](epics/E00-fundaciones.md) | Monorepo con verify, CI, servicios dev; medición de papel solicitada a Luis | 11 |
 | 2 | E01 · Dominio | [E01-dominio.md](epics/E01-dominio.md) | Posiciones, plazos, DUI, errores, documento resuelto, contrato API | 7 |
 | 3 | E02 · Letras | [E02-num-letras.md](epics/E02-num-letras.md) | Números, montos, fechas, documentos y folios en letras | 6 |
 | 4 | E03 · Motor de maquetación | [E03-motor-maquetacion.md](epics/E03-motor-maquetacion.md) | `@psv/layout-engine` 1.0.0 determinista con golden y propiedades | 13 |

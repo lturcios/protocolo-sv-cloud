@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+
+# Security overrides. Remove each one once its upstream dependency ships the fix.
+overrides:
+  # GHSA-7589-6fvf-x4pw (ReDoS, effect <=3.22.0) via prisma > @prisma/config; Prisma 7.10.1
+  # still pins 3.20.0. Approved by Luis on 2026-11-28. Stays on major 3.
+  effect: ^3.22.1

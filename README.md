@@ -21,6 +21,27 @@ Este paquete contiene todo lo que Claude Code necesita para construir el MVP de 
    `/psv-next` toma la siguiente tarea del backlog, crea o actualiza el documento ODD, implementa con pruebas, verifica la DoD y se detiene solo cuando necesita tu intervención.
 4. Las tareas marcadas `HUMANO` requieren algo tuyo (medir hojas reales, imprimir en una impresora física, decidir una pregunta abierta). Claude te dirá exactamente qué necesita.
 
+## Desarrollo
+
+Requisitos: Node 22 (ver `.nvmrc`) y pnpm (versión fijada en `packageManager`; con `corepack enable` se usa la correcta).
+
+```bash
+pnpm install                 # instala dependencias de todo el monorepo
+pnpm turbo run build         # compila todos los paquetes (turbo)
+pnpm -w lint                 # ESLint + límites entre paquetes + Prettier (ver docs/17)
+pnpm format                  # aplica Prettier
+pnpm dev                     # api (3000) + worker + web (5173); requiere .env y los servicios de Docker
+pnpm -w verify               # lint + typecheck + test + test:golden (lo mismo que corre la CI)
+pnpm -w e2e                  # Playwright (escritorio, tableta, móvil) + axe; ver docs/17
+```
+
+- Monorepo pnpm workspaces + Turborepo (ADR-0004): apps en `apps/*`, paquetes en `packages/*`.
+- Configuración TypeScript compartida: `packages/config/tsconfig.base.json` (`@psv/config`).
+- TypeScript fijado en 5.9.x: typescript-eslint aún no admite TypeScript 7.
+- Antes de `pnpm dev`: `docker compose -f infra/docker/compose.dev.yml up -d` y un `.env` en la raíz (copia de `.env.example` con secretos generados).
+- Puertos ocupados: el de la API sale de `API_URL` en `.env`; el de la web se cambia con `PSV_WEB_PORT` (p. ej. `PSV_WEB_PORT=5174 pnpm dev`); los de Docker, en `infra/docker/README.md`. turbo solo pasa a `dev` las variables declaradas en `passThroughEnv` de `turbo.json`.
+- Salud de la API: `GET http://localhost:3000/api/v1/health` → `{status, db, redis, s3}` (200 si todo responde, 503 si algo falla).
+
 ## Estructura
 
 ```

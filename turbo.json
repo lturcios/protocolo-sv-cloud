@@ -1,0 +1,53 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "generate": {
+      "inputs": ["prisma/schema.prisma", "prisma.config.ts"],
+      "outputs": ["src/generated/**"]
+    },
+    "build": {
+      "dependsOn": ["^build", "generate"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build", "generate"],
+      "passThroughEnv": [
+        "PSV_*",
+        "NODE_ENV",
+        "APP_URL",
+        "API_URL",
+        "DATABASE_URL*",
+        "REDIS_URL",
+        "S3_*",
+        "SMTP_URL",
+        "MAIL_FROM",
+        "JWT_SECRET",
+        "MFA_ENC_KEY",
+        "FILE_KEK",
+        "TZ_DISPLAY"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "//#lint": {
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "generate"]
+    },
+    "test": {
+      "dependsOn": ["^build", "generate"],
+      "outputs": ["coverage/**"]
+    },
+    "test:golden": {
+      "dependsOn": ["^build"]
+    },
+    "e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
+    }
+  }
+}

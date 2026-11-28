@@ -1,0 +1,15 @@
+# Force LF in every text file, regardless of each developer's core.autocrlf.
+# Byte-stable checkouts are required by golden files, canonical JSON hashes and prettier.
+# See docs/17-CONVENTIONS.md (Git). Do not relax.
+* text=auto eol=lf
+
+# Binary assets: never convert line endings, never diff as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.pdf   binary
+*.ttf   binary
+*.otf   binary
+*.woff  binary
+*.woff2 binary
+*.ico   binary
