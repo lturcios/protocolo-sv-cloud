@@ -11,3 +11,5 @@ test-results/
 out/
 .DS_Store
 .atl/.skill-registry.cache.json
+# Local AI runtime state
+.atl/
