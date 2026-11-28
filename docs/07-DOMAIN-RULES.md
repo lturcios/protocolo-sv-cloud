@@ -22,8 +22,17 @@ Cada regla tiene: enunciado, fuente (LR- o "práctica"), certeza (Alta / Media /
 | --- | --- | --- | --- | --- |
 | DR-010 | El libro tiene **un año de vigencia** desde su autorización; después no se autorizan instrumentos en él | LR-003 | Alta (plazo) / Baja (cómputo del último día) | Parámetro `book.validity` = `{years:1, lastDayRule:'DAY_BEFORE_ANNIVERSARY'}` con alternativa `'ANNIVERSARY'`; `verified:false` (OQ-001) |
 | DR-011 | Dentro de los **15 días** siguientes al agotamiento o al vencimiento, entregar a la Sección del Notariado documento electrónico con firma electrónica certificada del libro y sus anexos | LR-004, LR-005 | Alta (plazo) / Baja (días calendario o hábiles) | Parámetro `digitalDelivery.days=15`, `dayType:'CALENDAR'` con alternativa `'BUSINESS'`; `verified:false` (OQ-007) |
-| DR-012 | El notario extiende testimonios durante la vigencia del libro; después los extiende la Sección del Notariado | LR-003, LR-006 | Alta | Parámetro `testimonyWindow.extraDays` = 15 según TestimonIA, `verified:false` (OQ-009) |
+| DR-012 | El notario extiende testimonios durante la vigencia del libro y dentro de los **15 días hábiles** siguientes a la fecha en que caduca; la facultad termina al entregar el documento electrónico del libro. Después los extiende la Sección del Notariado | LR-003, LR-006, LR-009 | Alta (plazo, Decreto 788) / Media (cierre por entrega) | Parámetro `testimonyWindow` = `{extraDays:15, dayType:'BUSINESS'}`, `verified:true`; `computeBookDeadlines` recibe `deliveredAt` y toma la fecha más temprana |
 | DR-013 | Entrega digital: PDF a **200 dpi exactos**; anexos en un segundo PDF; firma electrónica después de la firma autógrafa de cierre; índice electrónico en el EEUA o app Notariado Móvil | LR-005 | Alta (texto del acuerdo) | V2 (Paquete Corte). En MVP solo se informa en el checklist de cierre |
+
+Notas de cómputo de plazos (`computeBookDeadlines`, E01-T03):
+
+- **Fin de vigencia** = último día para autorizar instrumentos (DR-010). La entrega digital (DR-011) cuenta desde el agotamiento o desde el fin de vigencia, lo que ocurra primero; el plazo vence el día N después (calendario) o el N-ésimo día hábil después (`BUSINESS`: sin sábados, domingos ni feriados configurados). El fin de testimonios (DR-012, LR-009) es el `extraDays`-ésimo día hábil después del fin de vigencia (sin sábados, domingos ni feriados configurados), o la fecha de entrega del documento electrónico si es anterior. Agotar el libro no termina la facultad; entregarlo sí.
+- **29 de febrero:** un libro autorizado el 29 de febrero tiene su aniversario el 28 de febrero del año siguiente (no bisiesto). Con `DAY_BEFORE_ANNIVERSARY`, el último día es el 27 de febrero (p. ej. 2028-02-29 → 2029-02-27); con `ANNIVERSARY`, el 28.
+- Un plazo calendario que cae en fin de semana o feriado no se corre (OQ-022). Los parámetros se resuelven con la fecha actual (OQ-021).
+- La lista de feriados empieza vacía y es configurable; cargar el calendario oficial es una mejora pendiente.
+- Un `exhaustedAt` posterior al último día para autorizar no cambia el resultado: la entrega digital cuenta desde el fin de vigencia (lo que ocurra primero). No se rechaza porque el dato puede venir de un registro histórico; la validación de coherencia corresponde a quien registra el agotamiento (E06).
+- Pendientes registrados (E01, revisión notarial): vigencia de la entrega digital y de los 200 dpi para libros antiguos (OQ-023), testimonios tras el agotamiento (OQ-024), si el plazo de 15 días excluye el día del agotamiento (OQ-025) y la alternativa del 1 de marzo para un aniversario de 29 de febrero (OQ-001).
 
 ## C. Instrumentos
 
@@ -61,10 +70,12 @@ Cada regla tiene: enunciado, fuente (LR- o "práctica"), certeza (Alta / Media /
 
 | ID | Regla | Fuente | Certeza | Implementación |
 | --- | --- | --- | --- | --- |
-| DR-060 | DUI: 8 dígitos, guion, 1 dígito verificador. Verificador: suma de cada uno de los 8 dígitos por los pesos 9,8,7,6,5,4,3,2; `v = (10 - (suma mod 10)) mod 10` | Algoritmo de uso público | Media | `isValidDui()` en `@psv/domain`; la validación muestra advertencia, no bloquea (permite corregir datos de documentos antiguos) |
+| DR-060 | DUI: 8 dígitos, guion, 1 dígito verificador. Verificador: suma de cada uno de los 8 dígitos por los pesos 9,8,7,6,5,4,3,2; `v = (10 - (suma mod 10)) mod 10`. El número 00000000 nunca se emitió: el primer DUI fue 00000001-8, así que `00000000-0` se rechaza aunque su verificador cuadre (Luis, dueño del producto, 2026-11-28). `duiIssue` distingue el motivo: `ZERO_NUMBER` **impide** el ingreso ("no debería permitirse el ingreso de un DUI con el número 00000000-0", Luis); `CHECK_DIGIT` solo muestra advertencia, como dice esta regla | Algoritmo de uso público; comprobado con 7 DUI reales (2026-11-28) | Alta | `isValidDui()` en `@psv/domain`; la validación muestra advertencia, no bloquea (permite corregir datos de documentos antiguos) |
 | DR-061 | Generales de persona natural (formato por defecto): `{NOMBRE COMPLETO}, de {edad_letras} años de edad, {profesión}, del domicilio de {domicilio}, {nacionalidad}, persona a quien {conozco / no conozco pero identifico} por medio de su Documento Único de Identidad número {dui_letras}` | Práctica | Baja | Plantilla editable por notario; borrador técnico |
 | DR-062 | La edad se expresa a la fecha del otorgamiento | Práctica | Alta | `ageAt(birthDate, grantedAt)` |
 | DR-063 | Una persona jurídica comparece por medio de su representante, cuya personería se relaciona en el instrumento | Práctica | Alta | `Representation.personeriaText` reutilizable |
+
+> **Comprobación (DR-060, E01-T04):** el algoritmo del dígito verificador se comprobó el 2026-11-28 con 7 DUI reales: 7/7 válidos. Luis los revisó en su máquina con `pnpm check:duis <ruta>`, que lee un archivo fuera del repositorio y no muestra los números; ninguno pasó por el chat ni por el repo (docs/11). Para repetir la prueba se usa el mismo comando (en Git Bash, con barras `/` en la ruta). La validación sigue mostrando advertencia, no bloqueo, para permitir corregir datos de documentos antiguos. Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par): no detecta todos los errores de digitación.
 
 ## G. Letras (detalle para `@psv/num-letras`)
 

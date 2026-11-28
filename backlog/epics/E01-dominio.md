@@ -68,7 +68,7 @@
 - **Criterios de aceptación:**
   1. `normalizeDui('012345678')` → `'01234567-8'`.
   2. Propiedades en verde (500 casos).
-  3. `isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).
+  3. ~~`isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).~~ Reescrito por Luis el 2026-11-28 (odd/tasks/E01-dominio.md L27, S16): `isValidDui('00000000-0')` → `false` (el número 00000000 nunca se emitió); `isValidDui('00000001-8')` → `true`.
 - **DoD específica:** advertencia en docs/07 de que el algoritmo se valida con 5 DUI reales anonimizados cuando Luis pueda (no bloquea).
 - **Verificación:** `pnpm --filter @psv/domain test`
 

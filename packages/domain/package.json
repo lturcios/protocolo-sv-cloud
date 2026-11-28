@@ -1,0 +1,31 @@
+{
+  "name": "@psv/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "source": "./src/testing/index.ts",
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "date-fns": "4.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*",
+    "fast-check": "4.10.2"
+  }
+}
