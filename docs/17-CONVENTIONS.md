@@ -18,7 +18,8 @@
 - Respuestas de error: `{ error: { code, message, details? } }`.
 - Inyección **explícita** en constructores: `constructor(@Inject(HealthService) private readonly health: HealthService)`. Vitest compila con esbuild, que no emite la metadata de tipos de los decoradores, y sin `@Inject` la inyección por tipo falla en las pruebas.
 - Imports relativos con extensión `.js` (ESM + NodeNext). En `apps/web` (Vite, resolución Bundler) los imports van sin extensión y con el alias `@/`.
-- Variables de entorno: cada app valida su esquema con `loadEnv` (`@psv/config/env`) al arrancar. En desarrollo, `main.ts` carga el `.env` de la raíz con `process.loadEnvFile`; las variables que ya existen en el entorno tienen prioridad.
+- Variables de entorno: cada app valida su esquema con `loadEnv` (`@psv/config/env`) al arrancar. Fuera de producción, `main.ts` carga el `.env` de la raíz con `process.loadEnvFile`; las variables que ya existen en el entorno tienen prioridad. Con `NODE_ENV=production` nunca se lee un archivo.
+- Prisma: `prisma generate` es la tarea de turbo `generate`, de la que dependen `build`, `dev`, `typecheck` y `test`. No se encadena dentro de los scripts: en paralelo choca en Windows (EPERM al renombrar el binario del motor). Si corres un script de `apps/api` fuera de turbo en un clon nuevo, ejecuta antes `pnpm --filter @psv/api generate`.
 
 ## React
 - Por funcionalidad en `src/features/<feature>/` con `api.ts` (React Query), `components/`, `hooks/`, `routes.tsx`.
@@ -59,7 +60,7 @@
 
 ## Pruebas E2E (Playwright)
 - Paquete `e2e/` (`@psv/e2e`): `pnpm -w e2e` compila api y web (turbo `^build`) y corre Playwright en los proyectos `desktop-1280`, `tablet-768` y `mobile-360` (docs/12).
-- Playwright levanta los servidores en modo test: la API compilada con su propio entorno de prueba (`e2e/e2e.env.ts`, sin leer `.env`) en el puerto 3001, y la web con `vite preview` en el 4173. Se cambian con `E2E_API_PORT` / `E2E_WEB_PORT`. Para la API se espera a que el puerto esté abierto (no a `/health`, que puede dar 503 si faltan servicios).
+- Playwright levanta los servidores en modo test: la API compilada con su propio entorno de prueba (`e2e/e2e.env.ts`, sin leer `.env`) en el puerto 3001, y la web con `vite preview` en el 4173. Se cambian con `E2E_API_PORT` / `E2E_WEB_PORT`, y la base de datos con `E2E_DATABASE_URL` (p. ej. si Postgres local está en 5433). Para la API se espera a que el puerto esté abierto (no a `/health`, que puede dar 503 si faltan servicios).
 - Accesibilidad: `@axe-core/playwright` con etiquetas WCAG 2.1 A/AA; cualquier violación `serious` o `critical` hace fallar la prueba.
 - Primera vez en una máquina: `pnpm --filter @psv/e2e exec playwright install chromium`.
 

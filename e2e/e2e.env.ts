@@ -14,7 +14,9 @@ export const API_TEST_ENV: Record<string, string> = {
   NODE_ENV: 'test',
   APP_URL: E2E_WEB_URL,
   API_URL: E2E_API_URL,
-  DATABASE_URL: 'postgresql://app_user:dev_only_app_user@localhost:5432/psv',
+  // Override when local Postgres is not on 5432 (e.g. PSV_POSTGRES_PORT=5433).
+  DATABASE_URL:
+    process.env['E2E_DATABASE_URL'] ?? 'postgresql://app_user:dev_only_app_user@localhost:5432/psv',
   REDIS_URL: 'redis://localhost:6379',
   S3_ENDPOINT: 'http://localhost:9000',
   S3_BUCKET: 'psv-dev',
