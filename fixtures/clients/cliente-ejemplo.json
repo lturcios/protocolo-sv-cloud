@@ -1,0 +1,18 @@
+{
+  "$comment": "Cliente FICTICIO. DUI generado con dígito verificador válido según DR-060 (pesos 9..2): 0*9+4*8+5*7+6*6+7*5+8*4+9*3+1*2 = 199 → (10 - 9) mod 10 = 1.",
+  "client": {
+    "kind": "NATURAL",
+    "firstNames": "Juan Carlos",
+    "lastNames": "Pérez Martínez",
+    "birthDate": "1990-03-16",
+    "occupation": "Comerciante",
+    "domicile": "San Miguel",
+    "nationality": "salvadoreño",
+    "docType": "DUI",
+    "docNumber": "04567891-1",
+    "conocimiento": "no conozco pero identifico"
+  },
+  "grantedAt": "2026-03-15",
+  "template": "DR-061 por defecto",
+  "expectedGenerales": "JUAN CARLOS PÉREZ MARTÍNEZ, de treinta y cinco años de edad, Comerciante, del domicilio de San Miguel, salvadoreño, persona a quien no conozco pero identifico por medio de su Documento Único de Identidad número cero cuatro cinco seis siete ocho nueve uno guion uno"
+}

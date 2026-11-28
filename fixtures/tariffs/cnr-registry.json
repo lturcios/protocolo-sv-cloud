@@ -1,0 +1,16 @@
+{
+  "code": "CNR_REGISTRY",
+  "label": "Derechos de registro — Registro de la Propiedad Raíz e Hipotecas (CNR)",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "sourceRef": "LR-021",
+  "verified": false,
+  "$comment": "TABLA PROVISIONAL (OQ-018). Valores de forma tomados de lo observado en el competidor y de fuente secundaria (~0.63%). NO usar como verdad hasta verificar con la Ley Relativa a las Tarifas del Registro de la Propiedad Raíz e Hipotecas y el CNR.",
+  "rules": [
+    { "actCode": "COMPRAVENTA_INMUEBLE", "type": "PERCENT", "rate": "0.0063", "minimum": null, "verified": false },
+    { "actCode": "DONACION_INMUEBLE", "type": "PERCENT", "rate": "0.0063", "minimum": null, "verified": false },
+    { "actCode": "HIPOTECA", "type": "PERCENT", "rate": "0.0063", "minimum": null, "verified": false },
+    { "actCode": "CANCELACION_HIPOTECA", "type": "FIXED", "amount": "0.00", "verified": false, "note": "Valor desconocido" },
+    { "actCode": "PARTICION", "type": "PER_LOT", "amountPerLot": "9.70", "minimum": "34.28", "verified": false }
+  ]
+}

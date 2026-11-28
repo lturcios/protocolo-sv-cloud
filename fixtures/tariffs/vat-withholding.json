@@ -1,0 +1,22 @@
+[
+  {
+    "code": "VAT",
+    "label": "IVA sobre honorarios",
+    "effectiveFrom": "1992-09-01",
+    "effectiveTo": null,
+    "sourceRef": "LR-022",
+    "verified": false,
+    "$comment": "Tasa 13% conocida; la aplicación depende de la calidad de contribuyente del notario (OQ-014).",
+    "rules": [{ "type": "PERCENT", "rate": "0.13" }]
+  },
+  {
+    "code": "INCOME_WITHHOLDING",
+    "label": "Retención de impuesto sobre la renta por servicios profesionales",
+    "effectiveFrom": "1992-01-01",
+    "effectiveTo": null,
+    "sourceRef": "LR-023",
+    "verified": false,
+    "$comment": "10% cuando el pagador es agente de retención (OQ-014).",
+    "rules": [{ "type": "PERCENT", "rate": "0.10" }]
+  }
+]

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.env
+.env.local
+.env.production
+*.log
+playwright-report/
+test-results/
+out/
+.DS_Store
+.atl/.skill-registry.cache.json

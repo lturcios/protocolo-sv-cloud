@@ -1,0 +1,71 @@
+funcion;entrada;opciones;esperado
+toWords;0;;cero
+toWords;1;;uno
+toWords;15;;quince
+toWords;16;;dieciséis
+toWords;21;;veintiuno
+toWords;22;;veintidós
+toWords;23;;veintitrés
+toWords;26;;veintiséis
+toWords;30;;treinta
+toWords;31;;treinta y uno
+toWords;99;;noventa y nueve
+toWords;100;;cien
+toWords;101;;ciento uno
+toWords;115;;ciento quince
+toWords;200;;doscientos
+toWords;500;;quinientos
+toWords;555;;quinientos cincuenta y cinco
+toWords;700;;setecientos
+toWords;900;;novecientos
+toWords;999;;novecientos noventa y nueve
+toWords;1000;;mil
+toWords;1001;;mil uno
+toWords;2026;;dos mil veintiséis
+toWords;21000;;veintiún mil
+toWords;31000;;treinta y un mil
+toWords;100000;;cien mil
+toWords;101000;;ciento un mil
+toWords;250000;;doscientos cincuenta mil
+toWords;1000000;;un millón
+toWords;1500000;;un millón quinientos mil
+toWords;2000000;;dos millones
+toWords;21000000;;veintiún millones
+toWords;123456789;;ciento veintitrés millones cuatrocientos cincuenta y seis mil setecientos ochenta y nueve
+toWords;1;apocope=true;un
+toWords;21;apocope=true;veintiún
+toWords;200;gender=f;doscientas
+toWords;1;gender=f;una
+toWords;21;gender=f;veintiuna
+toWords;22;case=upper;VEINTIDÓS
+money;1.00;case=upper;UN DÓLAR DE LOS ESTADOS UNIDOS DE AMÉRICA
+money;2.00;case=upper;DOS DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA
+money;21000.00;case=upper;VEINTIÚN MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA
+money;25000.50;case=upper,cents=FRACTION;VEINTICINCO MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON 50/100
+money;25000.05;case=upper,cents=FRACTION;VEINTICINCO MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON 05/100
+money;1000000.00;case=upper;UN MILLÓN DE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA
+money;0.05;case=upper,cents=WORDS;CERO DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON CINCO CENTAVOS DE DÓLAR
+money;100.01;case=upper,cents=WORDS;CIEN DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON UN CENTAVO DE DÓLAR
+date;2026-03-15;;quince de marzo de dos mil veintiséis
+date;2026-03-01;;uno de marzo de dos mil veintiséis
+date;2026-03-01;firstDay=primero;primero de marzo de dos mil veintiséis
+date;2026-03-21;;veintiuno de marzo de dos mil veintiséis
+date;2000-12-31;;treinta y uno de diciembre de dos mil
+time;10:30;;las diez horas y treinta minutos
+time;13:00;;las trece horas
+time;01:00;;la una hora
+time;01:15;;la una hora y quince minutos
+time;10:01;;las diez horas y un minuto
+time;00:30;;las cero horas y treinta minutos
+age;1990-03-16@2026-03-15;;treinta y cinco años
+age;1990-03-16@2026-03-16;;treinta y seis años
+age;1985-01-01@2026-03-15;;cuarenta y un años
+age;2000-02-29@2025-02-28;;veinticinco años
+digits;01234567-8;;cero uno dos tres cuatro cinco seis siete guion ocho
+digits;0614-150390-101-2;;cero seis uno cuatro guion uno cinco cero tres nueve cero guion uno cero uno guion dos
+digits;A1234567;;A uno dos tres cuatro cinco seis siete
+folio;1;;UNO
+folio;16;;DIECISÉIS
+folio;22;;VEINTIDÓS
+folio;100;;CIEN
+folio;121;;CIENTO VEINTIUNO

@@ -1,0 +1,8 @@
+{
+  "name": "Sin ajuste (referencia)",
+  "feed": "MANUAL",
+  "offsets": {
+    "FRENTE": { "dxMm": 0, "dyMm": 0, "scaleX": 1, "scaleY": 1 },
+    "VUELTO": { "dxMm": 0, "dyMm": 0, "scaleX": 1, "scaleY": 1 }
+  }
+}

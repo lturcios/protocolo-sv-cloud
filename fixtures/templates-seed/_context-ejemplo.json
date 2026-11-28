@@ -1,0 +1,44 @@
+{
+  "$comment": "Datos FICTICIOS para pruebas. Ninguna persona real.",
+  "notario": { "nombre": "ANA MARÍA LÓPEZ RIVAS", "domicilio": "San Miguel" },
+  "lugar": "San Miguel",
+  "otorgamiento": { "fecha": "2026-03-15", "hora": "10:30" },
+  "comparecientes": {
+    "vendedores": [{ "$ref": "fixtures/clients/cliente-ejemplo.json" }],
+    "compradores": [{
+      "kind": "NATURAL",
+      "firstNames": "María Elena",
+      "lastNames": "Gómez Ventura",
+      "birthDate": "1988-07-02",
+      "occupation": "Profesora",
+      "domicile": "Usulután",
+      "nationality": "salvadoreña",
+      "docType": "DUI",
+      "docNumber": "02345678-3",
+      "conocimiento": "conozco e identifico"
+    }],
+    "otorgante": { "$ref": "fixtures/clients/cliente-ejemplo.json" },
+    "apoderados": [{
+      "kind": "NATURAL",
+      "firstNames": "Roberto",
+      "lastNames": "Hernández Flores",
+      "birthDate": "1980-11-20",
+      "occupation": "Abogado",
+      "domicile": "San Salvador",
+      "nationality": "salvadoreño",
+      "docType": "DUI",
+      "docNumber": "03456789-8",
+      "conocimiento": "conozco e identifico"
+    }],
+    "declarante": { "$ref": "fixtures/clients/cliente-ejemplo.json" }
+  },
+  "inmueble": {
+    "descripcion": "terreno de naturaleza urbana de una extensión superficial de CIENTO CINCUENTA METROS CUADRADOS [descripción técnica ficticia]",
+    "ubicacion": "Colonia Ejemplo, San Miguel",
+    "matricula": "80000000-00000",
+    "antecedente": "Lo adquirió por compraventa otorgada a su favor [antecedente ficticio]."
+  },
+  "precio": "25000.50",
+  "forma_pago": "de contado y a su entera satisfacción",
+  "declaracion": "que los datos proporcionados en este acto son verdaderos [texto ficticio]"
+}

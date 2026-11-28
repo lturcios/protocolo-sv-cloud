@@ -1,0 +1,226 @@
+# 06 — Especificación del motor de maquetación (`@psv/layout-engine`)
+
+Versión de la spec: 1.0 · Versión inicial del motor: `ENGINE_VERSION = "1.0.0"`
+
+Este es el componente más crítico. Cualquier cambio de comportamiento observable incrementa `ENGINE_VERSION` (semver: patch = corrección sin cambio de salida en golden; minor = cambio de salida compatible con nuevos parámetros opcionales; major = cambia salida con parámetros existentes) y regenera golden files con aprobación explícita.
+
+## 1. Responsabilidad
+
+Dado un documento resuelto, la geometría de la hoja, la tipografía, la posición de inicio y el estado de las hojas del libro, devolver la lista exacta de renglones (texto, estilos, coordenadas en mm) y la posición final. Sin DOM, sin Node, sin E/S.
+
+## 2. API pública
+
+```ts
+export const ENGINE_VERSION: string;
+
+export function createLayoutEngine(fonts: FontRegistry): LayoutEngine;
+
+export interface LayoutEngine {
+  layout(input: LayoutInput): LayoutResult;
+  layoutPatch(input: PatchInput): PatchResult;   // enmiendas (E09)
+  measure(text: string, style: TextStyle): number; // ancho en mm (útil para pruebas y UI)
+}
+
+export interface FontRegistry {
+  // Bytes de las fuentes de @psv/fonts; el motor crea instancias fontkit internamente.
+  register(fontId: FontId, bytes: Uint8Array): void;
+}
+
+export type FontId =
+  | 'liberation-mono' | 'liberation-mono-bold' | 'liberation-mono-italic' | 'liberation-mono-bolditalic'
+  | 'liberation-serif' | 'liberation-serif-bold' | 'liberation-serif-italic' | 'liberation-serif-bolditalic'
+  | 'liberation-sans' | 'liberation-sans-bold' | 'liberation-sans-italic' | 'liberation-sans-bolditalic';
+
+export interface LayoutInput {
+  doc: ResolvedDoc;                 // ver §3
+  sheet: SheetGeometry;             // ver §4
+  typography: Typography;           // ver §5
+  start: Position;                  // folio, side, line (1-based)
+  book: { firstFolio: number; lastFolio: number; voidFolios: number[] };
+  reservedTail?: number;            // renglones a reservar al final para firmas (solo para advertencia)
+}
+
+export interface Position { folio: number; side: 'FRENTE' | 'VUELTO'; line: number; }
+
+export interface LayoutResult {
+  engineVersion: string;
+  inputHash: string;                // sha256 del JSON canónico de LayoutInput
+  lines: LaidOutLine[];
+  end: Position;                    // último renglón usado
+  next: Position;                   // siguiente renglón libre
+  sidesUsed: Array<{ folio: number; side: 'FRENTE' | 'VUELTO' }>;
+  warnings: LayoutWarning[];
+  outputHash: string;               // sha256 del JSON canónico de lines+end+next
+}
+
+export interface LaidOutLine {
+  seq: number;                      // 0..n-1 dentro del resultado
+  folio: number; side: 'FRENTE' | 'VUELTO'; lineNo: number;
+  yMm: number;                      // línea base, desde el borde superior de la hoja
+  xStartMm: number; xEndMm: number; // área útil
+  words: LaidOutWord[];             // palabras con x absoluta
+  filler?: { fromMm: number; toMm: number; kind: 'DASHES' | 'LINE' };
+  justified: boolean;
+  paragraphIndex: number;
+  isParagraphEnd: boolean;
+  src: { from: number; to: number }; // offsets en el texto plano normalizado del ResolvedDoc
+  plainText: string;                // texto del renglón (palabras unidas por un espacio)
+}
+
+export interface LaidOutWord {
+  text: string;
+  xMm: number;
+  widthMm: number;
+  style: TextStyle;                 // fontId, sizePt, underline
+  segments?: Array<{ text: string; xMm: number; style: TextStyle }>; // palabra con estilos mixtos
+  hyphenated?: boolean;             // corte forzado
+}
+
+export type LayoutWarning =
+  | { code: 'WORD_TOO_LONG'; word: string; at: Position }
+  | { code: 'BOOK_OUT_OF_SHEETS'; neededLines: number }
+  | { code: 'INVADES_RESERVED_TAIL'; at: Position }
+  | { code: 'UNKNOWN_GLYPH'; char: string; at: Position }
+  | { code: 'EMPTY_DOCUMENT' };
+```
+
+## 3. Documento de entrada (`ResolvedDoc`)
+
+Subconjunto de ProseMirror ya sin variables ni condicionales (los resuelve `@psv/domain`):
+
+```ts
+interface ResolvedDoc { paragraphs: Paragraph[] }
+interface Paragraph { align?: 'JUSTIFY' | 'LEFT' | 'CENTER'; runs: Run[] }
+type Run =
+  | { kind: 'text'; text: string; bold?: boolean; italic?: boolean; underline?: boolean; upper?: boolean }
+  | { kind: 'break' };               // salto de renglón forzado (Shift+Enter)
+```
+
+Normalización previa (determinista, en este orden):
+1. Unicode NFC.
+2. Tabuladores y espacios no separables ` ` → espacio simple (se conserva ` ` solo si `typography.keepNbsp=true`).
+3. Secuencias de espacios → un espacio. Espacios al inicio y final del párrafo se eliminan.
+4. `upper: true` → `toLocaleUpperCase('es-SV')`.
+5. Comillas tipográficas y guiones se conservan tal cual (no se sustituyen).
+
+El texto plano normalizado del documento = párrafos unidos por `\n`. Los offsets `src` se refieren a ese texto.
+
+## 4. Geometría de la hoja (`SheetGeometry`)
+
+```ts
+interface SheetGeometry {
+  widthMm: number; heightMm: number;
+  sides: { FRENTE: SideGeometry; VUELTO: SideGeometry };
+}
+interface SideGeometry {
+  lineCount: number;          // renglones utilizables
+  firstBaselineMm: number;    // Y de la línea base del renglón 1, desde el borde superior
+  linePitchMm: number;        // distancia entre líneas base
+  marginLeftMm: number;       // X donde empieza el texto
+  marginRightMm: number;      // distancia desde el borde derecho donde termina el texto
+  // Opcional: pitch variable si el papel no es uniforme
+  baselinesMm?: number[];     // si existe, sustituye firstBaseline + pitch (longitud = lineCount)
+}
+```
+
+`yMm(line) = baselinesMm?.[line-1] ?? firstBaselineMm + (line-1) * linePitchMm`
+`usableWidthMm = widthMm - marginLeftMm - marginRightMm`
+
+Los valores del perfil por defecto son provisionales hasta la medición HUMANO E00-T10 y su incorporación en E06-T01 (ver `fixtures/sheet-profiles/`).
+
+## 5. Tipografía
+
+```ts
+interface Typography {
+  family: 'MONO' | 'SERIF' | 'SANS';
+  sizePt: number;              // 8..16, paso 0.5
+  align: 'JUSTIFY' | 'LEFT';   // por defecto JUSTIFY
+  blankFill: 'DASHES' | 'LINE' | 'NONE'; // por defecto DASHES (DR-040)
+  fillerMinMm: number;         // espacio mínimo para dibujar relleno (por defecto 3 mm)
+  dashChar: '-';               // carácter de relleno
+  minWordGapRatio: number;     // fracción mínima del ancho del espacio (por defecto 1.0: no se comprime)
+  maxWordGapRatio: number;     // si el espacio por hueco supera esto × espacio normal, el renglón se alinea a la izquierda y se rellena (por defecto 3.0)
+  hyphenation: 'NONE' | 'FORCED_ONLY'; // por defecto FORCED_ONLY (solo palabras más largas que el renglón)
+  paragraphMode: 'CONTINUOUS' | 'NEW_LINE'; // CONTINUOUS: un párrafo nuevo empieza en renglón nuevo sin renglón en blanco (por defecto)
+  keepNbsp?: boolean;
+}
+```
+
+Conversión: `1 pt = 25.4/72 mm = 0.352777… mm`. Anchos de glifo: `advanceWidth / unitsPerEm * sizePt * 0.3527777778`. **Sin kerning ni ligaduras** (features fontkit desactivadas: `liga`, `kern`, `calt` = false) para garantizar igualdad entre medición, SVG y PDF.
+
+Redondeo: todas las coordenadas de salida se redondean a 4 decimales con `Math.round(x * 1e4) / 1e4`. La medición interna usa unidades de fuente enteras sumadas y se convierte al final para evitar acumulación de error.
+
+## 6. Algoritmo
+
+### 6.1 Tokenización
+Cada párrafo se convierte en una secuencia de *palabras* separadas por espacios. Una palabra puede tener varios segmentos de estilo (p. ej. `**Juan**ito`). Los `break` cierran el renglón actual sin justificarlo.
+
+### 6.2 Cortes de renglón (first-fit / greedy)
+Para cada palabra: si `anchoActual + espacio + anchoPalabra ≤ usableWidth` se agrega; si no, se cierra el renglón y la palabra pasa al siguiente. Si la palabra sola excede `usableWidth`: con `FORCED_ONLY` se corta por caracteres dejando un guion `-` al final del fragmento (el guion cuenta en el ancho) y se emite `WORD_TOO_LONG`; con `NONE` se coloca igualmente y se emite la advertencia (desborda).
+
+> Decisión: greedy y no Knuth-Plass, porque los notarios esperan el comportamiento de Word/máquina de escribir y porque es más fácil de predecir y depurar. Revisable por ADR.
+
+### 6.3 Justificación
+Para renglones que no son el último del párrafo ni terminan en `break` y con `align = JUSTIFY`:
+`extra = usableWidth - (sumaAnchosPalabras + huecos * anchoEspacio)`; `gap = anchoEspacio + extra / huecos`.
+Si `gap > maxWordGapRatio * anchoEspacio` (renglón con muy pocas palabras), el renglón se alinea a la izquierda y se aplica relleno. Renglón de una sola palabra: izquierda + relleno.
+Las posiciones `xMm` de cada palabra se calculan acumulando; la última palabra justificada termina exactamente en `xEnd` (se ajusta el error de redondeo en el último hueco).
+
+### 6.4 Relleno de blancos (DR-040)
+Para renglones no justificados (último del párrafo, `break`, alineación izquierda) con espacio restante ≥ `fillerMinMm`:
+- `DASHES`: `filler = {fromMm: finUltimaPalabra + anchoEspacio, toMm: xEnd}`; el renderer dibuja tantos `-` como quepan completos, alineados a la derecha.
+- `LINE`: una línea recta a la altura de la línea base − 0.25 × tamaño.
+- `NONE`: sin relleno.
+
+### 6.5 Avance de posición
+`nextPosition(pos)`: si `line < lineCount(side)` → `line+1`; si `side = FRENTE` → `VUELTO` renglón 1 del mismo folio; si `VUELTO` → siguiente folio no inutilizado, `FRENTE` renglón 1. Si se supera `lastFolio`: advertencia `BOOK_OUT_OF_SHEETS` con los renglones faltantes; los renglones restantes se devuelven con `folio = lastFolio + k` marcados como virtuales (`virtual: true`) para que la UI muestre hojas faltantes.
+
+### 6.6 Párrafos
+`CONTINUOUS`: cada párrafo inicia en el renglón siguiente al último del párrafo anterior. No se dejan renglones en blanco salvo `break` vacío explícito (un párrafo vacío produce un renglón con relleno).
+
+### 6.7 Alineación CENTER
+Solo para títulos: el renglón se centra; con `blankFill` se rellena a ambos lados de forma simétrica (DR-041, OQ-002).
+
+## 7. Invariantes (se prueban con fast-check)
+
+1. **Conservación de texto**: la concatenación de `plainText` de todos los renglones, uniendo renglones del mismo párrafo con un espacio (y quitando guiones de corte forzado), es igual al texto normalizado del párrafo.
+2. **Ancho**: para todo renglón, `max(word.xMm + word.widthMm) ≤ xEndMm + 1e-3` (salvo `WORD_TOO_LONG` con `NONE`).
+3. **Orden**: las palabras de un renglón tienen `xMm` estrictamente creciente sin solaparse.
+4. **Continuidad**: posiciones consecutivas de `lines` cumplen `nextPosition(prev) == current`.
+5. **Determinismo**: `layout(x)` serializado canónicamente es idéntico en dos ejecuciones y entre Node y navegador.
+6. **Monotonía**: agregar texto al final nunca cambia los renglones anteriores (salvo el último renglón del último párrafo).
+7. **Justificación**: en renglones justificados, la última palabra termina en `xEndMm ± 1e-4`.
+8. **Sin hojas inutilizadas**: ningún renglón cae en un folio de `voidFolios`.
+
+## 8. Modo parche (`layoutPatch`, E09)
+
+```ts
+interface PatchInput {
+  frozenLines: LaidOutLine[];       // renglones congelados de la cara
+  typography: Typography;
+  amendments: Array<
+    | { type: 'ENTRELINEADO'; afterLine: number; anchorXMm: number; text: string }
+    | { type: 'TESTADO'; lineNo: number; srcFrom: number; srcTo: number }
+    | { type: 'ENMENDADO'; lineNo: number; srcFrom: number; srcTo: number; newText: string }
+  >;
+  interlineScale: number;           // por defecto 0.8
+}
+interface PatchResult { items: PatchItem[]; warnings: LayoutWarning[] }
+type PatchItem =
+  | { kind: 'TEXT'; text: string; xMm: number; yMm: number; style: TextStyle }
+  | { kind: 'STRIKE'; x1Mm: number; x2Mm: number; yMm: number; thicknessMm: number };
+```
+- ENTRELINEADO: `yMm = (y(afterLine) + y(afterLine+1)) / 2 - (tamañoReducido en mm)/3`; texto con tamaño `sizePt * interlineScale`; si no cabe en el ancho a partir de `anchorXMm`, se desplaza a la izquierda; si no cabe en el renglón completo → advertencia.
+- TESTADO: raya a la altura `y - 0.3 × sizeMm`, desde el inicio de la primera palabra afectada hasta el final de la última.
+- ENMENDADO: comportamiento según DR-050 (pendiente OQ-003). Implementación inicial: igual que ENTRELINEADO con el texto corregido + TESTADO del original, configurable.
+
+## 9. Rendimiento
+
+- Caché de anchos por (fontId, sizePt, palabra) con LRU de 20k entradas.
+- Objetivo NFR-PERF-01: 720 renglones ≤ 150 ms. Benchmark en `packages/layout-engine/bench/`.
+
+## 10. Golden files
+
+- `packages/layout-engine/test/golden/cases/*.input.json` → `*.output.json`.
+- Casos mínimos: párrafo corto, párrafo largo justificado, cambio de cara, cambio de folio, folio inutilizado intermedio, negritas mixtas dentro de palabra, palabra larguísima, `break`, párrafo vacío, centro, tres familias × tres tamaños, inicio en renglón 18 del vuelto, libro sin hojas suficientes, texto con tildes/ñ/¿¡«», mayúsculas forzadas.
+- Script `pnpm --filter @psv/layout-engine golden:update` solo con aprobación (registra en el ODD por qué cambió).

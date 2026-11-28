@@ -1,0 +1,35 @@
+{
+  "$comment": "Documento de prueba física (texto ficticio). Formato ResolvedDoc (spec 06 §3). Ejercita: justificado, negritas mixtas, subrayado, mayúsculas, tildes/ñ/¿¡«», palabra larga, salto forzado, párrafo final con relleno, cambio de cara.",
+  "typography": { "family": "MONO", "sizePt": 12, "align": "JUSTIFY", "blankFill": "DASHES", "fillerMinMm": 3, "dashChar": "-", "minWordGapRatio": 1, "maxWordGapRatio": 3, "hyphenation": "FORCED_ONLY", "paragraphMode": "CONTINUOUS" },
+  "start": { "folio": 1, "side": "FRENTE", "line": 1 },
+  "doc": {
+    "paragraphs": [
+      { "runs": [
+        { "kind": "text", "text": "NÚMERO UNO. LIBRO PRIMERO. PRUEBA DE IMPRESIÓN. ", "bold": true },
+        { "kind": "text", "text": "En la ciudad de San Miguel, a las diez horas y treinta minutos del día quince de marzo de dos mil veintiséis. Ante mí, ANA MARÍA LÓPEZ RIVAS, Notario, del domicilio de San Miguel, comparece el señor " },
+        { "kind": "text", "text": "JUAN CARLOS PÉREZ MARTÍNEZ", "bold": true },
+        { "kind": "text", "text": ", de treinta y cinco años de edad, Comerciante, del domicilio de San Miguel, persona a quien no conozco pero identifico por medio de su Documento Único de Identidad número cero cuatro cinco seis siete ocho nueve uno guion uno, y ME DICE: " }
+      ]},
+      { "runs": [
+        { "kind": "text", "text": "I) Que este texto sirve para comprobar que cada renglón cae exactamente sobre la línea preimpresa del papel protocolo, que el justificado reparte los espacios de manera uniforme y que los caracteres especiales como ñ, á, é, í, ó, ú, ü, ¿, ¡, « y » se imprimen correctamente. " },
+        { "kind": "text", "text": "Este fragmento va subrayado", "underline": true },
+        { "kind": "text", "text": " y este otro va en " },
+        { "kind": "text", "text": "cursiva", "italic": true },
+        { "kind": "text", "text": ". Palabra muy larga para probar el corte forzado: " },
+        { "kind": "text", "text": "anticonstitucionalísimamenteanticonstitucionalísimamente", "bold": false },
+        { "kind": "text", "text": "." }
+      ]},
+      { "runs": [
+        { "kind": "text", "text": "II) Renglón con salto forzado aquí:" },
+        { "kind": "break" },
+        { "kind": "text", "text": "y continúa en el renglón siguiente sin justificar el anterior." }
+      ]},
+      { "runs": [
+        { "kind": "text", "text": "III) Párrafo de relleno para llegar al vuelto. Lorem ipsum en español: El notariado es una función pública y el notario un delegado del Estado que da fe de los actos, contratos y declaraciones que ante sus oficios se otorguen. Se repite este párrafo para ocupar más renglones. El notariado es una función pública y el notario un delegado del Estado que da fe de los actos, contratos y declaraciones que ante sus oficios se otorguen. El notariado es una función pública y el notario un delegado del Estado que da fe de los actos, contratos y declaraciones que ante sus oficios se otorguen. El notariado es una función pública y el notario un delegado del Estado que da fe de los actos, contratos y declaraciones que ante sus oficios se otorguen." }
+      ]},
+      { "runs": [
+        { "kind": "text", "text": "DOY FE.", "upper": true }
+      ]}
+    ]
+  }
+}

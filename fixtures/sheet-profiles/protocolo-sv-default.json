@@ -1,0 +1,29 @@
+{
+  "$comment": "MEDIDAS PROVISIONALES. Reemplazar con la medición real (tareas E00-T10 y E06-T01, OQ-017). lineCount=24 tomado de lo observado en TestimonIA; el resto son valores de partida plausibles, NO verificados.",
+  "name": "Papel protocolo El Salvador — lote vigente",
+  "version": 1,
+  "isSystem": true,
+  "verified": false,
+  "widthMm": 216.0,
+  "heightMm": 330.0,
+  "sides": {
+    "FRENTE": {
+      "lineCount": 24,
+      "firstBaselineMm": 40.0,
+      "linePitchMm": 10.5,
+      "marginLeftMm": 30.0,
+      "marginRightMm": 15.0
+    },
+    "VUELTO": {
+      "lineCount": 24,
+      "firstBaselineMm": 40.0,
+      "linePitchMm": 10.5,
+      "marginLeftMm": 15.0,
+      "marginRightMm": 30.0
+    }
+  },
+  "backgroundImages": {
+    "FRENTE": null,
+    "VUELTO": null
+  }
+}

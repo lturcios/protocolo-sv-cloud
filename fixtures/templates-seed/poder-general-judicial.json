@@ -1,0 +1,14 @@
+{
+  "name": "Poder general judicial",
+  "category": "Poderes",
+  "isDraftTechnical": true,
+  "variablesSchema": [
+    { "name": "lugar", "type": "text", "required": true, "source": "instrument", "label": "Ciudad del otorgamiento" },
+    { "name": "otorgamiento.fecha", "type": "date", "required": true, "source": "instrument", "label": "Fecha" },
+    { "name": "otorgamiento.hora", "type": "time", "required": true, "source": "instrument", "label": "Hora" },
+    { "name": "comparecientes.otorgante", "type": "party", "required": true, "source": "party", "label": "Poderdante" },
+    { "name": "comparecientes.apoderados", "type": "parties", "required": true, "source": "party", "label": "Apoderado(s)" },
+    { "name": "facultades_especiales", "type": "text", "required": false, "source": "free", "label": "Facultades especiales" }
+  ],
+  "source": "En la ciudad de {{lugar}}, a {{otorgamiento.hora|hora}} del día {{otorgamiento.fecha|fecha}}. Ante mí, {{notario.nombre}}, Notario, del domicilio de {{notario.domicilio}}, comparece: {{comparecientes.otorgante|generales}}, y ME DICE:\n\nQue por medio de este instrumento confiere PODER GENERAL JUDICIAL a favor de {{#cada comparecientes.apoderados}}{{item|generales}}; {{/cada}}para que lo represente en toda clase de procesos y diligencias [BORRADOR TÉCNICO: completar las facultades generales según la práctica del notario].{{#si facultades_especiales existe}} Además le confiere las facultades especiales siguientes: {{facultades_especiales}}.{{/si}}\n\nYo, el suscrito Notario, DOY FE: [BORRADOR TÉCNICO: advertencias y lectura]. Leído que le hube íntegramente lo escrito, en un solo acto sin interrupción, ratifica su contenido y firmamos. DOY FE."
+}

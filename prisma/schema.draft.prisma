@@ -1,0 +1,560 @@
+// BORRADOR — Protocolo SV Cloud
+// Se mueve a apps/api/prisma/schema.prisma en E05-T02 y se ajusta allí.
+// RLS, triggers e índices parciales se agregan con SQL en migraciones (ver docs/05-DATA-MODEL.md).
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum UserRole {
+  OWNER
+  ASSISTANT // V2
+}
+
+enum Side {
+  FRENTE
+  VUELTO
+}
+
+enum BookStatus {
+  ABIERTO
+  AGOTADO
+  VENCIDO
+  CERRADO
+  ENTREGADO
+}
+
+enum SheetStatus {
+  LIBRE
+  EN_USO
+  USADA
+  INUTILIZADA
+}
+
+enum InstrumentStatus {
+  BORRADOR
+  EN_IMPRESION
+  IMPRESO
+  FIRMADO
+  SUSPENDIDO
+}
+
+enum LineStatus {
+  DRAFT
+  FROZEN
+}
+
+enum PrintJobKind {
+  PROTOCOL
+  TEST
+  PATCH
+  CALIBRATION
+}
+
+enum PrintJobStatus {
+  QUEUED
+  READY
+  FAILED
+}
+
+enum SideResult {
+  OK
+  FAILED
+}
+
+enum AmendmentType {
+  ENTRELINEADO
+  ENMENDADO
+  TESTADO
+}
+
+enum ClientKind {
+  NATURAL
+  JURIDICA
+}
+
+enum DocType {
+  DUI
+  PASAPORTE
+  CARNE_RESIDENTE
+  OTRO
+}
+
+enum PartyRole {
+  VENDEDOR
+  COMPRADOR
+  OTORGANTE
+  APODERADO
+  MANDANTE
+  DONANTE
+  DONATARIO
+  DEUDOR
+  ACREEDOR
+  TESTIGO
+  INTERPRETE
+  OTRO
+}
+
+model Tenant {
+  id        String       @id @db.Uuid
+  name      String
+  plan      String       @default("PILOTO")
+  status    TenantStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  users  User[]
+  notary NotaryProfile?
+
+  @@map("tenants")
+}
+
+model User {
+  id              String    @id @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  fullName        String    @map("full_name")
+  role            UserRole  @default(OWNER)
+  mfaSecretEnc    String?   @map("mfa_secret_enc")
+  mfaEnabledAt    DateTime? @map("mfa_enabled_at") @db.Timestamptz
+  recoveryCodes   Json?     @map("recovery_codes") // hashes
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  failedLogins    Int       @default(0) @map("failed_logins")
+  lockedUntil     DateTime? @map("locked_until") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  sessions Session[]
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  userAgent String?   @map("user_agent")
+  ip        String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, userId])
+  @@map("sessions")
+}
+
+model NotaryProfile {
+  id                String   @id @db.Uuid
+  tenantId          String   @unique @map("tenant_id") @db.Uuid
+  fullName          String   @map("full_name")
+  shortName         String   @map("short_name")
+  address           String
+  phone             String?
+  email             String?
+  lawyerCardNo      String?  @map("lawyer_card_no")
+  sealText          String?  @map("seal_text")
+  defaultTypography Json     @map("default_typography")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@map("notary_profiles")
+}
+
+model SheetProfile {
+  id                 String   @id @db.Uuid
+  tenantId           String?  @map("tenant_id") @db.Uuid // NULL = perfil del sistema
+  name               String
+  version            Int      @default(1)
+  isSystem           Boolean  @default(false) @map("is_system")
+  widthMm            Decimal  @map("width_mm") @db.Decimal(8, 3)
+  heightMm           Decimal  @map("height_mm") @db.Decimal(8, 3)
+  sides              Json // { FRENTE: SideGeometry, VUELTO: SideGeometry }
+  backgroundImageKey String?  @map("background_image_key")
+  verified           Boolean  @default(false)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, name, version])
+  @@map("sheet_profiles")
+}
+
+model PrinterProfile {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+  offsets   Json // { FRENTE: {dxMm, dyMm, scaleX, scaleY}, VUELTO: {...} }
+  feed      String   @default("MANUAL")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId])
+  @@map("printer_profiles")
+}
+
+model ProtocolBook {
+  id                     String     @id @db.Uuid
+  tenantId               String     @map("tenant_id") @db.Uuid
+  number                 Int
+  authorizedAt           DateTime   @map("authorized_at") @db.Date
+  authority              String
+  sheetCount             Int        @map("sheet_count")
+  paperSerialFrom        String?    @map("paper_serial_from")
+  paperSerialTo          String?    @map("paper_serial_to")
+  sheetProfileId         String     @map("sheet_profile_id") @db.Uuid
+  sheetProfileVersion    Int        @map("sheet_profile_version")
+  status                 BookStatus @default(ABIERTO)
+  expiresAt              DateTime   @map("expires_at") @db.Date
+  reservedSignatureLines Int        @default(8) @map("reserved_signature_lines")
+  closedAt               DateTime?  @map("closed_at") @db.Timestamptz
+  deliveredAt            DateTime?  @map("delivered_at") @db.Timestamptz
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  sheets      Sheet[]
+  instruments Instrument[]
+
+  @@unique([tenantId, number])
+  @@map("protocol_books")
+}
+
+model Sheet {
+  id          String      @id @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  bookId      String      @map("book_id") @db.Uuid
+  folio       Int
+  folioWords  String      @map("folio_words")
+  paperSerial String?     @map("paper_serial")
+  status      SheetStatus @default(LIBRE)
+  voidReason  String?     @map("void_reason")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  book ProtocolBook @relation(fields: [bookId], references: [id])
+
+  @@unique([bookId, folio])
+  @@index([tenantId, bookId])
+  @@map("sheets")
+}
+
+model Instrument {
+  id              String           @id @db.Uuid
+  tenantId        String           @map("tenant_id") @db.Uuid
+  bookId          String           @map("book_id") @db.Uuid
+  number          Int
+  type            String
+  title           String
+  grantedAt       DateTime?        @map("granted_at") @db.Timestamptz
+  status          InstrumentStatus @default(BORRADOR)
+  startFolio      Int              @map("start_folio")
+  startSide       Side             @map("start_side")
+  startLine       Int              @map("start_line")
+  endFolio        Int?             @map("end_folio")
+  endSide         Side?            @map("end_side")
+  endLine         Int?             @map("end_line")
+  docJson         Json             @map("doc_json")
+  docVersion      Int              @default(1) @map("doc_version")
+  typography      Json
+  templateId      String?          @map("template_id") @db.Uuid
+  templateVersion Int?             @map("template_version")
+  layoutHash      String?          @map("layout_hash")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  book    ProtocolBook     @relation(fields: [bookId], references: [id])
+  lines   InstrumentLine[]
+  parties Party[]
+
+  @@unique([bookId, number])
+  @@index([tenantId, bookId])
+  @@map("instruments")
+}
+
+model InstrumentVersion {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  instrumentId String   @map("instrument_id") @db.Uuid
+  docJson      Json     @map("doc_json")
+  createdBy    String   @map("created_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, instrumentId, createdAt])
+  @@map("instrument_versions")
+}
+
+model InstrumentLine {
+  id            String     @id @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  instrumentId  String     @map("instrument_id") @db.Uuid
+  bookId        String     @map("book_id") @db.Uuid
+  sheetId       String     @map("sheet_id") @db.Uuid
+  folio         Int
+  side          Side
+  lineNo        Int        @map("line_no")
+  text          String
+  styleRuns     Json       @map("style_runs")
+  xMm           Decimal    @map("x_mm") @db.Decimal(8, 3)
+  yMm           Decimal    @map("y_mm") @db.Decimal(8, 3)
+  engineVersion String     @map("engine_version")
+  srcFrom       Int        @map("src_from")
+  srcTo         Int        @map("src_to")
+  status        LineStatus @default(DRAFT)
+  hash          String?
+  prevHash      String?    @map("prev_hash")
+  frozenAt      DateTime?  @map("frozen_at") @db.Timestamptz
+  printJobId    String?    @map("print_job_id") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id])
+
+  // Índice único parcial (bookId, folio, side, lineNo) WHERE status='FROZEN' → SQL en migración
+  @@index([tenantId, bookId, folio, side, lineNo])
+  @@index([tenantId, instrumentId, status])
+  @@map("instrument_lines")
+}
+
+model PrintJob {
+  id               String         @id @db.Uuid
+  tenantId         String         @map("tenant_id") @db.Uuid
+  instrumentId     String?        @map("instrument_id") @db.Uuid // null para CALIBRATION
+  kind             PrintJobKind
+  sides            Json // [{folio, side}]
+  printerProfileId String?        @map("printer_profile_id") @db.Uuid
+  status           PrintJobStatus @default(QUEUED)
+  pdfKey           String?        @map("pdf_key")
+  pdfSha256        String?        @map("pdf_sha256")
+  error            String?
+  requestedBy      String         @map("requested_by") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  confirmations SideConfirmation[]
+
+  @@index([tenantId, instrumentId])
+  @@map("print_jobs")
+}
+
+model SideConfirmation {
+  id          String     @id @db.Uuid
+  tenantId    String     @map("tenant_id") @db.Uuid
+  printJobId  String     @map("print_job_id") @db.Uuid
+  folio       Int
+  side        Side
+  result      SideResult
+  reason      String?
+  sideHash    String?    @map("side_hash")
+  confirmedBy String     @map("confirmed_by") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  printJob PrintJob @relation(fields: [printJobId], references: [id])
+
+  @@index([tenantId, printJobId])
+  @@map("side_confirmations")
+}
+
+model Amendment {
+  id              String        @id @db.Uuid
+  tenantId        String        @map("tenant_id") @db.Uuid
+  instrumentId    String        @map("instrument_id") @db.Uuid
+  type            AmendmentType
+  folio           Int
+  side            Side
+  lineNo          Int           @map("line_no")
+  charFrom        Int           @map("char_from")
+  charTo          Int           @map("char_to")
+  originalText    String        @map("original_text")
+  newText         String?       @map("new_text")
+  reasonText      String        @map("reason_text")
+  patchPrintJobId String?       @map("patch_print_job_id") @db.Uuid
+  createdBy       String        @map("created_by") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, instrumentId])
+  @@map("amendments")
+}
+
+model Client {
+  id            String     @id @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  kind          ClientKind
+  // Persona natural
+  firstNames    String?    @map("first_names")
+  lastNames     String?    @map("last_names")
+  knownAs       String?    @map("known_as")
+  birthDate     DateTime?  @map("birth_date") @db.Date
+  occupation    String?
+  nationality   String?    @default("salvadoreña")
+  maritalStatus String?    @map("marital_status")
+  // Persona jurídica
+  legalName     String?    @map("legal_name")
+  legalNature   String?    @map("legal_nature")
+  incorporation String?    // texto libre: constitución e inscripción
+  // Comunes
+  domicile      String?
+  docType       DocType?   @map("doc_type")
+  docNumber     String?    @map("doc_number")
+  nit           String?
+  phone         String?
+  email         String?
+  searchText    String     @map("search_text") // normalizado sin tildes, minúsculas
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, docNumber])
+  @@map("clients")
+}
+
+model Representation {
+  id                     String   @id @db.Uuid
+  tenantId               String   @map("tenant_id") @db.Uuid
+  representativeClientId String   @map("representative_client_id") @db.Uuid
+  representedClientId    String   @map("represented_client_id") @db.Uuid
+  capacity               String // p. ej. "Administrador Único Propietario", "apoderado general"
+  personeriaText         String   @map("personeria_text")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, representedClientId])
+  @@map("representations")
+}
+
+model Party {
+  id               String    @id @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  instrumentId     String    @map("instrument_id") @db.Uuid
+  clientId         String    @map("client_id") @db.Uuid
+  role             PartyRole
+  capacity         String? // "por sí", "en representación de ..."
+  representationId String?   @map("representation_id") @db.Uuid
+  order            Int
+  snapshot         Json // generales congeladas a la fecha del instrumento
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@index([tenantId, instrumentId])
+  @@map("instrument_parties")
+}
+
+model Template {
+  id                 String   @id @db.Uuid
+  tenantId           String?  @map("tenant_id") @db.Uuid // NULL = semilla del sistema
+  name               String
+  category           String
+  docJson            Json     @map("doc_json")
+  variablesSchema    Json     @map("variables_schema")
+  version            Int      @default(1)
+  isSeed             Boolean  @default(false) @map("is_seed")
+  isDraftTechnical   Boolean  @default(true) @map("is_draft_technical")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, category])
+  @@map("templates")
+}
+
+model CalcQuote {
+  id             String   @id @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  title          String
+  inputs         Json
+  result         Json
+  tariffVersions Json     @map("tariff_versions")
+  validUntil     DateTime @map("valid_until") @db.Date
+  pdfKey         String?  @map("pdf_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, createdAt])
+  @@map("calc_quotes")
+}
+
+model DeadlineAlert {
+  id         String    @id @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  bookId     String    @map("book_id") @db.Uuid
+  kind       String // BOOK_EXPIRY | DIGITAL_DELIVERY | TESTIMONY_WINDOW
+  dueAt      DateTime  @map("due_at") @db.Date
+  offsetDays Int       @map("offset_days")
+  channel    String    @default("EMAIL")
+  sentAt     DateTime? @map("sent_at") @db.Timestamptz
+
+  @@unique([bookId, kind, offsetDays, channel])
+  @@index([tenantId, dueAt])
+  @@map("deadline_alerts")
+}
+
+model AuditLog {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  action      String
+  entity      String
+  entityId    String?  @map("entity_id")
+  summary     String
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}
+
+model SystemRuleParam {
+  id            String    @id @db.Uuid
+  key           String
+  value         Json
+  unit          String?
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+  sourceRef     String    @map("source_ref")
+  verified      Boolean   @default(false)
+  notes         String?
+
+  @@unique([key, effectiveFrom])
+  @@map("system_rule_params")
+}
+
+model SystemTariff {
+  id            String    @id @db.Uuid
+  code          String
+  table         Json
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+  sourceRef     String    @map("source_ref")
+  verified      Boolean   @default(false)
+
+  @@unique([code, effectiveFrom])
+  @@map("system_tariffs")
+}
+
+model ExportJob {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  status    String    @default("QUEUED")
+  fileKey   String?   @map("file_key")
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId])
+  @@map("export_jobs")
+}

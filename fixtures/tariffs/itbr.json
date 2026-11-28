@@ -1,0 +1,17 @@
+{
+  "code": "TRANSFER_TAX",
+  "label": "Impuesto sobre Transferencia de Bienes Raíces",
+  "effectiveFrom": "1993-01-01",
+  "effectiveTo": null,
+  "sourceRef": "LR-020",
+  "verified": true,
+  "$comment": "3% sobre el exceso de USD 28,571.43 (equivalente a 250,000 colones). effectiveFrom es convencional: la tasa está vigente a 2026-11-27; confirmar fecha histórica solo si se calculan operaciones antiguas.",
+  "rules": [
+    { "type": "PERCENT_OVER_THRESHOLD", "threshold": "28571.43", "rate": "0.03" }
+  ],
+  "appliesToActs": [
+    { "actCode": "COMPRAVENTA_INMUEBLE", "verified": true },
+    { "actCode": "DONACION_INMUEBLE", "verified": false, "note": "Exenciones por parentesco pendientes (OQ-013)" },
+    { "actCode": "DACION_EN_PAGO_INMUEBLE", "verified": false }
+  ]
+}

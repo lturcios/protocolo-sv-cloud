@@ -1,0 +1,20 @@
+{
+  "name": "Compraventa de inmueble",
+  "category": "Inmuebles",
+  "isDraftTechnical": true,
+  "variablesSchema": [
+    { "name": "lugar", "type": "text", "required": true, "source": "instrument", "label": "Ciudad del otorgamiento" },
+    { "name": "otorgamiento.fecha", "type": "date", "required": true, "source": "instrument", "label": "Fecha" },
+    { "name": "otorgamiento.hora", "type": "time", "required": true, "source": "instrument", "label": "Hora" },
+    { "name": "comparecientes.vendedores", "type": "parties", "required": true, "source": "party", "label": "Vendedor(es)" },
+    { "name": "comparecientes.compradores", "type": "parties", "required": true, "source": "party", "label": "Comprador(es)" },
+    { "name": "inmueble.descripcion", "type": "text", "required": true, "source": "free", "label": "Descripción técnica del inmueble" },
+    { "name": "inmueble.ubicacion", "type": "text", "required": true, "source": "free", "label": "Ubicación" },
+    { "name": "inmueble.matricula", "type": "text", "required": true, "source": "free", "label": "Matrícula CNR" },
+    { "name": "inmueble.antecedente", "type": "text", "required": true, "source": "free", "label": "Antecedente (cómo lo adquirió el vendedor)" },
+    { "name": "inmueble.hipoteca", "type": "text", "required": false, "source": "free", "label": "Gravamen existente (si hay)" },
+    { "name": "precio", "type": "money", "required": true, "source": "free", "label": "Precio" },
+    { "name": "forma_pago", "type": "text", "required": true, "source": "free", "label": "Forma de pago" }
+  ],
+  "source": "En la ciudad de {{lugar}}, a {{otorgamiento.hora|hora}} del día {{otorgamiento.fecha|fecha}}. Ante mí, {{notario.nombre}}, Notario, del domicilio de {{notario.domicilio}}, comparecen: {{#cada comparecientes.vendedores}}{{item|generales}}, {{/cada}}a quien en el curso de este instrumento se denominará \"LA PARTE VENDEDORA\"; y {{#cada comparecientes.compradores}}{{item|generales}}, {{/cada}}a quien en adelante se denominará \"LA PARTE COMPRADORA\"; y ME DICEN:\n\n**I) ANTECEDENTE.** Que LA PARTE VENDEDORA es dueña y actual poseedora de un inmueble situado en {{inmueble.ubicacion}}, que se describe así: {{inmueble.descripcion}}. Inscrito bajo la matrícula número {{inmueble.matricula}} del Registro de la Propiedad Raíz e Hipotecas correspondiente. {{inmueble.antecedente}}{{#si inmueble.hipoteca existe}} Dicho inmueble se encuentra gravado así: {{inmueble.hipoteca}}.{{/si}}\n\n**II) VENTA.** Que por el precio de {{precio|dinero}}, que LA PARTE VENDEDORA declara recibido {{forma_pago}}, vende a LA PARTE COMPRADORA el inmueble antes descrito.\n\n**III) TRADICIÓN.** Que LA PARTE VENDEDORA hace la tradición del dominio, posesión y demás derechos que sobre el inmueble le corresponden, y se obliga al saneamiento conforme a la ley.\n\n**IV) ACEPTACIÓN.** Que LA PARTE COMPRADORA acepta la venta y la tradición.\n\nYo, el suscrito Notario, DOY FE: [BORRADOR TÉCNICO: completar con las advertencias, explicación de efectos legales, lectura íntegra y ratificación según la práctica del notario]. Leído que les hube íntegramente lo escrito, en un solo acto sin interrupción, ratifican su contenido y firmamos. DOY FE."
+}

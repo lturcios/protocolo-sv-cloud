@@ -1,0 +1,13 @@
+{
+  "name": "Declaración jurada",
+  "category": "Declaraciones",
+  "isDraftTechnical": true,
+  "variablesSchema": [
+    { "name": "lugar", "type": "text", "required": true, "source": "instrument", "label": "Ciudad del otorgamiento" },
+    { "name": "otorgamiento.fecha", "type": "date", "required": true, "source": "instrument", "label": "Fecha" },
+    { "name": "otorgamiento.hora", "type": "time", "required": true, "source": "instrument", "label": "Hora" },
+    { "name": "comparecientes.declarante", "type": "party", "required": true, "source": "party", "label": "Declarante" },
+    { "name": "declaracion", "type": "text", "required": true, "source": "free", "label": "Hechos que declara" }
+  ],
+  "source": "En la ciudad de {{lugar}}, a {{otorgamiento.hora|hora}} del día {{otorgamiento.fecha|fecha}}. Ante mí, {{notario.nombre}}, Notario, del domicilio de {{notario.domicilio}}, comparece: {{comparecientes.declarante|generales}}, y bajo juramento ME DICE: {{declaracion}}.\n\nYo, el suscrito Notario, DOY FE: [BORRADOR TÉCNICO: advertencia sobre las consecuencias de declarar falsamente y lectura]. Leído que le hube íntegramente lo escrito, en un solo acto sin interrupción, ratifica su contenido y firmamos. DOY FE."
+}
