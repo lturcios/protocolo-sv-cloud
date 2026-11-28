@@ -96,7 +96,20 @@ Solo para pruebas y fixtures; el código de producción no lo importa.
 
 ## Errores de dominio (docs/17)
 
-`DomainError(code, details?)` toma del catálogo `DOMAIN_ERRORS` (`src/errors.ts`) la clave i18n del mensaje y el estado HTTP sugerido. `details` nunca lleva datos personales. Por ahora el catálogo tiene solo el área `RULE`; E01-T05 agrega las demás.
+`DomainError(code, details?)` toma del catálogo (`src/errors.ts`) la clave i18n del mensaje y el estado HTTP sugerido; el filtro global de la API lo convierte en `{ error: { code, message, details? } }` (E05-T01). `details` nunca lleva datos personales.
+
+| Export | Qué es |
+| --- | --- |
+| `DOMAIN_ERROR_AREAS` | Áreas: AUTH, BOOK, SHEET, INSTR, LINE, PRT, AMD, CLI, TPL, CALC, RULE, AUD. |
+| `DOMAIN_ERROR_LIST` | Lista `{ code, httpStatus, i18nKey }`; una prueba exige códigos y claves únicos. |
+| `DOMAIN_ERRORS` | El mismo catálogo como mapa `código → { httpStatus, i18nKey }` (congelado). |
+
+Reglas para agregar un código:
+
+- Formato `PSV-<AREA>-<NNN>`; la clave i18n va bajo su área (`errors.book.expired`).
+- Un código nunca se reutiliza ni se renumera; los números pueden saltarse.
+- Solo se registra un código cuando el caso ya está descrito en el backlog o en docs, con la fuente en un comentario.
+- Los textos en español de cada clave los aportan la API (E05-T01) y la web (E07).
 
 ## Cómo probar
 
