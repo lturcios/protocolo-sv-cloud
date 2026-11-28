@@ -13,6 +13,8 @@ docker compose -f infra/docker/compose.dev.yml down -v   # detener y BORRAR los 
 
 ## Puertos
 
+Todos se publican solo en `127.0.0.1`: las credenciales de desarrollo son públicas y nunca deben quedar expuestas a la red local.
+
 | Servicio | Puerto por defecto | Variable para cambiarlo |
 | --- | --- | --- |
 | PostgreSQL | 5432 | `PSV_POSTGRES_PORT` |

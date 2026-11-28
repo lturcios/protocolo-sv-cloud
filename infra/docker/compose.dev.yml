@@ -1,6 +1,7 @@
 # Local development services (ADR-0003, docs/04 §4).
 # Usage (from the repo root): docker compose -f infra/docker/compose.dev.yml up -d
-# Host ports can be changed in infra/docker/.env (see .env.example) when a port is already taken.
+# Host ports can be changed with PSV_*_PORT variables (see README.md) when a port is already taken.
+# Ports are published on 127.0.0.1 only: dev credentials are public, so never expose them to the LAN.
 name: psv-dev
 
 services:
@@ -10,7 +11,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: dev_only_postgres
     ports:
-      - '${PSV_POSTGRES_PORT:-5432}:5432'
+      - '127.0.0.1:${PSV_POSTGRES_PORT:-5432}:5432'
     volumes:
       - psv_pgdata:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -24,7 +25,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - '${PSV_REDIS_PORT:-6379}:6379'
+      - '127.0.0.1:${PSV_REDIS_PORT:-6379}:6379'
     volumes:
       - psv_redisdata:/data
     healthcheck:
@@ -42,8 +43,8 @@ services:
       MINIO_ROOT_USER: psv-dev
       MINIO_ROOT_PASSWORD: dev_only_minio_password
     ports:
-      - '${PSV_MINIO_API_PORT:-9000}:9000'
-      - '${PSV_MINIO_CONSOLE_PORT:-9001}:9001'
+      - '127.0.0.1:${PSV_MINIO_API_PORT:-9000}:9000'
+      - '127.0.0.1:${PSV_MINIO_CONSOLE_PORT:-9001}:9001'
     volumes:
       - psv_miniodata:/data
     healthcheck:
@@ -66,8 +67,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34.0
     ports:
-      - '${PSV_MAILPIT_UI_PORT:-8025}:8025'
-      - '${PSV_MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${PSV_MAILPIT_UI_PORT:-8025}:8025'
+      - '127.0.0.1:${PSV_MAILPIT_SMTP_PORT:-1025}:1025'
     volumes:
       - psv_mailpitdata:/data
     environment:
