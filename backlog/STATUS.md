@@ -18,7 +18,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E00-T08 | Guardia de números legales mágicos · S | E00-T02 | TODO |   |   |   |
 | E00-T09 | Andamiaje de Playwright · S | E00-T06 | TODO |   |   |   |
 | E00-T10 | Medir el papel protocolo real (puede hacerse en paralelo) **(HUMANO)** · S | — | BLOCKED-HUMAN | 2026-11-27 | 597d270 | Falta medición de Luis: llenar MEDICION-PLANTILLA.md (3 hojas) y escaneos en fixtures/sheet-profiles/scans/ |
-| E00-T11 | Finales de línea LF estables con `.gitattributes` · S | E00-T01 | TODO |   |   |   |
+| E00-T11 | Finales de línea LF estables con `.gitattributes` · S | E00-T01 | DONE | 2026-11-27 | fffa83f |   |
 
 ## E01 · Dominio compartido (`@psv/domain`, `@psv/api-contract`)
 

@@ -18,7 +18,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 
 - [x] E00-T01 · S1,S2,S3 · ruta: raíz + packages/config · inline · commit: 70fe49f
 - [ ] E00-T10 · S4,S5 · ruta: fixtures/sheet-profiles · HUMANO (BLOCKED-HUMAN) · commit: 597d270 (plantilla)
-- [ ] E00-T11 · S6,S7,S8 · ruta: .gitattributes + docs/17 · inline · commit: —
+- [x] E00-T11 · S6,S7,S8 · ruta: .gitattributes + docs/17 · inline · commit: fffa83f
 
 ## Log
 
@@ -34,3 +34,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L10 2026-11-27 Pedido de Luis (literal): "Agregalo como tarea nueva al final de E00; pero tambien creo que será necesario renombrar la rama a main por compatibilidad a Github para cuando yo empiece a hacer push de los commits".
 - L11 2026-11-27 Agregada E00-T11 (LF con `.gitattributes`, S6-S8) al final de E00. E00-T02 pasa a depender también de E00-T11: con CRLF en el checkout de Windows, `prettier --check` fallaría en todos los archivos. Siguiente elegible pasa a ser E00-T03.
 - L12 2026-11-27 Rama `master` renombrada a `main` (`git branch -m master main`); no había remoto. `feat/E00-fundaciones` sigue basada en `9aeb0fe`. Nota: el `init.defaultBranch` global de Luis sigue en `master`; no se tocó la configuración global.
+- L13 2026-11-27 E00-T11 runner: comandos git funcionales (`git ls-files --eol` en clon nuevo); no aplica Vitest.
+- L14 2026-11-27 E00-T11 RED: clon nuevo de la rama con `core.autocrlf=true` → `git ls-files --eol` muestra 110 `i/lf w/crlf` y 13 `i/none w/none` (archivos vacíos .gitkeep). Índice del repo: 110 `i/lf` (sin CRLF guardado).
+- L15 2026-11-27 E00-T11 `.gitattributes` creado (`* text=auto eol=lf` + `binary` para png, jpg, jpeg, pdf, ttf, otf, woff, woff2 e ico) y docs/17 §Git documentado. `git add --renormalize -- . ':!.gitignore' ':!.engram'` no produjo cambios de fin de línea (el índice ya era LF), así que no hace falta un commit de normalización aparte. Se excluyeron el `.gitignore` y `.engram/` pendientes de Luis.
+- L16 2026-11-27 E00-T11 GREEN en un clon nuevo (`git clone -c core.autocrlf=true`): 111 `i/lf w/lf`, 13 `i/none w/none`, 0 `w/crlf`, 0 archivos de texto con bytes CR. Un `probe.png` temporal (solo en el clon desechable) con bytes CRLF → `i/-text w/-text attr/-text` y bytes idénticos a los escritos. S6 CUMPLE (fffa83f) · S7 CUMPLE · S8 CUMPLE. DoD nivel 1: `pnpm -w lint|typecheck|test|test:golden` → exit 0.
+- L17 2026-11-27 E00-T11 DONE: commit fffa83f. Siguiente elegible: E00-T02 (ya tiene T01 y T11 en DONE).
