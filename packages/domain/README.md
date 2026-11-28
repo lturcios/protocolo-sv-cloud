@@ -74,7 +74,7 @@ Fechas inválidas, `exhaustedAt` anterior a `authorizedAt` o un feriado mal form
 
 ## DUI (DR-060, FR-CLI-01 CA1)
 
-Verificador: cada uno de los 8 dígitos por los pesos 9, 8, 7, 6, 5, 4, 3, 2; `v = (10 - (suma mod 10)) mod 10`. El algoritmo es de uso público y está pendiente de confirmar con DUI reales (advertencia en docs/07): un DUI inválido genera advertencia, no bloqueo. Nunca registres un DUI en logs (docs/11).
+Verificador: cada uno de los 8 dígitos por los pesos 9, 8, 7, 6, 5, 4, 3, 2; `v = (10 - (suma mod 10)) mod 10`. El algoritmo es de uso público y se comprobó con 7 DUI reales el 2026-11-28 (docs/07). Un DUI inválido genera advertencia, no bloqueo. Nunca registres un DUI en logs (docs/11).
 
 | Export | Qué hace |
 | --- | --- |
@@ -86,7 +86,7 @@ Verificador: cada uno de los 8 dígitos por los pesos 9, 8, 7, 6, 5, 4, 3, 2; `v
 
 Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par; p. ej. `01234567-8` y `06234567-8` son ambos válidos).
 
-Para comprobar el algoritmo con DUI reales sin exponerlos: guárdalos en un archivo de texto **fuera del repositorio**, uno por línea, y ejecuta `pnpm check:duis <ruta>`. Solo informa `DUI 1: valid` / `NOT valid (motivo)`, nunca el número, y se niega a leer archivos dentro del repo.
+Para comprobar el algoritmo con DUI reales sin exponerlos: guárdalos en un archivo de texto **fuera del repositorio**, uno por línea, y ejecuta `pnpm check:duis <ruta>` (en Git Bash, con barras `/`: `C:/Users/.../duis.txt`). Solo informa `DUI 1: valid` / `NOT valid (motivo)`, nunca el número, y se niega a leer archivos dentro del repo.
 
 ## Datos de prueba (`@psv/domain/testing`)
 

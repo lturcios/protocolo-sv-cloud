@@ -1,7 +1,8 @@
 /**
  * DUI (Documento Único de Identidad) per DR-060: 8 digits, hyphen, 1 check digit.
  * Check digit: sum of the 8 digits times weights 9..2; `v = (10 - (sum mod 10)) mod 10`.
- * Public algorithm, certainty "Media": an invalid DUI is a warning, not a block (DR-060).
+ * Public algorithm, checked against 7 real DUIs on 2026-11-28 (docs/07). An invalid DUI is a
+ * warning, not a block (DR-060).
  * Note: with these weights some single-digit changes keep the same check digit (an even
  * weight with a difference of 5, or weight 5 with an even difference).
  * Never log DUI values (docs/11).
