@@ -37,9 +37,9 @@ Al agotarse el libro, la aritmética devuelve `null`; el motor de maquetación d
 | Clave | Valor por defecto | Fuente | Verificado |
 | --- | --- | --- | --- |
 | `book.minSheets` | 25 hojas | DR-001/LR-001 | sí |
-| `book.validity` | `{ years: 1, lastDayRule: 'DAY_BEFORE_ANNIVERSARY' }` | DR-010 (OQ-001) | no |
-| `digitalDelivery` | `{ days: 15, dayType: 'CALENDAR' }` | DR-011/LR-004 (OQ-007) | no |
-| `testimonyWindow` | `{ extraDays: 15 }` | DR-012 (OQ-009) | no |
+| `book.validity` | `{ years: 1, lastDayRule: 'DAY_BEFORE_ANNIVERSARY' }` | DR-010/LR-003 (OQ-001) | no |
+| `digitalDelivery` | `{ days: 15, dayType: 'CALENDAR' }` | DR-011/LR-004/LR-005 (OQ-007) | no |
+| `testimonyWindow` | `{ extraDays: 15 }` | DR-012/LR-003/LR-006 (OQ-009) | no |
 | `signature.reservedLines` | 8 renglones | DR-020 | no |
 | `digitalDelivery.scanDpi` | 200 dpi | DR-013/LR-005 | sí |
 
@@ -54,7 +54,7 @@ import { getRuleParam } from '@psv/domain';
 
 getRuleParam('digitalDelivery', '2026-11-28');
 // { key: 'digitalDelivery', value: { days: 15, dayType: 'CALENDAR' }, unit: 'days',
-//   sourceRef: 'DR-011/LR-004', verified: false, origin: 'DEFAULT', effectiveFrom: null, effectiveTo: null }
+//   sourceRef: 'DR-011/LR-004/LR-005', verified: false, origin: 'DEFAULT', effectiveFrom: null, effectiveTo: null }
 ```
 
 ## Reloj y plazos del libro (FR-BOOK-01 CA3, FR-DL-01)
@@ -67,7 +67,7 @@ import { computeBookDeadlines, FixedClock } from '@psv/domain';
 
 computeBookDeadlines({ authorizedAt: '2026-09-21', exhaustedAt: '2027-03-10', clock: new FixedClock('2026-11-28T16:00:00Z') });
 // { lastDayToAuthorize: '2027-09-20', digitalDeliveryDue: '2027-03-25', testimonyWindowEnd: '2027-10-05',
-//   certainty: 'UNVERIFIED', sourceRefs: ['DR-010', 'DR-011/LR-004', 'DR-012'] }
+//   certainty: 'UNVERIFIED', sourceRefs: ['DR-010/LR-003', 'DR-011/LR-004/LR-005', 'DR-012/LR-003/LR-006'] }
 ```
 
 Fechas inválidas, `exhaustedAt` anterior a `authorizedAt` o un feriado mal formado lanzan `RangeError`.

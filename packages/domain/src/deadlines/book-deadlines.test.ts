@@ -120,7 +120,11 @@ describe('computeBookDeadlines', () => {
   it('S12: is UNVERIFIED with the current defaults and lists the sources used', () => {
     const result = computeBookDeadlines({ authorizedAt: '2026-09-21', clock });
     expect(result.certainty).toBe('UNVERIFIED');
-    expect(result.sourceRefs).toEqual(['DR-010', 'DR-011/LR-004', 'DR-012']);
+    expect(result.sourceRefs).toEqual([
+      'DR-010/LR-003',
+      'DR-011/LR-004/LR-005',
+      'DR-012/LR-003/LR-006',
+    ]);
   });
 
   it('S12: is VERIFIED only when every parameter used is verified', () => {

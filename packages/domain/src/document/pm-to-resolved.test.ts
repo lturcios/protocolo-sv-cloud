@@ -83,6 +83,17 @@ describe('pmToResolvedDoc', () => {
     );
   });
 
+  it.each(['constructor', 'toString', '__proto__'])(
+    'rejects the inherited object key %j as alignment',
+    (textAlign) => {
+      expectInstr010(
+        doc({ type: 'paragraph', attrs: { textAlign }, content: [text('a')] }),
+        // '__proto__' is not identifier-like for safeName, so it is reported as unknown.
+        { type: `align:${textAlign === '__proto__' ? 'unknown' : textAlign}`, path: 'content[0]' },
+      );
+    },
+  );
+
   it('rejects malformed input without echoing its text', () => {
     expectInstr010(null, { type: 'unknown', path: '' });
     expectInstr010({ type: 'paragraph' }, { type: 'paragraph', path: '' });

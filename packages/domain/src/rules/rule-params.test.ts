@@ -47,17 +47,17 @@ describe('RULE_PARAMS', () => {
     });
     expect(RULE_PARAMS['book.validity']).toMatchObject({
       value: { years: 1, lastDayRule: 'DAY_BEFORE_ANNIVERSARY' },
-      sourceRef: 'DR-010',
+      sourceRef: 'DR-010/LR-003',
       verified: false,
     });
     expect(RULE_PARAMS.digitalDelivery).toMatchObject({
       value: { days: 15, dayType: 'CALENDAR' },
-      sourceRef: 'DR-011/LR-004',
+      sourceRef: 'DR-011/LR-004/LR-005',
       verified: false,
     });
     expect(RULE_PARAMS.testimonyWindow).toMatchObject({
       value: { extraDays: 15 },
-      sourceRef: 'DR-012',
+      sourceRef: 'DR-012/LR-003/LR-006',
       verified: false,
     });
     expect(RULE_PARAMS['signature.reservedLines']).toMatchObject({
@@ -85,7 +85,7 @@ describe('getRuleParam', () => {
       key: 'digitalDelivery',
       value: { days: 15, dayType: 'CALENDAR' },
       unit: RULE_PARAMS.digitalDelivery.unit,
-      sourceRef: 'DR-011/LR-004',
+      sourceRef: 'DR-011/LR-004/LR-005',
       verified: false,
       origin: 'DEFAULT',
       effectiveFrom: null,

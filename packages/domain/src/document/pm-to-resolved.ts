@@ -92,7 +92,11 @@ function toParagraph(node: unknown, path: string): Paragraph {
   };
   const textAlign = isObject(node.attrs) ? node.attrs.textAlign : undefined;
   if (textAlign !== undefined && textAlign !== null) {
-    const align = typeof textAlign === 'string' ? ALIGNS[textAlign] : undefined;
+    // Own keys only: 'constructor' or 'toString' must not resolve to inherited members.
+    const align =
+      typeof textAlign === 'string' && Object.hasOwn(ALIGNS, textAlign)
+        ? ALIGNS[textAlign]
+        : undefined;
     if (align === undefined) fail(`align:${safeName(textAlign)}`, path);
     return { align, ...paragraph };
   }
