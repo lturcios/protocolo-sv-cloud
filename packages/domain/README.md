@@ -94,6 +94,28 @@ Solo para pruebas y fixtures; el código de producción no lo importa.
 
 - `fakeDui(seed)`: DUI ficticio y determinista con verificador válido, en el rango `9#######-#`. Los DUI actuales empiezan con 0, así que es poco probable que coincida con una persona real (no es garantía).
 
+## Documento resuelto (spec 06 §3, FR-LAY-08)
+
+Del JSON de ProseMirror (editor TipTap) al `ResolvedDoc` que consume el motor, y del texto plano normalizado a posiciones del editor:
+
+| Export | Qué hace |
+| --- | --- |
+| `pmToResolvedDoc(pmJson)` | Convierte `doc`, `paragraph` (`attrs.textAlign`: justify/left/center), `text` (marcas bold, italic, underline, upper) y `hardBreak`. Copia el texto sin normalizar. Cualquier otro nodo, marca o alineación (incluidas variables sin resolver) lanza `DomainError('PSV-INSTR-010', { type, path })`, sin el texto del documento. |
+| `normalizeDoc(doc, { keepNbsp? })` | Aplica los pasos 1–5 de la normalización; es lo que lee el motor. |
+| `normalizeText(texto, { keepNbsp?, upper? })` | La misma normalización para un texto suelto. |
+| `toPlainText(doc, { keepNbsp? })` | Texto plano (párrafos separados por salto de línea, saltos forzados como U+2028 `LINE_BREAK_CHAR`) y las tablas de posiciones. |
+| `mapPlainToPm(plain, offset)` / `mapPmToPlain(plain, pos)` | Offset del texto plano ↔ posición de ProseMirror. Para todo offset válido, `mapPmToPlain(mapPlainToPm(o)) = o`. |
+
+`normalizeDoc` y `toPlainText` reciben el documento **crudo** de `pmToResolvedDoc`, porque las posiciones dependen del texto original. Los detalles de la normalización (espacios no separables, saltos forzados, expansiones como ß → SS) están en las aclaraciones de spec 06 §3.
+
+```ts
+import { mapPlainToPm, pmToResolvedDoc, toPlainText } from '@psv/domain';
+
+const raw = pmToResolvedDoc(editor.getJSON());
+const plain = toPlainText(raw);          // plain.text: "hola mundo" para "hola   mundo"
+editor.commands.setTextSelection(mapPlainToPm(plain, line.src.from)); // clic en un renglón (E07)
+```
+
 ## Errores de dominio (docs/17)
 
 `DomainError(code, details?)` toma del catálogo (`src/errors.ts`) la clave i18n del mensaje y el estado HTTP sugerido; el filtro global de la API lo convierte en `{ error: { code, message, details? } }` (E05-T01). `details` nunca lleva datos personales.

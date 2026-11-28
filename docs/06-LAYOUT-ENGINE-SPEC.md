@@ -105,6 +105,13 @@ Normalización previa (determinista, en este orden):
 
 El texto plano normalizado del documento = párrafos unidos por `\n`. Los offsets `src` se refieren a ese texto.
 
+Aclaraciones (E01-T06, implementadas en `@psv/domain`: `pmToResolvedDoc`, `normalizeDoc`, `toPlainText`, `mapPlainToPm`, `mapPmToPlain`):
+- Un salto forzado (`{ kind: 'break' }`) se representa en el texto plano con U+2028 (LINE SEPARATOR, `LINE_BREAK_CHAR`): ocupa un carácter, nunca se colapsa y no se confunde con el separador de párrafos `\n`. Los espacios junto a un salto se eliminan, igual que en los bordes del párrafo.
+- Paso 2: además de tabuladores, `\n`, `\r`, `\v`, `\f`, U+2028 y U+2029 dentro de un texto se tratan como espacio. Los espacios no separables son U+00A0, U+202F y U+2007; con `keepNbsp=true` se conservan tal cual y no se colapsan ni recortan.
+- Paso 3: de una secuencia de espacios sobrevive el primero, con el estilo de su run (la palabra anterior). Los runs que quedan vacíos se eliminan.
+- Paso 1: NFC se aplica por grupo (carácter base + marcas combinantes) para conservar la posición de origen de cada carácter.
+- Si el paso 4 expande un carácter (ß → SS), un offset dentro de la expansión se redondea a la posición del carácter de origen.
+
 ## 4. Geometría de la hoja (`SheetGeometry`)
 
 ```ts
@@ -183,7 +190,7 @@ Solo para títulos: el renglón se centra; con `blankFill` se rellena a ambos la
 
 ## 7. Invariantes (se prueban con fast-check)
 
-1. **Conservación de texto**: la concatenación de `plainText` de todos los renglones, uniendo renglones del mismo párrafo con un espacio (y quitando guiones de corte forzado), es igual al texto normalizado del párrafo.
+1. **Conservación de texto**: la concatenación de `plainText` de todos los renglones, uniendo renglones del mismo párrafo con un espacio, o con U+2028 cuando el renglón termina en un salto forzado (y quitando guiones de corte forzado), es igual al texto normalizado del párrafo.
 2. **Ancho**: para todo renglón, `max(word.xMm + word.widthMm) ≤ xEndMm + 1e-3` (salvo `WORD_TOO_LONG` con `NONE`).
 3. **Orden**: las palabras de un renglón tienen `xMm` estrictamente creciente sin solaparse.
 4. **Continuidad**: posiciones consecutivas de `lines` cumplen `nextPosition(prev) == current`.
