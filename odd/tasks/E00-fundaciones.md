@@ -19,6 +19,9 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - S12 [E00-T02] Un commit sin `[EXX-TNN]` es rechazado por commitlint.
 - S13 [E00-T03] `pnpm -w test` ejecuta Vitest en todos los paquetes que tengan pruebas.
 - S14 [E00-T03] Un paquete con cobertura por debajo de su umbral hace fallar `pnpm -w test`.
+- S15 [E00-T04] `docker compose -f infra/docker/compose.dev.yml up -d` deja los 4 servicios `healthy`.
+- S16 [E00-T04] `psql` como `app_user` muestra `rolbypassrls = false` en `pg_roles`.
+- S17 [E00-T04] El bucket `psv-dev` existe en MinIO.
 
 ## Tasks
 
@@ -27,6 +30,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [x] E00-T11 · S6,S7,S8 · ruta: .gitattributes + docs/17 · inline · commit: fffa83f
 - [x] E00-T02 · S9,S10,S11,S12 · ruta: raíz (eslint, prettier, dependency-cruiser, husky, commitlint) + packages/config + docs/17 · inline · commit: 8a0e5fe
 - [x] E00-T03 · S13,S14 · ruta: packages/config/vitest + raíz · inline · commit: a69d1b0
+- [x] E00-T04 · S15,S16,S17 · ruta: infra/docker · inline · commit: 9e17074
 
 ## Log
 
@@ -61,3 +65,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L29 2026-11-28 E00-T03 hallazgo y corrección: con un `vitest.config.ts` en `packages/domain`, la regla de T02 `leaf-packages-no-internal-deps` fallaba (`packages/domain/vitest.config.ts → packages/config/vitest/index.js`). Se agregó `pathNot: TOOLING_CONFIG` (`*.config.{ts,mts,js,mjs,cjs}`) en el `from` de las reglas de dependencias internas. Comprobado: el config pasa y `packages/domain/src/probe.ts → @psv/config` sigue dando error. Documentado en docs/17. (Un primer intento de editarlo con un reemplazo por regex en node corrompió el archivo, porque `$'` es un patrón especial del reemplazo; se restauró con `git restore` y se editó a mano.)
 - L30 2026-11-28 E00-T03 VERIFY: `pnpm -w lint` con los paquetes de prueba presentes → exit 0 (vitest.config.ts y las pruebas pasan lint). Paquetes de prueba eliminados → `pnpm -w lint|typecheck|test|test:golden` → exit 0. S13 CUMPLE · S14 CUMPLE. docs/17 §Pruebas documenta el uso del preset.
 - L31 2026-11-28 E00-T03 DONE: commit a69d1b0. Siguiente elegible: E00-T04.
+- L32 2026-11-28 E00-T04 excepción test-first (la pide la DoD específica): es infraestructura declarativa, así que se verifica con comandos funcionales de docker/psql/mc. Runner: Docker 29.8.0, Compose v5.5.1. RED: `docker compose -f infra/docker/compose.dev.yml up -d` → "compose file … is invalid: open …compose.dev.yml: The system cannot find the file specified".
+- L33 2026-11-28 E00-T04 hallazgos: (a) el puerto 5432 del host está ocupado por el servicio de Windows `postgresql-x64-11` (PID 8100, inicio automático), que no se tocó. Los puertos del host son configurables con variables (`PSV_POSTGRES_PORT`, etc.); los valores por defecto siguen la ficha. (b) **`minio/minio` y `minio/mc` ya no existen en Docker Hub** (`pull access denied … repository does not exist`; en `quay.io` tampoco). Luis tenía copias en caché (RELEASE.2025-09-07), pero un clon limpio, la CI o el VPS no podrían descargarlas. Se usan `chainguard/minio` (MinIO RELEASE.2026-11-23, incluye `sh` y `mc`) y `chainguard/minio-client`, fijadas por digest. Es el mismo software MinIO, así que no cambia el stack de CLAUDE.md §3. (c) Los ajustes del harness bloquearon la escritura de `infra/docker/.env` y `infra/docker/.env.example` ("directory denied by your permission settings"). No se forzó: las variables quedan documentadas en `infra/docker/README.md` y la verificación usa `PSV_POSTGRES_PORT=5433` en línea. Puede afectar a E00-T05 (`.env.example`).
+- L34 2026-11-28 E00-T04 implementado: `compose.dev.yml` (nombre `psv-dev`; postgres:16-alpine, redis:7-alpine, minio Chainguard, `minio-init` de una sola ejecución con `mc mb --ignore-existing local/psv-dev`, mailpit v1.34.0; volúmenes con nombre; healthchecks `pg_isready`, `redis-cli ping`, `mc ready local`, `/mailpit readyz`). `postgres/init.sql`: roles `app_owner` (CREATEDB para la shadow DB de Prisma), `app_user` y `app_system` (todos NOSUPERUSER NOBYPASSRLS), base `psv` con dueño `app_owner`, `REVOKE ALL … FROM PUBLIC` + `CONNECT` a los 3 roles, `pg_trgm`, `USAGE` en `public`. Los GRANT de tablas quedan para las migraciones de E05-T02, junto a cada política RLS. Contraseñas `dev_only_*` documentadas como valores locales.
+- L35 2026-11-28 E00-T04 VERIFY (`PSV_POSTGRES_PORT=5433`): `up -d` → exit 0; `ps -a` → postgres, redis, minio y mailpit `running healthy`, minio-init `exited 0` (S15 CUMPLE). `psql -U app_user -d psv` → `app_owner|f|f`, `app_system|f|f`, `app_user|f|f` (rolbypassrls, rolsuper) (S16 CUMPLE). `mc ls local/` → `psv-dev/` (S17 CUMPLE). Extras: `pg_trgm` instalado; dueño de `psv` = app_owner; `create table` como app_user → "permission denied for schema public"; `down` + `up` idempotente (minio-init sale con 0 otra vez); puerto 5433 escuchando. Nota: `up --wait` termina con exit 1 solo porque minio-init sale (comportamiento de `--wait` con trabajos de una sola ejecución); el `up -d` del criterio da 0. `pnpm -w lint` → 0. Los servicios quedan levantados en la máquina de Luis.
+- L36 2026-11-28 E00-T04 DONE: commit 9e17074. Siguiente elegible: E00-T05.
