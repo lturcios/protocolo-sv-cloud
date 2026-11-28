@@ -56,6 +56,17 @@ const VALUES: Readonly<Record<string, number>> = {
   setecientos: 700,
   ochocientos: 800,
   novecientos: 900,
+  // Feminine forms (gender: 'f').
+  una: 1,
+  veintiuna: 21,
+  doscientas: 200,
+  trescientas: 300,
+  cuatrocientas: 400,
+  quinientas: 500,
+  seiscientas: 600,
+  setecientas: 700,
+  ochocientas: 800,
+  novecientas: 900,
 };
 
 function readWords(text: string): number {
@@ -106,6 +117,46 @@ describe('toWords properties (fast-check, 5,000 runs)', () => {
       fc.property(below1e12, (n) => {
         expect(toWords(n, { case: 'upper' })).toBe(toWords(n).toLocaleUpperCase('es-SV'));
         expect(toWords(BigInt(n))).toBe(toWords(n));
+      }),
+      params,
+    );
+  });
+});
+
+const optionsArb = fc.record({
+  gender: fc.constantFrom('m' as const, 'f' as const),
+  apocope: fc.boolean(),
+});
+
+describe('toWords option properties (fast-check, 5,000 runs)', () => {
+  it('round-trips with any gender and apocope', () => {
+    fc.assert(
+      fc.property(below1e12, optionsArb, (n, options) => {
+        const words = toWords(n, options);
+        expect(words).not.toMatch(/ {2}|^ | $/);
+        expect(readWords(words)).toBe(n);
+      }),
+      params,
+    );
+  });
+
+  it('apocope never ends in "uno"; gender f never ends in "uno" or "ientos"', () => {
+    fc.assert(
+      fc.property(below1e12, optionsArb, (n, options) => {
+        const words = toWords(n, options);
+        if (options.apocope || options.gender === 'f') expect(words).not.toMatch(/uno$/);
+        if (options.gender === 'f') expect(words).not.toMatch(/ientos$/);
+      }),
+      params,
+    );
+  });
+
+  it('millions stay masculine and "mil" keeps the apocope with any options', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 999_999 }), optionsArb, (m, options) => {
+        const words = toWords(m * 1_000_000, options);
+        expect(words).toBe(toWords(m * 1_000_000));
+        expect(words).not.toMatch(/ientas|una|veintiuna/);
       }),
       params,
     );

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { toWords } from './index.js';
+import { toWords, type ToWordsOptions } from './index.js';
 
 interface Case {
   readonly input: string;
@@ -121,5 +121,88 @@ describe('toWords (DR-070, FR-LET-01)', () => {
   it('S3: rejects negative or too large bigint with RangeError', () => {
     expect(() => toWords(-1n)).toThrow(RangeError);
     expect(() => toWords(1_000_000_000_000n)).toThrow(RangeError);
+  });
+});
+
+const parseOptions = (raw: string): ToWordsOptions => {
+  const options: { case?: 'upper' | 'lower'; gender?: 'm' | 'f'; apocope?: boolean } = {};
+  for (const pair of raw.split(',').filter((p) => p !== '')) {
+    const [key, value] = pair.split('=');
+    if (key === 'case') options.case = value === 'upper' ? 'upper' : 'lower';
+    else if (key === 'gender') options.gender = value === 'f' ? 'f' : 'm';
+    else if (key === 'apocope') options.apocope = value === 'true';
+    else throw new Error(`unknown option ${pair}`);
+  }
+  return options;
+};
+
+describe('toWords apocope and gender (DR-070, E02-T02)', () => {
+  it('runs every toWords row of casos.csv', () => {
+    expect(toWordsCases).toHaveLength(39);
+    for (const { input, options, expected } of toWordsCases) {
+      expect(toWords(Number(input), parseOptions(options)), `${input} ${options}`).toBe(expected);
+    }
+  });
+
+  it.each([{}, { apocope: true }, { gender: 'f' as const }, { gender: 'm' as const }])(
+    'S5: 21000 → "veintiún mil" and 31000 → "treinta y un mil" always (%o)',
+    (options) => {
+      expect(toWords(21000, options)).toBe('veintiún mil');
+      expect(toWords(31000, options)).toBe('treinta y un mil');
+    },
+  );
+
+  it('S6: apocope shortens the final unit', () => {
+    expect(toWords(1, { apocope: true })).toBe('un');
+    expect(toWords(21, { apocope: true })).toBe('veintiún');
+  });
+
+  it.each([
+    [31, 'treinta y un'],
+    [101, 'ciento un'],
+    [1001, 'mil un'],
+    [21021, 'veintiún mil veintiún'],
+    [1000001, 'un millón un'],
+    [22, 'veintidós'],
+    [0, 'cero'],
+  ])('apocope: %i → %s', (n, expected) => {
+    expect(toWords(n, { apocope: true })).toBe(expected);
+  });
+
+  it('S7: gender f gives the feminine forms', () => {
+    expect(toWords(200, { gender: 'f' })).toBe('doscientas');
+    expect(toWords(1, { gender: 'f' })).toBe('una');
+  });
+
+  it.each([
+    [21, 'veintiuna'],
+    [31, 'treinta y una'],
+    [101, 'ciento una'],
+    [201, 'doscientas una'],
+    [500, 'quinientas'],
+    [700, 'setecientas'],
+    [900, 'novecientas'],
+    [200000, 'doscientas mil'],
+    [201000, 'doscientas un mil'],
+    [221001, 'doscientas veintiún mil una'],
+    [100, 'cien'],
+    [0, 'cero'],
+    [1000, 'mil'],
+    [1000000, 'un millón'],
+    [200000000, 'doscientos millones'],
+    [201000300, 'doscientos un millones trescientas'],
+  ])('gender f: %i → %s', (n, expected) => {
+    expect(toWords(n, { gender: 'f' })).toBe(expected);
+  });
+
+  it('gender m is the default and gender f wins over apocope', () => {
+    expect(toWords(201, { gender: 'm' })).toBe(toWords(201));
+    expect(toWords(1, { gender: 'f', apocope: true })).toBe('una');
+    expect(toWords(21, { gender: 'f', apocope: true })).toBe('veintiuna');
+  });
+
+  it('combines the options with upper case', () => {
+    expect(toWords(21, { apocope: true, case: 'upper' })).toBe('VEINTIÚN');
+    expect(toWords(200, { gender: 'f', case: 'upper' })).toBe('DOSCIENTAS');
   });
 });
