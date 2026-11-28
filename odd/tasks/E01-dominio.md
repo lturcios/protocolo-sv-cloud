@@ -18,12 +18,17 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - S11 [E01-T03] Autorizado 2028-02-29 con `DAY_BEFORE_ANNIVERSARY` → último día 2029-02-27 (aniversario normalizado al 28 de febrero; documentar).
 - S12 [E01-T03] El resultado incluye `certainty: 'VERIFIED' | 'UNVERIFIED'` según los parámetros usados.
 - S13 [E01-T03] DoD específica: nota en docs/07 si se decide algún caso borde.
+- S14 [E01-T04] `normalizeDui('012345678')` → `'01234567-8'`.
+- S15 [E01-T04] Propiedades en verde (500 casos).
+- S16 [E01-T04] `isValidDui('00000000-0')` → `true` según el algoritmo (suma 0 → verificador 0).
+- S17 [E01-T04] DoD específica: advertencia en docs/07 de que el algoritmo se valida con 5 DUI reales anonimizados cuando Luis pueda (no bloquea).
 
 ## Tasks
 
 - [x] E01-T01 · S1-S5 · ruta: packages/domain (inline) · commit: e46035a
 - [x] E01-T02 · S6-S8 · ruta: packages/domain/src/rules (inline) · commit: aa559bc
 - [x] E01-T03 · S9-S13 · ruta: packages/domain/src/deadlines (inline) · commit: 3d8d2be
+- [x] E01-T04 · S14-S17 · ruta: packages/domain/src/dui.ts, src/testing (inline) · commit: 3e0d8b2
 
 ## Log
 
@@ -46,3 +51,10 @@ Rama: `feat/E01-dominio` (desde la punta de `feat/E00-fundaciones`, b6555cb) · 
 - L17 2026-11-28 E01-T03 GREEN: `src/clock.ts` y `src/deadlines/book-deadlines.ts` → 87 passed. Cobertura de @psv/domain: líneas 100 % (128/128), ramas 99,1 %. Typecheck limpio. Node en Windows ignora `TZ`, así que la independencia de zona se comprobó en Docker (node:22-alpine) con el date-fns del lockfile: 4 años de `addDays` consecutivos sin error, y S10/S11 correctos, en America/Santiago, America/Sao_Paulo, America/Asuncion, Asia/Beirut, Pacific/Kiritimati, America/El_Salvador y UTC (zonas con cambio de horario a medianoche incluidas).
 - L18 2026-11-28 E01-T03 VERIFY: `pnpm -w verify` → 16/16 tareas; `pnpm audit --prod --audit-level high` → sin vulnerabilidades. S9 CUMPLE (tests "S9: DAY_BEFORE_ANNIVERSARY…" y "S9: ANNIVERSARY…") · S10 CUMPLE (test "S10: digital delivery is 15 calendar days after exhaustion") · S11 CUMPLE (test "S11: a 29 February authorization…", 2029-02-27) · S12 CUMPLE (tests "S12: is UNVERIFIED…" y "S12: is VERIFIED only when…") · S13 CUMPLE (notas de cómputo en docs/07 §B; OQ-021 y OQ-022 en docs/15).
 - L19 2026-11-28 E01-T03 DONE: commit 3d8d2be. Tamaño M: sin dod-verifier. README de @psv/domain actualizado.
+- L20 2026-11-28 E01-T04 tarea original: "Objetivo: `isValidDui`, `formatDui`, `normalizeDui`, y `@psv/domain/testing` → `fakeDui(seed)`. Por qué: FR-CLI-01 CA1; datos de prueba realistas sin personas reales. Refs: DR-060. Pasos sugeridos: algoritmo de DR-060; propiedad: todo `fakeDui` es válido; alterar un dígito lo invalida. Verificación: `pnpm --filter @psv/domain test`". Pregunta de Luis: "¿sí tienes a la mano el método cómo validar el DUI?" → respuesta: DR-060 (pesos 9..2, `v = (10 - (suma mod 10)) mod 10`).
+- L21 2026-11-28 E01-T04 decisiones: (a) La propiedad sugerida "alterar un dígito lo invalida" es falsa para DR-060: cambiar el dígito i en d unidades altera la suma en `peso_i × d`, que es múltiplo de 10 cuando el peso es par y d = 5, o el peso es 5 y d es par (p. ej. 2.º dígito de 0 a 5: 8 × 5 = 40). Se prueba la propiedad exacta: el cambio se detecta si y solo si `(peso_i × d) mod 10 ≠ 0` (el verificador, peso 1, siempre se detecta). (b) `isValidDui` es estricto (`########-#`); la entrada del usuario pasa antes por `normalizeDui`, que quita espacios y guiones y devuelve `null` si no quedan 9 dígitos (no valida el verificador). `formatDui` recibe exactamente 9 dígitos y lanza `RangeError` si no. (c) `fakeDui(seed)` es determinista (PRNG mulberry32) y genera números 9xxxxxxx, un rango alto que es poco probable que esté emitido (los DUI actuales empiezan con 0); reduce el riesgo de coincidir con una persona real, sin garantizarlo. (d) Subruta `@psv/domain/testing` separada del índice principal para que el código de producción no la importe por accidente.
+- L22 2026-11-28 E01-T04 RED: `pnpm --filter @psv/domain test` con stubs (verificador -1, `isValidDui` false, `normalizeDui` null, `fakeDui` vacío) → 18 failed | 100 passed (118); las 13 nuevas que pasan son casos de rechazo (false/null) que el stub cumple por azar.
+- L23 2026-11-28 E01-T04 GREEN: `src/dui.ts` y `src/testing/index.ts` (mulberry32) → 118 passed. Cobertura de @psv/domain: líneas 100 % (156/156), ramas 98,41 %. Subruta `./testing` en exports; `pnpm --filter @psv/domain build` genera dist/testing sin archivos de prueba.
+- L24 2026-11-28 E01-T04 VERIFY: `pnpm -w verify` → 16/16 tareas; `pnpm audit --prod --audit-level high` → sin vulnerabilidades. S14 CUMPLE (test "S14: formats 9 bare digits as ########-#") · S15 CUMPLE (4 propiedades fast-check de 500 casos: fakeDui válido, detección exacta según peso × diferencia, detección siempre con pesos 9/7/3 y verificador, ida y vuelta de normalizeDui) · S16 CUMPLE (test "S16: accepts 00000000-0") · S17 CUMPLE (advertencia en docs/07 bajo la tabla de DR-060..DR-063; en la primera inserción quedó dentro de la tabla y se movió).
+- L25 2026-11-28 E01-T04 DONE: commit 3e0d8b2. Tamaño S: sin dod-verifier. README de @psv/domain actualizado.
+- L26 2026-11-28 E01-T04 incidente de commit: commitlint rechazó `feat(domain): DUI validation…` (subject-case: "DUI" cuenta como sentence-case) y el comando siguió, así que STATUS tomó el hash anterior y el commit de registro (dfb41a2, local, sin subir) absorbió el código. Luis eligió "Rehacer": `git reset --soft HEAD~1` y dos commits nuevos, el de trabajo 3e0d8b2 y el de registro. Lección: encadenar con `&&` y comprobar el hash del commit antes de registrarlo; en los mensajes, siglas en minúscula (`dui`).
