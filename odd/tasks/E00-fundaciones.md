@@ -31,6 +31,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - S24 [E00-T07] El workflow es YAML válido (`actionlint` si está disponible, o revisión documentada).
 - S25 [E00-T08] Un archivo de prueba en `apps/api/src` con `const x = 28571.43` hace fallar `pnpm -w lint`.
 - S26 [E00-T08] El repo actual pasa.
+- S27 [E00-T09] `pnpm -w e2e` pasa en los tres proyectos.
+- S28 [E00-T09] El reporte de axe no tiene violaciones serious/critical.
 
 ## Tasks
 
@@ -44,6 +46,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [x] E00-T06 · S20,S21,S22 (+ S18 de punta a punta) · ruta: apps/api, apps/worker, apps/web · inline · commit: 8b03bc5, 09f3361, c8a57fa, 4465b76, a23649d
 - [x] E00-T07 · S23,S24 · ruta: package.json + .github/workflows/ci.yml · inline · commit: 2c37da3
 - [x] E00-T08 · S25,S26 · ruta: scripts/check-legal-constants.mjs + package.json + docs/17 · inline · commit: dd357d8
+- [x] E00-T09 · S27,S28 · ruta: e2e/ (+ pnpm-workspace.yaml) · inline · commit: c4b933a
 
 ## Log
 
@@ -115,3 +118,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L66 2026-11-28 E00-T08 sondas de borde (árbol temporal con `node scripts/check-legal-constants.mjs <raíz>`): se marcan exactamente 4 → `{15}` en JSX (.tsx), `2.5e1` (=25), `0.10`, y `200 // not-legal:` sin motivo. No se marcan: comentario "DR-025 … 15 days", texto '25 dias', identificador 'x15', `15_000`, `250`, `// not-legal: HTTP OK status` en la línea anterior y en la misma, `thing.test.ts`, `fixtures/f.ts`, `rule-params.ts`. El reporte muestra el literal tal como está escrito (`0.10`, no el `0.1` normalizado). Exit 1. Árbol temporal borrado.
 - L67 2026-11-28 E00-T08 VERIFY: `pnpm -w verify` → exit 0. DoD específica: docs/17 §Calidad documenta la guardia y la excepción `// not-legal: <motivo>` con ejemplo. S25 CUMPLE · S26 CUMPLE.
 - L68 2026-11-28 E00-T08 DONE: commit dd357d8. Siguiente elegible: E00-T09 (Playwright).
+- L69 2026-11-28 E00-T09 RED: `pnpm -w e2e` sin suite → "Tasks: 1 successful", exit 0. Pasaba sin probar nada.
+- L70 2026-11-28 E00-T09 implementado: paquete de workspace `e2e/` (`@psv/e2e`, agregado a pnpm-workspace.yaml; depende de `@psv/api` y `@psv/web` para que turbo `e2e` compile antes con `^build`). @playwright/test 1.65.1 + @axe-core/playwright 4.14.1 (aprobados). Proyectos desktop-1280, tablet-768 (táctil) y mobile-360 (isMobile, táctil) sobre Chromium. webServer: la API compilada (`node dist/main.js`, cwd apps/api) con `API_TEST_ENV` propio (claves de prueba no secretas; no depende del `.env`) en el puerto 3001, esperando el puerto abierto (`/health` puede dar 503 sin MinIO, p. ej. en la CI); la web con `vite preview` en el 4173. Puertos dedicados para no chocar con `pnpm dev` ni con el 5173/8080 de Luis; se cambian con E2E_API_PORT/E2E_WEB_PORT. Smoke: título y h1 "Protocolo SV Cloud" + botón "Comenzar"; axe con etiquetas WCAG 2.1 A/AA sin violaciones serious/critical; la API responde `/api/v1/health` con 200|503 y las claves {db, redis, s3, status}.
+- L71 2026-11-28 E00-T09 GREEN: `pnpm -w e2e` → "9 passed (13.9s)" (3 pruebas × 3 proyectos), exit 0. S27 CUMPLE · S28 CUMPLE (0 serious/critical). Prueba de falla: se agregó temporalmente `<img src="/x.png" />` a App.tsx → `pnpm turbo run e2e -- --project=desktop-1280` → "image-alt (critical): Images must have alternative text", 1 failed, exit 1. Se restauró App.tsx (sin diff).
+- L72 2026-11-28 E00-T09 VERIFY: `pnpm -w verify` → 13/13 tareas (ahora incluye el typecheck de @psv/e2e), exit 0; `pnpm -w e2e` → 9 passed otra vez. Chromium headless de Playwright instalado en la máquina de Luis (`pnpm --filter @psv/e2e exec playwright install chromium`). Artefactos (test-results, playwright-report) borrados y además ignorados por git. Documentado en docs/17 §Pruebas E2E y en el README. Pendiente (fuera de alcance, propuesta a Luis): sumar un job de e2e a la CI (instalar Chromium con `--with-deps` + compilar + `pnpm -w e2e`).
+- L73 2026-11-28 E00-T09 DONE: commit c4b933a. E00 tiene todas las tareas de código en DONE (T01–T09, T11). Queda E00-T10 (HUMANO: medición del papel), así que la épica no se puede cerrar. El cierre (dod-verifier + security-reviewer, DoD nivel 2) se hace cuando T10 esté DONE o cuando Luis lo pida.
