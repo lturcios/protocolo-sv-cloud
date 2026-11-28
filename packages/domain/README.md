@@ -79,11 +79,14 @@ Verificador: cada uno de los 8 dígitos por los pesos 9, 8, 7, 6, 5, 4, 3, 2; `v
 | Export | Qué hace |
 | --- | --- |
 | `normalizeDui(input)` | Quita espacios y guiones: `'0123 4567-8'` → `'01234567-8'`; `null` si no quedan 9 dígitos. No revisa el verificador. |
-| `isValidDui(dui)` | `true` si tiene el formato exacto `########-#` y el verificador coincide. |
+| `isValidDui(dui)` | `true` si tiene el formato exacto `########-#`, el número no es `00000000` y el verificador coincide. |
+| `duiIssue(dui)` | Motivo del rechazo: `FORMAT`, `ZERO_NUMBER` (el número 00000000 nunca se emitió; el primer DUI fue `00000001-8`) o `CHECK_DIGIT`; `null` si es válido. |
 | `formatDui(digits)` | `'012345678'` → `'01234567-8'`; `RangeError` si no son exactamente 9 dígitos. |
 | `duiCheckDigit(first8)` | Dígito verificador de los primeros 8 dígitos. |
 
-Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par; p. ej. `00000000-0` y `05000000-0` son ambos válidos).
+Con estos pesos, algunos cambios de un dígito no alteran el verificador (peso par con diferencia 5, o peso 5 con diferencia par; p. ej. `01234567-8` y `06234567-8` son ambos válidos).
+
+Para comprobar el algoritmo con DUI reales sin exponerlos: guárdalos en un archivo de texto **fuera del repositorio**, uno por línea, y ejecuta `pnpm check:duis <ruta>`. Solo informa `DUI 1: valid` / `NOT valid (motivo)`, nunca el número, y se niega a leer archivos dentro del repo.
 
 ## Datos de prueba (`@psv/domain/testing`)
 

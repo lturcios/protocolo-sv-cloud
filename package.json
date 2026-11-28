@@ -17,13 +17,15 @@
     "test": "turbo run test",
     "test:golden": "turbo run test:golden",
     "e2e": "turbo run e2e",
-    "verify": "turbo run lint typecheck test test:golden"
+    "verify": "turbo run lint typecheck test test:golden",
+    "check:duis": "turbo run build --filter=@psv/domain --output-logs=errors-only && node scripts/check-real-duis.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@eslint/js": "10.0.1",
     "@psv/config": "workspace:*",
+    "@psv/domain": "workspace:*",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "@vitest/coverage-v8": "5.1.2",

@@ -74,8 +74,8 @@ describe('DUI properties (fast-check, 500 runs)', () => {
   });
 
   it('documents a change DR-060 cannot detect (weight 8, difference 5)', () => {
-    expect(isValidDui('00000000-0')).toBe(true);
-    expect(isValidDui('05000000-0')).toBe(true);
+    expect(isValidDui('01234567-8')).toBe(true);
+    expect(isValidDui('06234567-8')).toBe(true);
   });
 
   it('normalizeDui restores any valid DUI typed without hyphen or with spaces', () => {

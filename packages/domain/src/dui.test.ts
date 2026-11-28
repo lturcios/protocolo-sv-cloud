@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duiCheckDigit, formatDui, isValidDui, normalizeDui } from './index.js';
+import { duiCheckDigit, duiIssue, formatDui, isValidDui, normalizeDui } from './index.js';
 
 // All DUI numbers in tests are fictional and built with the DR-060 algorithm.
 
@@ -19,8 +19,13 @@ describe('duiCheckDigit', () => {
 });
 
 describe('isValidDui', () => {
-  it('S16: accepts 00000000-0 (sum 0 → check digit 0)', () => {
-    expect(isValidDui('00000000-0')).toBe(true);
+  it('S16: rejects 00000000-0 even though its check digit matches (number 0 was never issued)', () => {
+    expect(duiCheckDigit('00000000')).toBe(0);
+    expect(isValidDui('00000000-0')).toBe(false);
+  });
+
+  it('S16: accepts 00000001-8, the first DUI number issued', () => {
+    expect(isValidDui('00000001-8')).toBe(true);
   });
 
   it('accepts a number whose check digit matches', () => {
@@ -39,6 +44,19 @@ describe('isValidDui', () => {
       expect(isValidDui(value)).toBe(false);
     },
   );
+});
+
+describe('duiIssue', () => {
+  it('returns null for a valid DUI', () => {
+    expect(duiIssue('01234567-8')).toBeNull();
+  });
+
+  it('reports FORMAT, ZERO_NUMBER or CHECK_DIGIT', () => {
+    expect(duiIssue('012345678')).toBe('FORMAT');
+    expect(duiIssue('00000000-0')).toBe('ZERO_NUMBER');
+    expect(duiIssue('00000000-5')).toBe('ZERO_NUMBER');
+    expect(duiIssue('01234567-9')).toBe('CHECK_DIGIT');
+  });
 });
 
 describe('normalizeDui', () => {
