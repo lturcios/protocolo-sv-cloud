@@ -71,6 +71,19 @@ ageToWords("1990-03-16", "2026-03-16");              // "treinta y seis años"
 - Edad (DR-062): años cumplidos a la fecha dada (la del otorgamiento). Quien nació un 29 de febrero cumple el 28 en los años no bisiestos. "un año", "cuarenta y un años".
 - Una fecha imposible, una hora fuera de rango o una fecha anterior al nacimiento lanza `RangeError`.
 
+## Documentos y folios (DR-073, DR-074, FR-LET-04)
+
+```ts
+digitsToWords("01234567-8");                     // "cero uno dos tres cuatro cinco seis siete guion ocho"
+digitsToWords("A1234567");                       // "A uno dos tres cuatro cinco seis siete"
+digitsToWords("1-2", { hyphenWord: "guión" });   // "uno guión dos"
+folioToWords(22);                                // "VEINTIDÓS"
+folioToWords(21);                                // "VEINTIUNO" (sin apócope)
+```
+
+- `digitsToWords` lee cada dígito, deletrea las letras en mayúscula y lee el guion como "guion" (por defecto, ortografía vigente) o "guión". Solo acepta dígitos, letras A–Z y guiones simples entre grupos; cualquier otra cosa lanza `RangeError`. El mensaje de error nunca repite el documento (es dato personal, docs/11).
+- `folioToWords` escribe el folio en mayúsculas y sin apócope; un folio menor que 1 o no entero lanza `RangeError`.
+
 ## Cómo probar
 
 ```bash
