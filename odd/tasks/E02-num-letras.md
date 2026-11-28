@@ -12,11 +12,17 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - S5 [E02-T02] 21000 → "veintiún mil"; 31000 → "treinta y un mil" (siempre).
 - S6 [E02-T02] `toWords(1, {apocope:true})` → "un"; `toWords(21, {apocope:true})` → "veintiún".
 - S7 [E02-T02] `toWords(200, {gender:'f'})` → "doscientas"; `toWords(1, {gender:'f'})` → "una".
+- S8 [E02-T03] "25000.50" upper FRACTION → "VEINTICINCO MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON 50/100".
+- S9 [E02-T03] "1.00" → "UN DÓLAR DE LOS ESTADOS UNIDOS DE AMÉRICA".
+- S10 [E02-T03] "1000000" → "UN MILLÓN DE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA".
+- S11 [E02-T03] "0.05" WORDS → "CERO DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA CON CINCO CENTAVOS DE DÓLAR".
+- S12 [E02-T03] "10.005" → error de validación.
 
 ## Tasks
 
 - [x] E02-T01 · S1-S4 · ruta: packages/num-letras (inline) · commit: 0769e7b
 - [x] E02-T02 · S5-S7 · ruta: packages/num-letras/src/to-words.ts (inline) · commit: b25b133
+- [x] E02-T03 · S8-S12 · ruta: packages/num-letras/src/money.ts (inline) · commit: 70250fb
 
 ## Log
 
@@ -32,3 +38,8 @@ Rama: `feat/E02-num-letras` (desde `main` 0ff8a9a) · Ficha: `backlog/epics/E02-
 - L10 2026-11-28 E02-T02 RED: `pnpm --filter @psv/num-letras test` → 22 failed | 77 passed (99); las nuevas que pasan son comportamiento que ya existía (S5 "siempre", millones en masculino).
 - L11 2026-11-28 E02-T02 GREEN: `UnitForm` ('uno'|'un'|'una') para la unidad final y `feminine` para las centenas de los dos grupos bajos; el grupo de millones va siempre con 'un' y en masculino → 99 passed; líneas 100 % (47/47), ramas 93,33 %. Las 39 filas `toWords` del CSV pasan, incluidas las 5 de apocope/gender.
 - L12 2026-11-28 E02-T02 VERIFY: `pnpm -w verify` → 21/21. S5 CUMPLE (test "S5: … always", con 4 combinaciones de opciones) · S6 CUMPLE (test "S6: apocope shortens the final unit") · S7 CUMPLE (test "S7: gender f gives the feminine forms"). Propiedades: ida y vuelta con género y apócope aleatorios, 5,000 casos. DONE: commit b25b133. Tamaño S: sin dod-verifier.
+- L13 2026-11-28 E02-T03 tarea original: "Objetivo: `moneyToWords(amount: string, opts)` con formatos de centavos FRACTION y WORDS. Por qué: FR-LET-02. Refs: DR-071. Skills: psv-num-letras, psv-calculations. Pasos sugeridos: parsear con `decimal.js`; rechazar más de 2 decimales. Verificación: `pnpm --filter @psv/num-letras test`"
+- L14 2026-11-28 E02-T03 decisiones: (a) El monto se lee como texto con una expresión estricta (`0` o entero sin ceros a la izquierda, y 1–2 decimales opcionales), sin `decimal.js`: no hay aritmética, solo lectura de dígitos, que es exacta, y el paquete sigue sin dependencias (la skill psv-calculations pide strings en la frontera, que se respeta). Más de 2 decimales, negativos, separadores de miles, espacios o un entero ≥ 10^12 → `RangeError` (num-letras no puede depender de @psv/domain, así que no usa `DomainError`). (b) Formato DR-071: entero con apócope ("UN DÓLAR", "VEINTIÚN DÓLARES", "VEINTIÚN MIL DÓLARES"); singular solo para 1; "DE DÓLARES" cuando el entero termina en "millón/millones" (1 000 000 → "UN MILLÓN DE DÓLARES"; 1 500 000 → "UN MILLÓN QUINIENTOS MIL DÓLARES"). (c) Centavos por defecto `FRACTION` ("CON 05/100", siempre dos dígitos; "0.5" son 50 centavos); `WORDS` → "CON UN CENTAVO DE DÓLAR" / "CON CINCO CENTAVOS DE DÓLAR"; sin centavos no se agrega nada (README de fixtures). La variante "EXACTOS" que menciona la skill no está en los criterios: queda fuera. (d) En minúsculas el país conserva sus mayúsculas por ortografía: "dólares de los Estados Unidos de América". (e) `currency` solo admite 'USD'.
+- L15 2026-11-28 E02-T03 RED: `pnpm --filter @psv/num-letras test` con `moneyToWords` vacío → 28 failed | 99 passed (127): fallan todas las de montos, incluidas las de rechazo, porque el stub no lanza error.
+- L16 2026-11-28 E02-T03 GREEN: `src/money.ts` → 127 passed; líneas 100 % (75/75), ramas 95,5 %; typecheck limpio. Lector compartido del CSV para pruebas en `src/test/casos.ts`, excluido del build (`tsconfig.build.json`); `dist` no lo incluye. Las 8 filas `money` del CSV pasan.
+- L17 2026-11-28 E02-T03 VERIFY: `pnpm -w verify` → 21/21. S8 CUMPLE · S9 CUMPLE · S10 CUMPLE · S11 CUMPLE (tests "S8: …" a "S11: …") · S12 CUMPLE (test "S12: rejects … with a validation error": "10.005" y 10 formas inválidas más → RangeError). Propiedad (500 casos): mayúsculas = mayúsculas es-SV de minúsculas, sin dobles espacios, y empieza con `toWords(entero, { apocope: true })`. DONE: commit 70250fb. Tamaño S: sin dod-verifier.

@@ -38,7 +38,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | --- | --- | --- | --- | --- | --- | --- |
 | E02-T01 | Enteros a letras · M | E00-T03 | DONE | 2026-11-28 | 0769e7b |   |
 | E02-T02 | Apócope y género · S | E02-T01 | DONE | 2026-11-28 | b25b133 |   |
-| E02-T03 | Montos en dólares · S | E02-T02 | TODO |   |   |   |
+| E02-T03 | Montos en dólares · S | E02-T02 | DONE | 2026-11-28 | 70250fb |   |
 | E02-T04 | Fechas, horas y edades · S | E02-T02 | TODO |   |   |   |
 | E02-T05 | Documentos y folios · S | E02-T01 | TODO |   |   |   |
 | E02-T06 | Casos de referencia y README · S | E02-T03, E02-T04, E02-T05 | TODO |   |   |   |
