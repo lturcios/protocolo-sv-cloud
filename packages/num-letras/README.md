@@ -2,6 +2,23 @@
 
 Números, montos, fechas, horas, edades, documentos y folios en letras, en español de El Salvador, con exactitud notarial (DR-070 a DR-074, FR-LET-01 a FR-LET-05). Funciones puras, sin dependencias.
 
+## API
+
+Todas las funciones aceptan `case: "upper" | "lower"` (minúsculas por defecto; las mayúsculas conservan las tildes) y lanzan `RangeError` ante una entrada inválida.
+
+| Función | Entrada | Opciones | Ejemplo |
+| --- | --- | --- | --- |
+| `toWords(n, opts?)` | entero `0 ≤ n < 10^12` (`number` o `bigint`) | `gender: "m" o "f"`, `apocope: boolean` | `toWords(21000)` → "veintiún mil" |
+| `moneyToWords(monto, opts?)` | texto decimal con 0–2 decimales | `cents: "FRACTION" o "WORDS"`, `currency: "USD"` | `"1.00"` → "un dólar de los Estados Unidos de América" |
+| `dateToWords(iso, opts?)` | `YYYY-MM-DD` | `firstDay: "uno" o "primero"` | `"2026-03-15"` → "quince de marzo de dos mil veintiséis" |
+| `timeToWords(hh, mm, opts?)` | `hh` 0–23, `mm` 0–59 | — | `(10, 30)` → "las diez horas y treinta minutos" |
+| `ageAt(nacimiento, fecha)` | dos fechas ISO | — | `("1990-03-16", "2026-03-15")` → `35` |
+| `ageToWords(nacimiento, fecha, opts?)` | dos fechas ISO | — | → "treinta y cinco años" |
+| `digitsToWords(doc, opts?)` | dígitos, letras A–Z y guiones | `hyphenWord: "guion" o "guión"` | `"01234567-8"` → "cero uno … guion ocho" |
+| `folioToWords(n)` | entero ≥ 1 | — | `22` → "VEINTIDÓS" |
+
+Los detalles y más ejemplos de cada función están en las secciones siguientes.
+
 ## Enteros (DR-070, FR-LET-01)
 
 `toWords(n, { case?, gender?, apocope? })` convierte enteros `0 ≤ n < 10^12` (`number` o `bigint`) a letras, en minúsculas por defecto o en mayúsculas con tildes (`case: 'upper'`).
@@ -83,6 +100,12 @@ folioToWords(21);                                // "VEINTIUNO" (sin apócope)
 
 - `digitsToWords` lee cada dígito, deletrea las letras en mayúscula y lee el guion como "guion" (por defecto, ortografía vigente) o "guión". Solo acepta dígitos, letras A–Z y guiones simples entre grupos; cualquier otra cosa lanza `RangeError`. El mensaje de error nunca repite el documento (es dato personal, docs/11).
 - `folioToWords` escribe el folio en mayúsculas y sin apócope; un folio menor que 1 o no entero lanza `RangeError`.
+
+## Casos de referencia (FR-LET-05)
+
+`fixtures/num-letras/casos.csv` tiene los casos acordados con Luis (formato en `fixtures/num-letras/README.md`). `src/casos.test.ts` los recorre todos y exige el 100 %: cuenta cada fila del archivo y falla ante una función u opción desconocida, así que ninguna fila se salta en silencio.
+
+**Si un caso parece incorrecto, no se modifica**: se anota en el documento ODD de la épica y se le pregunta a Luis.
 
 ## Cómo probar
 
