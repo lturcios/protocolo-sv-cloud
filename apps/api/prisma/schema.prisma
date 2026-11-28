@@ -1,0 +1,13 @@
+// Prisma schema for apps/api. Models, migrations and RLS arrive in E05-T02
+// (draft: prisma/schema.draft.prisma). Connection settings live in prisma.config.ts and in
+// the PrismaPg adapter (Prisma 7 keeps no URLs in the schema).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

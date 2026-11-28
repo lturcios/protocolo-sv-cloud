@@ -1,0 +1,10 @@
+{
+  "extends": "@psv/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts", "prisma.config.ts"]
+}
