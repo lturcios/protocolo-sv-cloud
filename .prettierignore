@@ -8,6 +8,7 @@ playwright-report/
 test-results/
 out/
 pnpm-lock.yaml
+**/generated/
 
 # Hand-authored specification and agent tooling: keep their authored layout
 *.md

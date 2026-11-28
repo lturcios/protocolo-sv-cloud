@@ -19,6 +19,7 @@ const ignores = {
     '**/build/**',
     '**/coverage/**',
     '**/.turbo/**',
+    '**/generated/**',
     'playwright-report/**',
     'test-results/**',
     'out/**',
@@ -26,6 +27,14 @@ const ignores = {
     '.atl/**',
     '.engram/**',
   ],
+};
+
+// NestJS modules are decorated classes with only static members (e.g. `register()`).
+const nestConventions = {
+  files: ['apps/api/**/*.ts', 'apps/worker/**/*.ts'],
+  rules: {
+    '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+  },
 };
 
 const plainJsInNode = {
@@ -102,6 +111,7 @@ export const psvConfig = [
   js.configs.recommended,
   ...tsPlugin.configs['flat/strict'],
   ...tsPlugin.configs['flat/stylistic'],
+  nestConventions,
   plainJsInNode,
   commonJsInNode,
   layoutEnginePurity,

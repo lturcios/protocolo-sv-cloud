@@ -16,6 +16,9 @@
 - Controladores delgados; lógica en servicios; acceso a datos en repositorios que reciben el cliente Prisma con contexto de inquilino.
 - Guard global de autenticación; decorador `@CurrentTenant()` y `@CurrentUser()`.
 - Respuestas de error: `{ error: { code, message, details? } }`.
+- Inyección **explícita** en constructores: `constructor(@Inject(HealthService) private readonly health: HealthService)`. Vitest compila con esbuild, que no emite la metadata de tipos de los decoradores, y sin `@Inject` la inyección por tipo falla en las pruebas.
+- Imports relativos con extensión `.js` (ESM + NodeNext). En `apps/web` (Vite, resolución Bundler) los imports van sin extensión y con el alias `@/`.
+- Variables de entorno: cada app valida su esquema con `loadEnv` (`@psv/config/env`) al arrancar. En desarrollo, `main.ts` carga el `.env` de la raíz con `process.loadEnvFile`; las variables que ya existen en el entorno tienen prioridad.
 
 ## React
 - Por funcionalidad en `src/features/<feature>/` con `api.ts` (React Query), `components/`, `hooks/`, `routes.tsx`.

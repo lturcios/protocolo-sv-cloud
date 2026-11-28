@@ -62,8 +62,10 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(^|/)(node_modules|dist|build|coverage)/' },
+    exclude: { path: '(^|/)(node_modules|dist|build|coverage|generated)/' },
     tsPreCompilationDeps: true,
+    // Resolves the web app's `@/*` path alias (the only alias in the repo).
+    tsConfig: { fileName: 'apps/web/tsconfig.json' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
       conditionNames: ['import', 'require', 'node', 'default', 'types'],

@@ -120,6 +120,10 @@ Cualquier otra requiere preguntar a Luis (CLAUDE.md §5).
 | Motor/PDF | fontkit, pdf-lib, @pdf-lib/fontkit |
 | Pruebas | vitest, @vitest/coverage-v8, fast-check, @testing-library/react, @playwright/test, @axe-core/playwright, pixelmatch, pngjs, supertest, testcontainers |
 | Utilidades | nanoid, decimal.js (montos) |
+| Aprobadas por Luis (2026-11-28) | @prisma/adapter-pg, pg (Prisma 7 exige un driver adapter para PostgreSQL) |
+| Implícitas del stack fijo (CLAUDE.md §3) | Peers obligatorios de NestJS: reflect-metadata, rxjs, @nestjs/cli, @nestjs/testing. Vite: vite, @vitejs/plugin-react, @tailwindcss/vite. Dependencias del código de shadcn/ui: class-variance-authority, clsx, tailwind-merge, @radix-ui/react-*. Tipos: @types/node (22), @types/react, @types/react-dom, @types/supertest |
+
+Versiones: Prisma se usa en la línea estable 7.x (la etiqueta `latest` de npm apuntó a una 8.0 *release candidate* el 2026-11-28); TypeScript 5.9.x (ver README §Desarrollo).
 
 ## 6. Decisiones (ADR)
 
