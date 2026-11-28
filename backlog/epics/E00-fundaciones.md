@@ -30,7 +30,7 @@
 - **Objetivo:** ESLint (flat config) + Prettier + reglas de límites entre paquetes + husky + lint-staged + commitlint.
 - **Por qué:** calidad uniforme y cumplimiento de las reglas de dependencia (docs/04 §2) desde el día uno.
 - **Refs:** docs/04 §2 reglas de dependencia, docs/17, ADR-0001 (regla de medición), ADR-0007
-- **Depende de:** E00-T01
+- **Depende de:** E00-T01, E00-T11
 - **Skills:** psv-workflow
 - **Tamaño:** M · **HUMANO:** no
 - **Pasos sugeridos:**
@@ -179,3 +179,21 @@
   2. Existen los escaneos de frente y vuelto.
 - **DoD específica:** Claude calcula promedios y tolerancias y los anota en el archivo; si la tolerancia entre hojas supera 0.5 mm lo reporta como riesgo en Engram (`domain/papel-protocolo`).
 - **Verificación:** revisión de archivos
+
+### E00-T11 — Finales de línea LF estables con `.gitattributes`
+- **Objetivo:** `.gitattributes` en la raíz que fuerce LF en todos los archivos de texto, sin importar `core.autocrlf`, y marque como binarios los archivos de imagen, PDF y fuentes.
+- **Por qué:** en Windows, git convierte LF→CRLF al hacer checkout (`core.autocrlf=true`), aunque `.editorconfig` pide `lf`. Eso rompería `prettier --check` (E00-T02), los golden files byte a byte (E03-T11, E04-T06) y las huellas sha256 del JSON canónico (principio 2 de CLAUDE.md §4).
+- **Refs:** CLAUDE.md §4 (determinismo), docs/06 §10, `.editorconfig`
+- **Depende de:** E00-T01
+- **Skills:** psv-workflow
+- **Tamaño:** S · **HUMANO:** no
+- **Pasos sugeridos:**
+  1. `.gitattributes` con `* text=auto eol=lf` y reglas `binary` para `*.png`, `*.jpg`, `*.jpeg`, `*.pdf`, `*.ttf`, `*.otf`, `*.woff`, `*.woff2`, `*.ico`.
+  2. `git add --renormalize .` y commit separado solo con la normalización.
+  3. Comprobar con `git ls-files --eol` que ningún archivo de texto queda con `w/crlf`.
+- **Criterios de aceptación:**
+  1. Existe `.gitattributes` en la raíz con `* text=auto eol=lf` y las reglas `binary` para imágenes, PDF y fuentes.
+  2. En un clon nuevo hecho en Windows con `core.autocrlf=true`, `git ls-files --eol` no muestra ningún archivo de texto con `w/crlf`.
+  3. Un archivo `.png` versionado aparece como `-text` en `git ls-files --eol`.
+- **DoD específica:** documentar en docs/17 (sección Git) por qué existe `.gitattributes` y que no debe relajarse.
+- **Verificación:** `git ls-files --eol` en un clon nuevo
