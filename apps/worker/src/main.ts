@@ -11,10 +11,13 @@ import { loadWorkerEnv } from './config/worker-env.js';
 import { WorkerModule } from './worker.module.js';
 
 // Local development reads the repo-root .env (scripts run with cwd = apps/worker).
+// Production never reads a file: variables come only from the container environment.
 const ROOT_ENV_FILE = resolve(process.cwd(), '../../.env');
+const shouldLoadEnvFile = (): boolean =>
+  process.env['NODE_ENV'] !== 'production' && existsSync(ROOT_ENV_FILE);
 
 async function bootstrap(): Promise<void> {
-  if (existsSync(ROOT_ENV_FILE)) process.loadEnvFile(ROOT_ENV_FILE);
+  if (shouldLoadEnvFile()) process.loadEnvFile(ROOT_ENV_FILE);
   const env = loadWorkerEnv(process.env);
   const app = await NestFactory.createApplicationContext(WorkerModule.register(env));
   app.enableShutdownHooks();

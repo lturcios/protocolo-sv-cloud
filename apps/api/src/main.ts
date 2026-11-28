@@ -12,11 +12,13 @@ import { configureApp } from './app.setup.js';
 import { loadApiEnv } from './config/api-env.js';
 
 // Local development reads the repo-root .env (scripts run with cwd = apps/api).
-// In containers the file does not exist and variables come from the environment.
+// Production never reads a file: variables come only from the container environment.
 const ROOT_ENV_FILE = resolve(process.cwd(), '../../.env');
+const shouldLoadEnvFile = (): boolean =>
+  process.env['NODE_ENV'] !== 'production' && existsSync(ROOT_ENV_FILE);
 
 async function bootstrap(): Promise<void> {
-  if (existsSync(ROOT_ENV_FILE)) process.loadEnvFile(ROOT_ENV_FILE);
+  if (shouldLoadEnvFile()) process.loadEnvFile(ROOT_ENV_FILE);
   const env = loadApiEnv(process.env);
   const app = configureApp(await NestFactory.create(AppModule.register(env)));
   app.enableShutdownHooks();
