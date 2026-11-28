@@ -13,7 +13,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E00-T03 | Preset de Vitest y cobertura · S | E00-T01 | DONE | 2026-11-28 | a69d1b0 |   |
 | E00-T04 | Servicios de desarrollo con Docker Compose · M | E00-T01 | DONE | 2026-11-28 | 9e17074 | MinIO vía imágenes Chainguard (las oficiales ya no existen en Docker Hub) |
 | E00-T05 | Variables de entorno y configuración validada · S | E00-T04 | DONE | 2026-11-28 | b797067, 46257ff | S19 verificado por Luis con scripts/check-env-example.mjs; E00-T06 debe repetir S18 con la API real |
-| E00-T06 | Esqueletos de apps (api, worker, web) · M | E00-T02, E00-T03, E00-T05 | TODO |   |   |   |
+| E00-T06 | Esqueletos de apps (api, worker, web) · M | E00-T02, E00-T03, E00-T05 | BLOCKED | 2026-11-28 |   | Decisión de Luis: Prisma 7 exige @prisma/adapter-pg + pg (no aprobados en docs/04 §5) para el chequeo db de /health |
 | E00-T07 | Script verify y CI · S | E00-T06 | TODO |   |   |   |
 | E00-T08 | Guardia de números legales mágicos · S | E00-T02 | TODO |   |   |   |
 | E00-T09 | Andamiaje de Playwright · S | E00-T06 | TODO |   |   |   |
