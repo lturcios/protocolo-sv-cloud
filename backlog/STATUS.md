@@ -9,7 +9,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
 | E00-T01 | Inicializar monorepo pnpm + Turborepo · S | — | DONE | 2026-11-27 | 70fe49f |   |
-| E00-T02 | Lint, formato y ganchos de git · M | E00-T01, E00-T11 | TODO |   |   |   |
+| E00-T02 | Lint, formato y ganchos de git · M | E00-T01, E00-T11 | DONE | 2026-11-28 | 8a0e5fe |   |
 | E00-T03 | Preset de Vitest y cobertura · S | E00-T01 | TODO |   |   |   |
 | E00-T04 | Servicios de desarrollo con Docker Compose · M | E00-T01 | TODO |   |   |   |
 | E00-T05 | Variables de entorno y configuración validada · S | E00-T04 | TODO |   |   |   |
