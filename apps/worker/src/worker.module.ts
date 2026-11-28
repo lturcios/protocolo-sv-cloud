@@ -14,8 +14,16 @@ export class WorkerModule {
         { provide: WORKER_LOGGER, useValue: new Logger('Worker') },
         {
           provide: REDIS_CLIENT,
-          // BullMQ requires maxRetriesPerRequest: null on its connections.
-          useFactory: () => new Redis(env.REDIS_URL, { maxRetriesPerRequest: null }),
+          useFactory: () => {
+            // BullMQ requires maxRetriesPerRequest: null on its connections.
+            const client = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+            const logger = new Logger('Redis');
+            // Log only the message: no connection string, no unhandled-error stack traces.
+            client.on('error', (error: Error) => {
+              logger.warn(`redis connection error: ${error.message}`);
+            });
+            return client;
+          },
         },
         RedisConnection,
       ],
