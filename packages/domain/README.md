@@ -57,6 +57,21 @@ getRuleParam('digitalDelivery', '2026-11-28');
 //   sourceRef: 'DR-011/LR-004', verified: false, origin: 'DEFAULT', effectiveFrom: null, effectiveTo: null }
 ```
 
+## Reloj y plazos del libro (FR-BOOK-01 CA3, FR-DL-01)
+
+- `Clock { now(): Date }`: la lógica nunca llama a `new Date()` directamente (docs/17). `FixedClock('2026-03-15T16:00:00Z')` congela el tiempo en pruebas. `todayIn(clock, tz = EL_SALVADOR_TZ)` devuelve la fecha `YYYY-MM-DD` en esa zona (America/El_Salvador, RG-03).
+- `computeBookDeadlines({ authorizedAt, exhaustedAt?, clock, overrides?, holidays? })` devuelve `{ lastDayToAuthorize, digitalDeliveryDue, testimonyWindowEnd, certainty, sourceRefs }` usando `book.validity`, `digitalDelivery` y `testimonyWindow`. `certainty` es `VERIFIED` solo si los tres parámetros están verificados. Reglas de cómputo y casos borde: docs/07 §B (notas), OQ-021 y OQ-022.
+
+```ts
+import { computeBookDeadlines, FixedClock } from '@psv/domain';
+
+computeBookDeadlines({ authorizedAt: '2026-09-21', exhaustedAt: '2027-03-10', clock: new FixedClock('2026-11-28T16:00:00Z') });
+// { lastDayToAuthorize: '2027-09-20', digitalDeliveryDue: '2027-03-25', testimonyWindowEnd: '2027-10-05',
+//   certainty: 'UNVERIFIED', sourceRefs: ['DR-010', 'DR-011/LR-004', 'DR-012'] }
+```
+
+Fechas inválidas, `exhaustedAt` anterior a `authorizedAt` o un feriado mal formado lanzan `RangeError`.
+
 ## Errores de dominio (docs/17)
 
 `DomainError(code, details?)` toma del catálogo `DOMAIN_ERRORS` (`src/errors.ts`) la clave i18n del mensaje y el estado HTTP sugerido. `details` nunca lleva datos personales. Por ahora el catálogo tiene solo el área `RULE`; E01-T05 agrega las demás.

@@ -25,5 +25,7 @@ Política de Luis: consultar a notarios **solo** si no hay forma de decidir con 
 | OQ-018 | Tabla oficial de tarifas del CNR por acto | Tabla provisional `verified:false` | Ley de tarifas / sitio CNR | E12 verificación | Abierta |
 | OQ-019 | ¿La numeración (serie) impresa en el papel protocolo debe registrarse por hoja? | Opcional por hoja | Observación de hojas reales | Nada | Abierta |
 | OQ-020 | Formato preferido de generales y letras por los notarios de prueba (mayúsculas, "con 50/100" vs palabras) | DR-061, DR-071 FRACTION | Muestra a notarios | Nada (configurable) | Abierta |
+| OQ-021 | Cuando cambia un parámetro de plazo (`system_rule_params`), ¿se aplica a los libros ya autorizados o solo a los autorizados desde su vigencia? | Se aplica la configuración vigente hoy a todos los libros (`computeBookDeadlines` resuelve los parámetros con la fecha actual de El Salvador) | Texto de la reforma que cambie el plazo / consulta | Nada (parametrizado) | Abierta |
+| OQ-022 | Si el último día de un plazo en días calendario (entrega digital, testimonios) cae en sábado, domingo o feriado, ¿se corre al siguiente día hábil? | No se corre (fecha más temprana, conservador) | Texto del decreto / consulta | Nada | Abierta |
 
 Cuando una OQ se resuelve: actualizar la regla DR-/LR-, cambiar `verified` a `true` en el parámetro correspondiente, registrar la fuente, marcar la OQ como `Resuelta (fecha, fuente)` y guardar en Engram `decision/oq-XXX`.

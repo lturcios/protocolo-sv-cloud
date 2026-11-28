@@ -25,6 +25,13 @@ Cada regla tiene: enunciado, fuente (LR- o "práctica"), certeza (Alta / Media /
 | DR-012 | El notario extiende testimonios durante la vigencia del libro; después los extiende la Sección del Notariado | LR-003, LR-006 | Alta | Parámetro `testimonyWindow.extraDays` = 15 según TestimonIA, `verified:false` (OQ-009) |
 | DR-013 | Entrega digital: PDF a **200 dpi exactos**; anexos en un segundo PDF; firma electrónica después de la firma autógrafa de cierre; índice electrónico en el EEUA o app Notariado Móvil | LR-005 | Alta (texto del acuerdo) | V2 (Paquete Corte). En MVP solo se informa en el checklist de cierre |
 
+Notas de cómputo de plazos (`computeBookDeadlines`, E01-T03):
+
+- **Fin de vigencia** = último día para autorizar instrumentos (DR-010). La entrega digital (DR-011) cuenta desde el agotamiento o desde el fin de vigencia, lo que ocurra primero; el plazo vence el día N después (calendario) o el N-ésimo día hábil después (`BUSINESS`: sin sábados, domingos ni feriados configurados). El fin de testimonios (DR-012) es el fin de vigencia + `extraDays` días calendario.
+- **29 de febrero:** un libro autorizado el 29 de febrero tiene su aniversario el 28 de febrero del año siguiente (no bisiesto). Con `DAY_BEFORE_ANNIVERSARY`, el último día es el 27 de febrero (p. ej. 2028-02-29 → 2029-02-27); con `ANNIVERSARY`, el 28.
+- Un plazo calendario que cae en fin de semana o feriado no se corre (OQ-022). Los parámetros se resuelven con la fecha actual (OQ-021).
+- La lista de feriados empieza vacía y es configurable; cargar el calendario oficial es una mejora pendiente.
+
 ## C. Instrumentos
 
 | ID | Regla | Fuente | Certeza | Implementación |
