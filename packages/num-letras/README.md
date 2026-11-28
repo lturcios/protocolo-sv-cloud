@@ -55,6 +55,22 @@ moneyToWords("1.00");                            // "un dólar de los Estados Un
 - Centavos: `FRACTION` (por defecto) siempre con dos dígitos ("CON 05/100"; "5.5" son 50 centavos); `WORDS` → "CON UN CENTAVO DE DÓLAR" / "CON CINCO CENTAVOS DE DÓLAR". Sin centavos no se agrega nada.
 - En minúsculas, el nombre del país conserva sus mayúsculas: "dólares de los Estados Unidos de América".
 
+## Fechas, horas y edades (DR-062, DR-072, FR-LET-03)
+
+```ts
+dateToWords("2026-03-15");                          // "quince de marzo de dos mil veintiséis"
+dateToWords("2026-03-01", { firstDay: "primero" }); // "primero de marzo de dos mil veintiséis"
+timeToWords(10, 30);                                 // "las diez horas y treinta minutos"
+timeToWords(1, 0);                                   // "la una hora"
+ageAt("1990-03-16", "2026-03-15");                   // 35
+ageToWords("1990-03-16", "2026-03-16");              // "treinta y seis años"
+```
+
+- Fechas ISO `YYYY-MM-DD` validadas con el calendario real (años bisiestos), sin objetos `Date`, así que el resultado no depende de la zona horaria. El día 1 se lee "uno" (por defecto) o "primero"; los demás días van sin apócope ("veintiuno de marzo").
+- Horas: "hora" es femenino ("la una hora", "las veintiuna horas"); los minutos van con apócope ("y un minuto", "y veintiún minutos"); 0 minutos se omite. `hh` 0–23 y `mm` 0–59.
+- Edad (DR-062): años cumplidos a la fecha dada (la del otorgamiento). Quien nació un 29 de febrero cumple el 28 en los años no bisiestos. "un año", "cuarenta y un años".
+- Una fecha imposible, una hora fuera de rango o una fecha anterior al nacimiento lanza `RangeError`.
+
 ## Cómo probar
 
 ```bash
