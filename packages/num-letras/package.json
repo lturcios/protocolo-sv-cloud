@@ -1,0 +1,23 @@
+{
+  "name": "@psv/num-letras",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "fast-check": "4.10.2"
+  }
+}
