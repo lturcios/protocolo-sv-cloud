@@ -41,6 +41,11 @@
 - Prettier (`printWidth` 100, comillas simples, `trailingComma: all`) formatea código y configuración. Ignora a propósito los `*.md` (especificación escrita a mano), `.claude/` y `fixtures/` (datos de prueba cuyos bytes no deben cambiar). `pnpm format` aplica el formato.
 - Solo los archivos de configuración de herramientas de un paquete (`*.config.ts`, p. ej. `vitest.config.ts`) pueden importar `@psv/config`; el código de `src/` de los paquetes no.
 
+## Verificación y CI
+- `pnpm -w verify` = `turbo run lint typecheck test test:golden` (ADR-0004). Es el comando de la DoD y el mismo que corre `.github/workflows/ci.yml`.
+- Cuidado: `verify` también es un comando propio de pnpm. Si el script `verify` desapareciera de `package.json`, `pnpm -w verify` respondería "VERIFY is off." con exit 0 sin verificar nada. No borres ni renombres el script.
+- La CI fija cada acción de GitHub por SHA completo (comentario con la versión). Para actualizar una: busca el SHA del commit del tag nuevo (`gh api repos/<dueño>/<repo>/git/ref/tags/<tag>`; si el tag es anotado, desreferéncialo), reemplázalo y valida con `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo rhysd/actionlint:1.7.12` (en Linux/macOS, `-v "$PWD:/repo"`).
+
 ## Pruebas (Vitest)
 - Cada paquete con pruebas tiene `vitest.config.ts` con el preset compartido y su umbral de cobertura de líneas de NFR-MAINT-01:
   ```ts

@@ -31,7 +31,7 @@ pnpm turbo run build         # compila todos los paquetes (turbo)
 pnpm -w lint                 # ESLint + límites entre paquetes + Prettier (ver docs/17)
 pnpm format                  # aplica Prettier
 pnpm dev                     # api (3000) + worker + web (5173); requiere .env y los servicios de Docker
-pnpm -w verify               # lint + typecheck + test + test:golden (desde E00-T07)
+pnpm -w verify               # lint + typecheck + test + test:golden (lo mismo que corre la CI)
 ```
 
 - Monorepo pnpm workspaces + Turborepo (ADR-0004): apps en `apps/*`, paquetes en `packages/*`.

@@ -16,7 +16,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:golden": "turbo run test:golden",
-    "e2e": "turbo run e2e"
+    "e2e": "turbo run e2e",
+    "verify": "turbo run lint typecheck test test:golden"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
