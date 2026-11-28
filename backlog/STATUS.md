@@ -14,7 +14,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E00-T04 | Servicios de desarrollo con Docker Compose · M | E00-T01 | DONE | 2026-11-28 | 9e17074 | MinIO vía imágenes Chainguard (las oficiales ya no existen en Docker Hub) |
 | E00-T05 | Variables de entorno y configuración validada · S | E00-T04 | DONE | 2026-11-28 | b797067, 46257ff | S19 verificado por Luis con scripts/check-env-example.mjs; E00-T06 debe repetir S18 con la API real |
 | E00-T06 | Esqueletos de apps (api, worker, web) · M | E00-T02, E00-T03, E00-T05 | DONE | 2026-11-28 | 8b03bc5..a23649d | Prisma 7 + adapter-pg aprobado por Luis; en su máquina 5173 lo usa otro proyecto (PSV_WEB_PORT) |
-| E00-T07 | Script verify y CI · S | E00-T06 | TODO |   |   |   |
+| E00-T07 | Script verify y CI · S | E00-T06 | DONE | 2026-11-28 | 2c37da3 | CI validada con actionlint; todavía no corrió en GitHub (sin remoto) |
 | E00-T08 | Guardia de números legales mágicos · S | E00-T02 | TODO |   |   |   |
 | E00-T09 | Andamiaje de Playwright · S | E00-T06 | TODO |   |   |   |
 | E00-T10 | Medir el papel protocolo real (puede hacerse en paralelo) **(HUMANO)** · S | — | BLOCKED-HUMAN | 2026-11-27 | 597d270 | Falta medición de Luis: llenar MEDICION-PLANTILLA.md (3 hojas) y escaneos en fixtures/sheet-profiles/scans/ |

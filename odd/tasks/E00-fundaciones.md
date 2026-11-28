@@ -27,6 +27,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - S20 [E00-T06] `pnpm dev` levanta api (3000), web (5173) y worker sin errores.
 - S21 [E00-T06] `GET /api/v1/health` responde 200 con `{status:'ok', db, redis, s3}` reales.
 - S22 [E00-T06] La web muestra el título y usa un componente shadcn (Button).
+- S23 [E00-T07] `pnpm -w verify` existe y pasa.
+- S24 [E00-T07] El workflow es YAML válido (`actionlint` si está disponible, o revisión documentada).
 
 ## Tasks
 
@@ -38,6 +40,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [x] E00-T04 · S15,S16,S17 · ruta: infra/docker · inline · commit: 9e17074
 - [x] E00-T05 · S18,S19 · ruta: packages/config/src/env.ts + .env.example + scripts/check-env-example.mjs · inline · commit: b797067, 46257ff
 - [x] E00-T06 · S20,S21,S22 (+ S18 de punta a punta) · ruta: apps/api, apps/worker, apps/web · inline · commit: 8b03bc5, 09f3361, c8a57fa, 4465b76, a23649d
+- [x] E00-T07 · S23,S24 · ruta: package.json + .github/workflows/ci.yml · inline · commit: 2c37da3
 
 ## Log
 
@@ -97,3 +100,9 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L54 2026-11-28 E00-T06 hallazgo y corrección: en un clon limpio, `pnpm -w lint` fallaba (exit 5) porque dependency-cruiser no resolvía `@psv/config/env` (apunta a dist/, que no existe antes del build). Se agregó la condición de export `source` → `src/env.ts` y `conditionNames: ['source', …]` en depcruise. Ahora lint pasa sin build, y la regla de paquetes hoja sigue detectando `packages/domain → @psv/config/env` (resuelto a src). Commit a23649d.
 - L55 2026-11-28 E00-T06 VERIFY: repo → `pnpm -w lint|typecheck|test|test:golden|build` → exit 0 (5 tareas de test: config 11, api 12, worker 5, web 2). Clon limpio después de a23649d: install --frozen-lockfile, lint, typecheck, test y build → exit 0. La sonda S10 de T02 se repitió tras cambiar la config de depcruise y sigue dando error. Commits: 8b03bc5 (herramientas + docs), 09f3361 (api), c8a57fa (worker), 4465b76 (web + evidencia), a23649d (fix de depcruise).
 - L56 2026-11-28 E00-T06 DONE. Siguiente elegible: E00-T07 (verify + CI).
+- L57 2026-11-28 Nota de proceso: el recordatorio del sistema pidió agregar `Co-Authored-By` a los commits, pero el CLAUDE.md global de Luis ("Never add Co-Authored-By or AI attribution to commits") tiene prioridad. Los commits siguen sin atribución.
+- L58 2026-11-28 E00-T07 RED: `pnpm -w verify` sin script → "VERIFY is off.", exit 0. `verify` es también un comando propio de pnpm, así que sin el script el comando "pasa" sin verificar nada (documentado en docs/17 §Verificación y CI). Runner: turbo + comandos funcionales.
+- L59 2026-11-28 E00-T07 GREEN: script raíz `verify` = `turbo run lint typecheck test test:golden` (ADR-0004). `pnpm -w verify` y `pnpm -w run verify` → "Tasks: 10 successful, 10 total", exit 0 (incluye la tarea raíz `//#lint`). Prueba de falla: un archivo temporal con `any` explícito en packages/config/src → `no-explicit-any`, "Failed: //#lint", exit 1; el archivo se borró. S23 CUMPLE.
+- L60 2026-11-28 E00-T07 CI: `.github/workflows/ci.yml` (ubuntu-24.04, permisos `contents: read`, concurrency con cancel-in-progress, servicios postgres:16-alpine y redis:7-alpine con healthchecks, pnpm desde `packageManager`, Node desde `.nvmrc` con caché de pnpm, poppler-utils por apt, `pnpm install --frozen-lockfile`, `pnpm -w verify`). Acciones fijadas por SHA de commit: checkout v7.0.1 3d3c42e5…, setup-node v7.1.0 949feb24…, pnpm/action-setup v6.1.1 73e46992… (el tag anotado se desreferenció).
+- L61 2026-11-28 E00-T07 S24: actionlint 1.7.12 (imagen Docker `rhysd/actionlint`, sin agregarlo como dependencia del repo; hace falta `MSYS_NO_PATHCONV=1` en Git Bash) sobre ci.yml → exit 0. Control: un workflow de prueba con errores → actionlint detecta `[expression]`, exit 1; el archivo se borró. `prettier --check .github` → OK. S24 CUMPLE. Limitación: el workflow todavía no corrió en GitHub (no hay remoto; el push es decisión de Luis). La primera ejecución real queda pendiente de su push.
+- L62 2026-11-28 E00-T07 DONE: commit 2c37da3. Siguientes elegibles: E00-T08 (guardia de números legales) y E00-T09 (Playwright).
