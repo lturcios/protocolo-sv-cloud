@@ -29,6 +29,8 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - S22 [E00-T06] La web muestra el título y usa un componente shadcn (Button).
 - S23 [E00-T07] `pnpm -w verify` existe y pasa.
 - S24 [E00-T07] El workflow es YAML válido (`actionlint` si está disponible, o revisión documentada).
+- S25 [E00-T08] Un archivo de prueba en `apps/api/src` con `const x = 28571.43` hace fallar `pnpm -w lint`.
+- S26 [E00-T08] El repo actual pasa.
 
 ## Tasks
 
@@ -41,6 +43,7 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - [x] E00-T05 · S18,S19 · ruta: packages/config/src/env.ts + .env.example + scripts/check-env-example.mjs · inline · commit: b797067, 46257ff
 - [x] E00-T06 · S20,S21,S22 (+ S18 de punta a punta) · ruta: apps/api, apps/worker, apps/web · inline · commit: 8b03bc5, 09f3361, c8a57fa, 4465b76, a23649d
 - [x] E00-T07 · S23,S24 · ruta: package.json + .github/workflows/ci.yml · inline · commit: 2c37da3
+- [x] E00-T08 · S25,S26 · ruta: scripts/check-legal-constants.mjs + package.json + docs/17 · inline · commit: dd357d8
 
 ## Log
 
@@ -106,3 +109,9 @@ Rama: `feat/E00-fundaciones` · Ficha: `backlog/epics/E00-fundaciones.md` · Run
 - L60 2026-11-28 E00-T07 CI: `.github/workflows/ci.yml` (ubuntu-24.04, permisos `contents: read`, concurrency con cancel-in-progress, servicios postgres:16-alpine y redis:7-alpine con healthchecks, pnpm desde `packageManager`, Node desde `.nvmrc` con caché de pnpm, poppler-utils por apt, `pnpm install --frozen-lockfile`, `pnpm -w verify`). Acciones fijadas por SHA de commit: checkout v7.0.1 3d3c42e5…, setup-node v7.1.0 949feb24…, pnpm/action-setup v6.1.1 73e46992… (el tag anotado se desreferenció).
 - L61 2026-11-28 E00-T07 S24: actionlint 1.7.12 (imagen Docker `rhysd/actionlint`, sin agregarlo como dependencia del repo; hace falta `MSYS_NO_PATHCONV=1` en Git Bash) sobre ci.yml → exit 0. Control: un workflow de prueba con errores → actionlint detecta `[expression]`, exit 1; el archivo se borró. `prettier --check .github` → OK. S24 CUMPLE. Limitación: el workflow todavía no corrió en GitHub (no hay remoto; el push es decisión de Luis). La primera ejecución real queda pendiente de su push.
 - L62 2026-11-28 E00-T07 DONE: commit 2c37da3. Siguientes elegibles: E00-T08 (guardia de números legales) y E00-T09 (Playwright).
+- L63 2026-11-28 E00-T08 RED: `apps/api/src/legal-probe.ts` con `export const x = 28571.43;` → `pnpm -w lint` exit 0 (pasaba sin detectarlo). Runner: comandos funcionales (lint + sondas del script sobre un árbol de prueba en el scratchpad).
+- L64 2026-11-28 E00-T08 implementado: `scripts/check-legal-constants.mjs` usa la API del compilador de TypeScript (dependencia raíz ya aprobada), que encuentra NumericLiteral reales e ignora comentarios, textos e identificadores. Compara por valor contra {25, 15, 0.03, 28571.43, 0.13, 0.1, 200} (lista de ADR-0008 + 200 de la ficha, DR-013). Raíces: `apps/*/src`, `packages/{layout-engine,pdf-renderer}/src`. Excluye `*.test.*`, `*.spec.*`, `*.e2e-spec.*`, carpetas `fixtures/`, `generated/`, `dist/`, y la lista blanca (`packages/domain/src/rules/rule-params.ts`, `packages/calc/src/tariffs/*.json`). Excepción `// not-legal: <motivo>` en la misma línea o en la anterior; sin motivo no exime. Integrado al final del script raíz `lint` (y por tanto en `//#lint` y en verify/CI).
+- L65 2026-11-28 E00-T08 GREEN: S25 → "check-legal-constants: 1 hardcoded legal value(s) (ADR-0008). apps/api/src/legal-probe.ts:1:18 28571.43", lint exit 1. Sonda eliminada → "no hardcoded legal values found", lint exit 0 (S26). (El primer intento falló antes por el formato Prettier del propio script; se formateó y se repitió.)
+- L66 2026-11-28 E00-T08 sondas de borde (árbol temporal con `node scripts/check-legal-constants.mjs <raíz>`): se marcan exactamente 4 → `{15}` en JSX (.tsx), `2.5e1` (=25), `0.10`, y `200 // not-legal:` sin motivo. No se marcan: comentario "DR-025 … 15 days", texto '25 dias', identificador 'x15', `15_000`, `250`, `// not-legal: HTTP OK status` en la línea anterior y en la misma, `thing.test.ts`, `fixtures/f.ts`, `rule-params.ts`. El reporte muestra el literal tal como está escrito (`0.10`, no el `0.1` normalizado). Exit 1. Árbol temporal borrado.
+- L67 2026-11-28 E00-T08 VERIFY: `pnpm -w verify` → exit 0. DoD específica: docs/17 §Calidad documenta la guardia y la excepción `// not-legal: <motivo>` con ejemplo. S25 CUMPLE · S26 CUMPLE.
+- L68 2026-11-28 E00-T08 DONE: commit dd357d8. Siguiente elegible: E00-T09 (Playwright).
