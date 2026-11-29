@@ -1,5 +1,17 @@
 // Public API of @psv/pdf-renderer (ADR-0002, skill psv-pdf-print). Runs in Node (worker) and in
 // the browser (offline printing): no Node APIs.
+export {
+  applyOffsets,
+  IDENTITY_OFFSETS,
+  pageMatrix,
+  solveCalibration,
+  type CalibrationResult,
+  type CalibrationWarning,
+  type Deviation,
+  type PointMm,
+  type PrinterOffsets,
+  type PrinterProfile,
+} from './calibration.js';
 export { LETTER, type PageSize } from './pdf.js';
 export {
   drawProtocolPlan,

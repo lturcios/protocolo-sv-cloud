@@ -15,7 +15,7 @@ async function sidePages(input: ProtocolInput): Promise<Uint8Array> {
   const pdf = await createPdf();
   const plan = planProtocol(input);
   if (plan.pages.length === 0) addPage(pdf, input.sheet);
-  else await drawProtocolPlan(pdf, plan, input.sheet, input.fonts);
+  else await drawProtocolPlan(pdf, plan, input.sheet, input.fonts, input.printer);
   return savePdf(pdf);
 }
 

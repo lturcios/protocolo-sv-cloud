@@ -29,7 +29,7 @@ description: Generación de PDF con @psv/pdf-renderer (protocolo, prueba en bond
 
 ## Calibración por dos puntos (FR-PRN-03)
 Datos: desviación observada en P1 (superior izquierda) y P2 (inferior derecha), en mm, positiva hacia derecha/abajo.
-`scaleX = 1 - (dx2 - dx1) / (x2 - x1)`, `scaleY = 1 - (dy2 - dy1) / (y2 - y1)`, `dx = -dx1 - x1*(scaleX-1)`, `dy = -dy1 - y1*(scaleY-1)`. Limitar a rangos de FR-PRN-01. Prueba con casos sintéticos.
+Solución exacta (E04-T03, `solveCalibration`): impresora lineal por eje `impreso = α + β·pedido` con `β = 1 + (d2 − d1)/(x2 − x1)` y `α = d1 − (β − 1)·x1`; corrección `scale = 1/β`, `offset = −α/β`. La fórmula lineal `scaleX = 1 - (dx2 - dx1) / (x2 - x1)`, `dx = -dx1 - x1*(scaleX-1)` es solo su aproximación de primer orden y falla hasta ~0.0024 en los extremos del rango (casi 1 mm al borde de la hoja): no usarla. Limitar a rangos de FR-PRN-01 (advertencia `OUT_OF_RANGE`) y redondear a sus pasos al guardar (`stepped`). El perfil se aplica como matriz de la página (`pageMatrix`), así también escala los glifos. Prueba con casos sintéticos.
 
 ## Golden PDF
 `pdftoppm -r 150 -png in.pdf out` → comparar con `pixelmatch` (threshold 0.1) contra `test/golden/*.png`. Si `pdftoppm` no está instalado, la prueba se marca `skip` con mensaje claro y la DoD exige ejecutarla en CI.

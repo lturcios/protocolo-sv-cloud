@@ -22,7 +22,15 @@ import {
   type LaidOutLine,
   type LayoutResult,
 } from '@psv/layout-engine';
-import { rgb, type PDFDocument, type PDFFont } from 'pdf-lib';
+import {
+  concatTransformationMatrix,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  type PDFDocument,
+  type PDFFont,
+} from 'pdf-lib';
+import { isIdentity, pageMatrix, type PrinterProfile } from './calibration.js';
 import { addPage, type PageSize } from './pdf.js';
 import { mmToPt } from './units.js';
 
@@ -41,6 +49,8 @@ export interface ProtocolInput {
   readonly sheet: PageSize;
   readonly fonts: FontBytes;
   readonly typography: ProtocolTypography;
+  /** Correction of the printer for each side (FR-PRN-01); none = print as laid out. */
+  readonly printer?: PrinterProfile;
 }
 
 export interface TextOp {
@@ -212,6 +222,7 @@ export async function drawProtocolPlan(
   plan: ProtocolPlan,
   sheet: PageSize,
   fonts: FontBytes,
+  printer?: PrinterProfile,
 ): Promise<void> {
   const embedded = new Map<FontId, PDFFont>();
   for (const page of plan.pages) {
@@ -225,6 +236,15 @@ export async function drawProtocolPlan(
   for (const pagePlan of plan.pages) {
     const page = addPage(pdf, sheet);
     const y = (yMm: number) => mmToPt(sheet.heightMm - yMm);
+    // The side's printer correction moves and scales everything drawn on the page.
+    const offsets = printer?.[pagePlan.side];
+    const corrected = offsets !== undefined && !isIdentity(offsets);
+    if (corrected) {
+      page.pushOperators(
+        pushGraphicsState(),
+        concatTransformationMatrix(...pageMatrix(offsets, sheet.heightMm)),
+      );
+    }
     for (const op of pagePlan.ops) {
       if (op.kind === 'text') {
         const font = embedded.get(op.fontId);
@@ -245,5 +265,6 @@ export async function drawProtocolPlan(
         });
       }
     }
+    if (corrected) page.pushOperators(popGraphicsState());
   }
 }
