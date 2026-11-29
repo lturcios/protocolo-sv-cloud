@@ -29,7 +29,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
 - [x] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: 8570541
-- [ ] E04-T06 · S15–S16 · ruta: packages/pdf-renderer/test/golden · inline · commit: —
+- [x] E04-T06 · S15–S16 · ruta: packages/pdf-renderer/test/golden · inline · commit: 5ffee8f
 
 ## Log
 
@@ -73,3 +73,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L38 2026-11-29 E04-T06 golden generados con `golden:update` vía Docker: poppler 24.02.0 (la misma de ubuntu 24.04 en la CI). Revisados a la vista antes de aceptarlos: protocolo (justificado, título centrado con relleno simétrico, negrita, subrayado, guiones), prueba (fondo + marca diagonal), calibración (retícula, cruces, P1/P2, renglones, regla, instrucciones), parche vacío y documento en blanco. Observación estética: en la calibración las instrucciones quedan sobre los renglones del perfil; se revisará con la prueba física.
 - L39 2026-11-29 E04-T06 RED del arnés: sin PNG de referencia la comparación falla con "missing golden". El aviso de omisión por `console.warn` no se veía (Vitest oculta la consola): el motivo pasó al nombre de cada caso omitido y la configuración usa el reportero verbose.
 - L40 2026-11-29 E04-T06 VERIFY: `pnpm -w verify` → 32/32 (localmente los 5 casos salen OMITIDO con el motivo). S15 CUMPLE: con `PSV_GOLDEN_DOCKER=1` (misma poppler que la CI) 6/6 dos veces seguidas, 0 píxeles distintos; prueba en contra: con la referencia de "prueba" en lugar de "protocolo" la comparación falla; restaurado → 6/6. En la CI corre con `pdftoppm` real. S16 CUMPLE: sin `pdftoppm` cada caso aparece como "OMITIDO, pdftoppm no está instalado (la CI lo compara con poppler-utils; local con Docker: PSV_GOLDEN_DOCKER=1)".
+- L41 2026-11-29 E04-T06 DONE: commit 5ffee8f.
