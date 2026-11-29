@@ -41,6 +41,10 @@ const NO_BREAK_SPACES = new Set(['\u00A0', '\u202F', '\u2007']);
 // A base character with its combining marks: NFC per cluster keeps a source position per output.
 const CLUSTER = /\P{M}\p{M}*|\p{M}+/gu;
 
+// The same pattern, sticky, to read one cluster at a given index.
+const CLUSTER_AT = new RegExp(CLUSTER.source, 'uy');
+const FIRST_COMBINING_MARK = 0x300;
+
 type Token =
   | { kind: 'space'; src: number; run: number }
   | { kind: 'char'; out: string; srcLength: number; src: number; run: number }
@@ -63,16 +67,33 @@ function tokenize(runs: readonly Run[], contentStart: number, keepNbsp: boolean)
       pos += 1;
       return;
     }
-    for (const match of run.text.matchAll(CLUSTER)) {
-      const cluster = match[0];
-      const src = pos + match.index;
-      const nfc = cluster.normalize('NFC');
+    const { text } = run;
+    let i = 0;
+    while (i < text.length) {
+      // Fast path (E03-T12): a code unit below U+0300 whose next unit is also below it is a
+      // cluster on its own and NFC leaves it unchanged (checked for every code point below
+      // U+0300; the first combining mark is U+0300). Anything else goes through CLUSTER.
+      const fast =
+        text.charCodeAt(i) < FIRST_COMBINING_MARK &&
+        (i + 1 === text.length || text.charCodeAt(i + 1) < FIRST_COMBINING_MARK);
+      let cluster: string;
+      if (fast) {
+        cluster = text.charAt(i);
+      } else {
+        CLUSTER_AT.lastIndex = i;
+        const match = CLUSTER_AT.exec(text);
+        if (match === null) throw new Error('Every code point forms a cluster');
+        cluster = match[0];
+      }
+      const src = pos + i;
+      const nfc = fast ? cluster : cluster.normalize('NFC');
       if (SPACE_LIKE.has(nfc) || (!keepNbsp && NO_BREAK_SPACES.has(nfc))) {
         tokens.push({ kind: 'space', src, run: index });
       } else {
         const out = run.upper === true ? nfc.toLocaleUpperCase(LOCALE) : nfc;
         tokens.push({ kind: 'char', out, srcLength: cluster.length, src, run: index });
       }
+      i += cluster.length;
     }
     pos += run.text.length;
   });
