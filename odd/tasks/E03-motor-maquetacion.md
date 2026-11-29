@@ -34,6 +34,11 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S27 [E03-T08] Folio inutilizado nunca aparece en la salida (§7.8).
 - S28 [E03-T08] Falta de hojas → `BOOK_OUT_OF_SHEETS` con la cantidad de renglones faltantes y renglones `virtual:true`.
 - S29 [E03-T08] Con `baselinesMm` presente, `yMm` usa esos valores exactos.
+- S30 [E03-T09] Documento vacío → `EMPTY_DOCUMENT`, `lines: []`, `next = start`.
+- S31 [E03-T09] `reservedTail` → `INVADES_RESERVED_TAIL` cuando corresponde.
+- S32 [E03-T09] Conservación de texto (§7.1) en propiedad.
+- S33 [E03-T09] `outputHash` idéntico en dos ejecuciones con la misma entrada.
+- S34 [E03-T09] DoD específica: README del paquete con ejemplo completo.
 
 ## Tasks
 
@@ -45,6 +50,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: 165b477
 - [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
 - [x] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: 0b370bf
+- [ ] E03-T09 · S30–S34 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -100,3 +106,10 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L50 2026-11-28 E03-T08 GREEN: 132 passed, líneas 100 %. Propiedad de 500 libros aleatorios (folio inicial 1–5, 1–8 hojas, 1–6 renglones por cara, inutilizados al azar, 0–120 renglones): continuidad con `nextPosition` (§7.4), ningún inutilizado (§7.8), faltantes exactos, virtuales solo después del libro; pasa también con FC_SEED 1, 2 y 3.
 - L51 2026-11-28 E03-T08 VERIFY: `pnpm -w verify` → 26/26. S26 CUMPLE (2V31, 2V32, 3F1). S27 CUMPLE (inutilizados 3 y 4 → salta a 5F1; propiedad). S28 CUMPLE (7 renglones con 3 reales → 4 virtuales en el folio 26 y `BOOK_OUT_OF_SHEETS {neededLines: 4}`). S29 CUMPLE (`yMm` = [31.25, 40.5, 49.8125] exactos).
 - L52 2026-11-28 E03-T08 DONE: commit 0b370bf.
+- L53 2026-11-28 E03-T09 tarea original: "Orquestación `layout()` y resultado completo. Objetivo: `createLayoutEngine(fonts).layout(input)` → `LayoutResult` completo (inputHash, outputHash, end, next, sidesUsed, warnings, src por renglón, plainText)."
+- L54 2026-11-28 E03-T09 decisiones previas: (1) el ancho útil depende de la cara (márgenes distintos en FRENTE y VUELTO), así que `breakParagraph` acepta el ancho como función del índice del renglón y el flujo calcula las posiciones bajo demanda; (2) `reservedTail` = últimos N renglones utilizables del libro: si el texto entra ahí no quedan N renglones para firmas (DR-020) → `INVADES_RESERVED_TAIL` en el primer renglón que invade; (3) `paragraphMode: 'NEW_LINE'` no está especificado → OQ-027 nueva, se implementa `CONTINUOUS` (§6.6) y `NEW_LINE` da error claro.
+- L55 2026-11-28 E03-T09 decisiones: `createLayoutEngine(fonts, {cacheSize})` → `{layout, measure}` (`layoutPatch` llega en E09). Para el ancho por cara: `breakParagraph` acepta `usableWidthMm` como función del índice del renglón, y el flujo se refactorizó sobre `createLineFlow` (posiciones bajo demanda; `placeLines` usa el mismo cursor, sus 11 pruebas siguen verdes). `end: Position | null` y `LaidOutLine.virtual?` agregados a la spec §2. `sizePt` validado 8–16 en pasos de 0.5 (FR-LAY-07). Advertencias en orden fijo; `UNKNOWN_GLYPH` una vez por carácter. Aclaraciones en spec §2 y OQ-027 en docs/15.
+- L56 2026-11-28 E03-T09 rendimiento: una sonda temporal (borrada) midió 106 renglones en 146 ms (a ese ritmo, 720 renglones ≈ 1 s, lejos de NFR-PERF-01). Causa: cada palabra se medía por grupos de caracteres aunque cupiera entera, y `fontIdFor` recorría el catálogo en cada llamada. Arreglo: medir segmentos completos (con caché) y grupos solo en el corte forzado; `fontId` memorizado por estilo → 81 ms. Queda el SHA-256 puro (~22 ms para 225 KB de salida) y el resto para E03-T12. La suite tiene `testTimeout` de 30 s (bajo `verify` en paralelo una propiedad pasó los 5 s por defecto).
+- L57 2026-11-28 E03-T09 RED: `pnpm --filter @psv/layout-engine test` → layout.test.ts no carga (`createLayoutEngine is not a function`).
+- L58 2026-11-28 E03-T09 GREEN: 151 passed, líneas 100 %. La propiedad de conservación (500 documentos: varios párrafos, breaks, negrita/subrayado, 3 familias, 8–16 pt, JUSTIFY/LEFT) exige que entre dos renglones haya exactamente "", " ", salto forzado o salto de párrafo; pasa también con FC_SEED 1 y 2. El ejemplo del README se ejecutó como prueba temporal (borrada): 3V28, yMm 278.4, salto del folio 4 inutilizado al 5, sin advertencias.
+- L59 2026-11-28 E03-T09 VERIFY: `pnpm -w verify` → 26/26. S30 CUMPLE (sin párrafos, un párrafo vacío y solo espacios → `EMPTY_DOCUMENT`, `lines: []`, `next = start`). S31 CUMPLE (libro de 12 renglones con 4 reservados: 8 renglones sin advertencia, 9 → `INVADES_RESERVED_TAIL` en 2F3). S32 CUMPLE (propiedad de conservación §7.1). S33 CUMPLE (mismo `outputHash` dos veces y con otra instancia del motor; JSON canónico idéntico). S34 CUMPLE (README con ejemplo completo, probado).

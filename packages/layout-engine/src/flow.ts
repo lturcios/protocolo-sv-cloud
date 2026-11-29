@@ -100,56 +100,93 @@ function virtualNext(pos: Position, lineCount: Readonly<Record<Side, number>>): 
   return { folio: pos.folio + 1, side: 'FRENTE', line: 1 };
 }
 
-/** Places `count` lines from `start` (spec 06 §6.5). */
-export function placeLines(count: number, options: FlowOptions): FlowResult {
+/** Line positions generated on demand, so line breaking can ask the width of line k. */
+export interface LineFlow {
+  /** Slot of the line with 0-based index `index` counted from `start`. */
+  slot(index: number): LineSlot;
+  /** The result for the first `count` lines. */
+  result(count: number): FlowResult;
+}
+
+interface Cursor {
+  readonly position: Position;
+  readonly virtual: boolean;
+}
+
+/** Validates the book, the sheet and `start`, and returns the on-demand flow (spec 06 §6.5). */
+export function createLineFlow(options: FlowOptions): LineFlow {
   const { start, book, sheet } = options;
-  if (!Number.isInteger(count) || count < 0)
-    throw new RangeError('Line count must be an integer ≥ 0');
   assertSides(sheet);
   const lineCount = { FRENTE: sheet.sides.FRENTE.lineCount, VUELTO: sheet.sides.VUELTO.lineCount };
   const layoutBook: BookLayout = { ...book, lineCount };
   // Validates the book and that `start` is a usable line (RangeError otherwise).
-  const afterStart = nextPosition(start, layoutBook);
+  nextPosition(start, layoutBook);
 
+  // cursors[i] is the position of line i; it always holds one more than the slots built.
+  const cursors: Cursor[] = [{ position: start, virtual: false }];
   const slots: LineSlot[] = [];
-  let current = start;
-  let virtual = false;
-  for (let i = 0; i < count; i++) {
-    const side = sheet.sides[current.side];
-    const slot: LineSlot = {
-      folio: current.folio,
-      side: current.side,
-      lineNo: current.line,
-      yMm: baselineMm(side, current.line),
-      xStartMm: round4(side.marginLeftMm),
-      xEndMm: round4(sheet.widthMm - side.marginRightMm),
-    };
-    slots.push(virtual ? { ...slot, virtual: true } : slot);
-    ({ position: current, virtual } = advance(current, virtual, i === 0 ? afterStart : undefined));
-  }
 
-  const end = slots.length === 0 ? null : toPosition(slots.at(-1));
-  const missingLines = slots.filter((slot) => slot.virtual === true).length;
-  return {
-    slots,
-    end,
-    next: current,
-    nextIsVirtual: virtual,
-    sidesUsed: sidesOf(slots),
-    missingLines,
-    warnings: missingLines > 0 ? [{ code: 'BOOK_OUT_OF_SHEETS', neededLines: missingLines }] : [],
-  };
-
-  function advance(
-    pos: Position,
-    isVirtual: boolean,
-    precomputed: Position | null | undefined,
-  ): { position: Position; virtual: boolean } {
-    if (isVirtual) return { position: virtualNext(pos, lineCount), virtual: true };
-    const next = precomputed === undefined ? nextPosition(pos, layoutBook) : precomputed;
+  function advance({ position, virtual }: Cursor): Cursor {
+    if (virtual) return { position: virtualNext(position, lineCount), virtual: true };
+    const next = nextPosition(position, layoutBook);
     if (next !== null) return { position: next, virtual: false };
     return { position: { folio: book.lastFolio + 1, side: 'FRENTE', line: 1 }, virtual: true };
   }
+
+  function grow(count: number): void {
+    while (slots.length < count) {
+      const cursor = cursors[slots.length];
+      if (cursor === undefined) throw new Error('Flow cursor missing');
+      const { position, virtual } = cursor;
+      const side = sheet.sides[position.side];
+      const slot: LineSlot = {
+        folio: position.folio,
+        side: position.side,
+        lineNo: position.line,
+        yMm: baselineMm(side, position.line),
+        xStartMm: round4(side.marginLeftMm),
+        xEndMm: round4(sheet.widthMm - side.marginRightMm),
+      };
+      slots.push(virtual ? { ...slot, virtual: true } : slot);
+      cursors.push(advance(cursor));
+    }
+  }
+
+  return {
+    slot(index) {
+      if (!Number.isInteger(index) || index < 0)
+        throw new RangeError('Line index must be an integer ≥ 0');
+      grow(index + 1);
+      const slot = slots[index];
+      if (slot === undefined) throw new Error('Flow slot missing');
+      return slot;
+    },
+    result(count) {
+      if (!Number.isInteger(count) || count < 0)
+        throw new RangeError('Line count must be an integer ≥ 0');
+      grow(count);
+      const used = slots.slice(0, count);
+      const next = cursors[count] ?? { position: start, virtual: false };
+      const missingLines = used.filter((slot) => slot.virtual === true).length;
+      return {
+        slots: used,
+        end: toPosition(used.at(-1)),
+        next: next.position,
+        nextIsVirtual: next.virtual,
+        sidesUsed: sidesOf(used),
+        missingLines,
+        warnings:
+          missingLines > 0 ? [{ code: 'BOOK_OUT_OF_SHEETS', neededLines: missingLines }] : [],
+      };
+    },
+  };
+}
+
+/** Places `count` lines from `start` (spec 06 §6.5). */
+export function placeLines(count: number, options: FlowOptions): FlowResult {
+  if (!Number.isInteger(count) || count < 0)
+    throw new RangeError('Line count must be an integer ≥ 0');
+  return createLineFlow(options).result(count);
 }
 
 function toPosition(slot: LineSlot | undefined): Position | null {

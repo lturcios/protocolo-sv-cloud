@@ -19,7 +19,11 @@ export interface BreakOptions {
   readonly measurer: Measurer;
   readonly family: TypographyFamily;
   readonly sizePt: number;
-  readonly usableWidthMm: number;
+  /**
+   * Usable width in mm: one value, or one per line of this paragraph (0-based), because each
+   * side of the sheet has its own margins (spec 06 §4).
+   */
+  readonly usableWidthMm: number | ((lineIndex: number) => number);
   readonly hyphenation: Hyphenation;
 }
 
@@ -94,25 +98,49 @@ class Breaker {
   readonly warnings: WordTooLongWarning[] = [];
   readonly unitsPerEm: number;
   readonly #options: BreakOptions;
-  readonly #limitUnits: number;
+  readonly #limits = new Map<number, number>();
+  readonly #fonts = new Map<number, FontId>();
   #pieces: MutablePiece[] = [];
   #width = 0;
 
   constructor(options: BreakOptions) {
-    const { family, measurer, sizePt, usableWidthMm } = options;
-    if (!Number.isFinite(usableWidthMm) || usableWidthMm <= 0) {
-      throw new RangeError('Usable width must be a positive number of millimetres');
-    }
+    const { family, measurer, sizePt } = options;
     this.#options = options;
     // The regular font of the family sets the units; measureWord also validates sizePt.
     const regular = fontIdFor(family, false, false);
     this.unitsPerEm = measurer.measureWord('', { fontId: regular, sizePt }).unitsPerEm;
-    this.#limitUnits = (usableWidthMm * this.unitsPerEm) / (sizePt * PT_TO_MM);
+    this.#limit(); // validates the width of the first line
+  }
+
+  /** Usable width of the current line (`lines.length`) converted once to font units. */
+  #limit(): number {
+    const index = this.lines.length;
+    const cached = this.#limits.get(index);
+    if (cached !== undefined) return cached;
+    const { usableWidthMm, sizePt } = this.#options;
+    const widthMm = typeof usableWidthMm === 'number' ? usableWidthMm : usableWidthMm(index);
+    if (!Number.isFinite(widthMm) || widthMm <= 0) {
+      throw new RangeError('Usable width must be a positive number of millimetres');
+    }
+    const limit = (widthMm * this.unitsPerEm) / (sizePt * PT_TO_MM);
+    this.#limits.set(index, limit);
+    return limit;
+  }
+
+  /** Font of a style; memoized because it is asked for every segment and cluster. */
+  #fontFor(style: SegmentStyle): FontId {
+    const key = (style.bold ? 2 : 0) + (style.italic ? 1 : 0);
+    let fontId = this.#fonts.get(key);
+    if (fontId === undefined) {
+      fontId = fontIdFor(this.#options.family, style.bold, style.italic);
+      this.#fonts.set(key, fontId);
+    }
+    return fontId;
   }
 
   measure(text: string, style: SegmentStyle): { fontId: FontId; units: number } {
-    const { family, measurer, sizePt } = this.#options;
-    const fontId = fontIdFor(family, style.bold, style.italic);
+    const { measurer, sizePt } = this.#options;
+    const fontId = this.#fontFor(style);
     const result = measurer.measureWord(text, { fontId, sizePt });
     if (result.unitsPerEm !== this.unitsPerEm) {
       throw new Error(`Fonts of one family must share unitsPerEm: ${fontId}`);
@@ -121,7 +149,7 @@ class Breaker {
   }
 
   fits(units: number): boolean {
-    return units <= this.#limitUnits + EPSILON_UNITS;
+    return units <= this.#limit() + EPSILON_UNITS;
   }
 
   closeLine(end: LineEnd, emptyAt: number): void {
@@ -155,8 +183,7 @@ class Breaker {
   }
 
   placeWord(word: Word): void {
-    const clusters = this.#clusters(word);
-    const whole = this.#piece(clusters, false);
+    const whole = this.#wordPiece(word);
     if (this.#pieces.length > 0) {
       const space = this.#spaceAfterLast();
       if (this.fits(this.#width + space + whole.widthUnits)) {
@@ -174,7 +201,7 @@ class Breaker {
       this.#append(whole, 0);
       return;
     }
-    let rest = clusters;
+    let rest = this.#clusters(word);
     while (!this.fits(rest.reduce((total, cluster) => total + cluster.units, 0))) {
       const take = this.#fragmentLength(rest);
       this.#append(this.#piece(rest.slice(0, take), true), 0);
@@ -182,6 +209,23 @@ class Breaker {
       rest = rest.slice(take);
     }
     this.#append(this.#piece(rest, false), 0);
+  }
+
+  /** A whole word as a piece, measuring each segment at once (cached per segment text). */
+  #wordPiece(word: Word): MutablePiece {
+    const segments = word.segments.map((segment) => {
+      const { fontId, units } = this.measure(segment.text, segment.style);
+      return { ...segment, fontId, widthUnits: units };
+    });
+    return {
+      text: word.text,
+      segments,
+      from: word.from,
+      to: word.to,
+      widthUnits: segments.reduce((total, segment) => total + segment.widthUnits, 0),
+      spaceAfterUnits: 0,
+      hyphenated: false,
+    };
   }
 
   /** Most leading clusters that fit with a hyphen (at least one, so the loop always advances). */

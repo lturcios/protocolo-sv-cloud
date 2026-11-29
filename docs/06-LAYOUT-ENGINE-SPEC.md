@@ -46,7 +46,7 @@ export interface LayoutResult {
   engineVersion: string;
   inputHash: string;                // sha256 del JSON canónico de LayoutInput
   lines: LaidOutLine[];
-  end: Position;                    // último renglón usado
+  end: Position | null;             // último renglón usado (null si el documento está vacío, E03-T09)
   next: Position;                   // siguiente renglón libre
   sidesUsed: Array<{ folio: number; side: 'FRENTE' | 'VUELTO' }>;
   warnings: LayoutWarning[];
@@ -66,6 +66,7 @@ export interface LaidOutLine {
   isParagraphEnd: boolean;
   src: { from: number; to: number }; // offsets en el texto plano normalizado del ResolvedDoc
   plainText: string;                // texto del renglón (palabras unidas por un espacio)
+  virtual?: true;                   // solo en renglones más allá del final del libro (§6.5)
 }
 
 export interface LaidOutWord {
@@ -90,6 +91,16 @@ Huellas (E03-T01, exportadas también para la API y ADR-0006): `canonicalJson(va
 - Números: redondeados con `round4` (la misma regla de §5, no `toFixed`, para que una coordenada ya redondeada no cambie), sin ceros finales, `-0` → `0`. Los enteros se conservan exactos.
 - Solo acepta datos JSON. `NaN`/`Infinity` → `RangeError`. Fechas, `Map`, arrays tipados, funciones, `bigint`, `undefined` dentro de arrays o ciclos → `TypeError`: descartarlos en silencio cambiaría la huella sin que nadie lo note. Los mensajes nombran el tipo, nunca el valor (datos personales, docs/11).
 - `sha256Hex` codifica las cadenas en UTF-8 por sí misma (un sustituto suelto → U+FFFD, igual que `TextEncoder`), así que la huella no depende de Node ni del navegador.
+
+Aclaraciones (E03-T09, `createLayoutEngine`):
+- `layoutPatch` llega en E09; hasta entonces `LayoutEngine` expone `layout` y `measure`.
+- Cada renglón se corta con el ancho útil de su propia cara (FRENTE y VUELTO tienen márgenes distintos): el flujo de §6.5 se calcula bajo demanda mientras se corta.
+- La alineación de un párrafo es `paragraph.align ?? typography.align`; `CENTER` solo viene del párrafo.
+- `sizePt` fuera de 8–16 o que no sea múltiplo de 0.5 → `RangeError` (FR-LAY-07). `paragraphMode: 'NEW_LINE'` → error hasta resolver OQ-027.
+- Documento vacío = texto plano normalizado vacío (sin párrafos o un solo párrafo sin texto): `EMPTY_DOCUMENT` como única advertencia, `lines: []`, `end: null`, `next = start`.
+- `reservedTail` (DR-020): son los últimos N renglones utilizables del libro; si un renglón del texto cae ahí (o en un folio virtual), no quedan N renglones para las firmas y se emite `INVADES_RESERVED_TAIL` en el primero.
+- Orden fijo de advertencias: por renglón, `WORD_TOO_LONG` y `UNKNOWN_GLYPH` (una vez por carácter, en su primer renglón); luego `INVADES_RESERVED_TAIL`; luego `BOOK_OUT_OF_SHEETS`.
+- `inputHash` = sha256 de `canonicalJson(input)`; `outputHash` = sha256 de `canonicalJson({ lines, end, next })`.
 
 ## 3. Documento de entrada (`ResolvedDoc`)
 

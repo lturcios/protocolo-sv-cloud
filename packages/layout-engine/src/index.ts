@@ -13,11 +13,13 @@ export {
 } from './break-lines.js';
 export { canonicalJson, round4 } from './canonical.js';
 export {
+  createLineFlow,
   placeLines,
   type BookOutOfSheetsWarning,
   type FlowBook,
   type FlowOptions,
   type FlowResult,
+  type LineFlow,
   type LineSlot,
   type SheetGeometry,
   type SideGeometry,
@@ -41,6 +43,15 @@ export {
   type PositionedLine,
   type PositionOptions,
 } from './justify.js';
+export {
+  createLayoutEngine,
+  type LaidOutLine,
+  type LayoutEngine,
+  type LayoutInput,
+  type LayoutResult,
+  type LayoutWarning,
+  type Typography,
+} from './layout.js';
 export {
   createMeasurer,
   PT_TO_MM,

@@ -1,7 +1,7 @@
 import { nextPosition, type BookLayout } from '@psv/domain';
 import fc from 'fast-check';
 import { describe, expect, inject, it } from 'vitest';
-import { placeLines, round4, type FlowBook, type SheetGeometry } from './index.js';
+import { createLineFlow, placeLines, round4, type FlowBook, type SheetGeometry } from './index.js';
 
 const sheet = (overrides: { frenteLines?: number; vueltoLines?: number } = {}): SheetGeometry => ({
   widthMm: 216,
@@ -182,6 +182,18 @@ describe('placeLines (E03-T08, spec 06 §4, §6.5)', () => {
     expect(() =>
       placeLines(-1, { ...options, start: { folio: 2, side: 'FRENTE', line: 1 } }),
     ).toThrow(RangeError);
+  });
+
+  it('createLineFlow builds slots on demand and rejects a bad index or count', () => {
+    const flow = createLineFlow({
+      start: { folio: 1, side: 'FRENTE', line: 30 },
+      book: book(),
+      sheet: sheet(),
+    });
+    expect(flow.slot(1)).toMatchObject({ folio: 1, side: 'VUELTO', lineNo: 1 });
+    expect(flow.slot(0)).toMatchObject({ folio: 1, side: 'FRENTE', lineNo: 30 });
+    expect(() => flow.slot(-1)).toThrow(RangeError);
+    expect(() => flow.result(1.5)).toThrow(RangeError);
   });
 
   it('zero lines: no slots, end null, next = start', () => {
