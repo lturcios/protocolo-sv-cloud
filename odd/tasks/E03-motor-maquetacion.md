@@ -18,7 +18,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 ## Tasks
 
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
-- [ ] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: —
+- [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
 
 ## Log
 
@@ -35,3 +35,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L11 2026-11-28 E03-T02 RED: `pnpm --filter @psv/fonts test` sin manifiesto ni funciones → suite fallida (ENOENT fonts.manifest.json).
 - L12 2026-11-28 E03-T02 GREEN: 13 passed, líneas 100 %. Prueba en contra: alterar un sha256 del manifiesto → fallan S7 y S8; restaurado → 13 passed. El build `dist/node.js` carga `liberation-serif` (393576 bytes). Los `.ttf` son binarios para git (`diff`/`text` sin definir).
 - L13 2026-11-28 E03-T02 VERIFY: `pnpm -w verify` → 25/25 tasks. S6 CUMPLE (12 TTF con firma TrueType + OFL.txt con avisos). S7 CUMPLE (sha256 de los 12). S8 CUMPLE (Uint8Array no vacío, prototipo Uint8Array). S9 CUMPLE (versión 2.1.5 en el manifiesto y en `FONTS_VERSION`; Engram `architecture/fonts`).
+- L14 2026-11-28 E03-T02 DONE: commit c7cd050. Siguiente elegible: E03-T03 (registro de fuentes y medición; requiere fontkit).
