@@ -248,6 +248,15 @@ importers:
         specifier: 4.10.2
         version: 4.10.2
 
+  packages/layout-engine:
+    devDependencies:
+      '@psv/config':
+        specifier: workspace:*
+        version: link:../config
+      fast-check:
+        specifier: 4.10.2
+        version: 4.10.2
+
   packages/num-letras:
     devDependencies:
       '@psv/config':

@@ -7,5 +7,12 @@ export interface PsvVitestOptions {
   overrides?: UserConfig;
 }
 
+declare module 'vitest' {
+  interface ProvidedContext {
+    /** fast-check seed: FC_SEED or 42 (docs/12). Read it with `inject('fcSeed')`. */
+    fcSeed: number;
+  }
+}
+
 export declare function definePsvVitestConfig(options: PsvVitestOptions): UserConfig;
 export default definePsvVitestConfig;

@@ -12,9 +12,16 @@ export function definePsvVitestConfig({ coverageLines, overrides = {} }) {
   if (typeof coverageLines !== 'number' || coverageLines < 0 || coverageLines > 100) {
     throw new Error('definePsvVitestConfig: coverageLines (0-100) is required (NFR-MAINT-01).');
   }
+  const fcSeed = Number(process.env.FC_SEED ?? 42);
+  if (!Number.isInteger(fcSeed)) {
+    throw new Error('definePsvVitestConfig: FC_SEED must be an integer.');
+  }
   const base = defineConfig({
     test: {
       environment: 'node',
+      // fast-check seed for tests that cannot read process.env (the pure layout engine, ADR-0001):
+      // `inject('fcSeed')` from vitest. FC_SEED overrides it, default 42 (docs/12).
+      provide: { fcSeed },
       include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],
       coverage: {
         enabled: true,

@@ -84,6 +84,12 @@ export type LayoutWarning =
   | { code: 'EMPTY_DOCUMENT' };
 ```
 
+Huellas (E03-T01, exportadas también para la API y ADR-0006): `canonicalJson(value)` y `sha256Hex(texto | bytes)`, síncronas y puras.
+- `canonicalJson`: claves ordenadas por unidades UTF-16 (sin depender del idioma), arrays en su orden, sin espacios; las cadenas se escriben como en `JSON.stringify`; las propiedades con valor `undefined` se omiten.
+- Números: redondeados con `round4` (la misma regla de §5, no `toFixed`, para que una coordenada ya redondeada no cambie), sin ceros finales, `-0` → `0`. Los enteros se conservan exactos.
+- Solo acepta datos JSON. `NaN`/`Infinity` → `RangeError`. Fechas, `Map`, arrays tipados, funciones, `bigint`, `undefined` dentro de arrays o ciclos → `TypeError`: descartarlos en silencio cambiaría la huella sin que nadie lo note. Los mensajes nombran el tipo, nunca el valor (datos personales, docs/11).
+- `sha256Hex` codifica las cadenas en UTF-8 por sí misma (un sustituto suelto → U+FFFD, igual que `TextEncoder`), así que la huella no depende de Node ni del navegador.
+
 ## 3. Documento de entrada (`ResolvedDoc`)
 
 Subconjunto de ProseMirror ya sin variables ni condicionales (los resuelve `@psv/domain`):
