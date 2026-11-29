@@ -65,7 +65,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| E04-T01 | Andamiaje y página en milímetros · S | E03-T09 | IN_PROGRESS |   |   |   |
+| E04-T01 | Andamiaje y página en milímetros · S | E03-T09 | DONE | 2026-11-29 | 1d84586 |   |
 | E04-T02 | Render de renglones de protocolo · M | E04-T01, E03-T02 | TODO |   |   |   |
 | E04-T03 | Perfil de impresora y calibración por dos puntos · S | E04-T02 | TODO |   |   |   |
 | E04-T04 | Modos prueba y calibración · M | E04-T03 | TODO |   |   |   |

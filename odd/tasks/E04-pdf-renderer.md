@@ -11,7 +11,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 
 ## Tasks
 
-- [ ] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: —
+- [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
 
 ## Log
 
@@ -21,3 +21,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L4 2026-11-29 E04-T01 RED: `pnpm --filter @psv/pdf-renderer test` → 10 failed (`mmToPt is not a function`).
 - L5 2026-11-29 E04-T01 GREEN: 10 passed, líneas 100 %.
 - L6 2026-11-29 E04-T01 VERIFY: `pnpm -w verify` → 30/30. S1 CUMPLE (`mmToPt(25.4) = 72` exacto). S2 CUMPLE (MediaBox de 216 × 330 mm: x 0, y 0, 612.28 × 935.43 ± 0.01, leído con `PDFDocument.load`). S3 CUMPLE (100 % ≥ 85 %).
+- L7 2026-11-29 E04-T01 DONE: commit 1d84586.
