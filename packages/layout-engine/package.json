@@ -1,0 +1,30 @@
+{
+  "name": "@psv/layout-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:golden": "vitest run --config vitest.golden.config.ts",
+    "golden:update": "node ../../scripts/confirm-golden.mjs && vitest run --config vitest.golden.config.ts -u",
+    "bench": "vitest run --config vitest.bench.config.ts"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*",
+    "fast-check": "4.10.2"
+  },
+  "dependencies": {
+    "@psv/domain": "workspace:*",
+    "@psv/fonts": "workspace:*",
+    "fontkit": "2.0.4"
+  }
+}

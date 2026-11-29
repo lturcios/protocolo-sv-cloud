@@ -1,0 +1,33 @@
+{
+  "name": "@psv/fonts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "source": "./src/node.ts",
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./files/*": "./files/*"
+  },
+  "files": [
+    "dist",
+    "files"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "manifest": "node scripts/write-manifest.mjs"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*",
+    "@types/node": "22.20.7"
+  }
+}

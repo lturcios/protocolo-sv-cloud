@@ -1,0 +1,131 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 3,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "e6771a6f11611f39cbbcee07c3a184b88d4753bed6d232f1ca210020f7ce42d6",
+  "lines": [
+    {
+      "filler": {
+        "fromMm": 56.9172,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "Primer párrafo.",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 15
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Primer",
+          "widthMm": 11.5218,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "párrafo.",
+          "widthMm": 13.2788,
+          "xMm": 42.5801
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "filler": {
+        "fromMm": 30,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 2,
+      "paragraphIndex": 1,
+      "plainText": "",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 16,
+        "to": 16
+      },
+      "words": [],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    },
+    {
+      "filler": {
+        "fromMm": 56.4377,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 3,
+      "paragraphIndex": 2,
+      "plainText": "Tercer párrafo.",
+      "seq": 2,
+      "side": "FRENTE",
+      "src": {
+        "from": 17,
+        "to": 32
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Tercer",
+          "widthMm": 11.0422,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "párrafo.",
+          "widthMm": 13.2788,
+          "xMm": 42.1006
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 61
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 4,
+    "side": "FRENTE"
+  },
+  "outputHash": "e255092094a3feea70c05f3304bd4e33e85368b1a796b395cfe0f65cb8af9b39",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

@@ -47,19 +47,19 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| E03-T01 | Andamiaje del paquete, JSON canónico y sha256 puro · M | E00-T07, E01-T06 | TODO |   |   |   |
-| E03-T02 | Paquete `@psv/fonts` con fuentes OFL **(HUMANO)** · S | E03-T01 | TODO |   |   |   |
-| E03-T03 | Registro de fuentes y medición · M | E03-T02 | TODO |   |   |   |
-| E03-T04 | Tokenización con segmentos de estilo · M | E03-T01 | TODO |   |   |   |
-| E03-T05 | Cortes de renglón greedy · M | E03-T03, E03-T04 | TODO |   |   |   |
-| E03-T06 | Justificación · M | E03-T05 | TODO |   |   |   |
-| E03-T07 | Relleno de blancos · S | E03-T06 | TODO |   |   |   |
-| E03-T08 | Flujo de caras y folios · M | E03-T05, E01-T01 | TODO |   |   |   |
-| E03-T09 | Orquestación `layout()` y resultado completo · M | E03-T07, E03-T08 | TODO |   |   |   |
-| E03-T10 | Suite de propiedades · M | E03-T09 | TODO |   |   |   |
-| E03-T11 | Golden files · M | E03-T09 | TODO |   |   |   |
-| E03-T12 | Rendimiento · S | E03-T09 | TODO |   |   |   |
-| E03-T13 | Revisión `layout-qa` y cierre de la épica · S | E03-T10, E03-T11, E03-T12 | TODO |   |   |   |
+| E03-T01 | Andamiaje del paquete, JSON canónico y sha256 puro · M | E00-T07, E01-T06 | DONE | 2026-11-28 | a53d67a |   |
+| E03-T02 | Paquete `@psv/fonts` con fuentes OFL **(HUMANO)** · S | E03-T01 | DONE | 2026-11-28 | c7cd050 | descarga oficial; sin HUMANO |
+| E03-T03 | Registro de fuentes y medición · M | E03-T02 | DONE | 2026-11-28 | 4980f74 |   |
+| E03-T04 | Tokenización con segmentos de estilo · M | E03-T01 | DONE | 2026-11-28 | 01f00a5 |   |
+| E03-T05 | Cortes de renglón greedy · M | E03-T03, E03-T04 | DONE | 2026-11-28 | f5d10bf |   |
+| E03-T06 | Justificación · M | E03-T05 | DONE | 2026-11-28 | 165b477 |   |
+| E03-T07 | Relleno de blancos · S | E03-T06 | DONE | 2026-11-28 | ebf0aed |   |
+| E03-T08 | Flujo de caras y folios · M | E03-T05, E01-T01 | DONE | 2026-11-28 | 0b370bf |   |
+| E03-T09 | Orquestación `layout()` y resultado completo · M | E03-T07, E03-T08 | DONE | 2026-11-28 | 0095c96 |   |
+| E03-T10 | Suite de propiedades · M | E03-T09 | DONE | 2026-11-28 | 513961f |   |
+| E03-T11 | Golden files · M | E03-T09 | DONE | 2026-11-28 | 97bd2f7 |   |
+| E03-T12 | Rendimiento · S | E03-T09 | DONE | 2026-11-29 | 9512326 |   |
+| E03-T13 | Revisión `layout-qa` y cierre de la épica · S | E03-T10, E03-T11, E03-T12 | DONE | 2026-11-29 | 612948a |   |
 
 ## E04 · Render PDF y calibración (`@psv/pdf-renderer`)
 

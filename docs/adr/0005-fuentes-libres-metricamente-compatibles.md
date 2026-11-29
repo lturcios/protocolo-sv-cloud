@@ -28,3 +28,5 @@ Prueba que compara el sha256 del manifiesto con los archivos; prueba de anchos d
 
 ## Pendiente
 Descargar los archivos desde la fuente oficial (repositorio de Liberation Fonts) en la tarea E03-T02; si la red del agente no lo permite, Luis los coloca manualmente (HUMANO).
+
+Resuelto en E03-T02 (2026-11-28): el agente descargó el release oficial 2.1.5 (`liberation-fonts-ttf-2.1.5.tar.gz`); versión, origen y sha256 de cada archivo en `packages/fonts/files/fonts.manifest.json`. No hizo falta la parte HUMANO.

@@ -1,0 +1,15 @@
+{
+  "description": "Accents, ñ and Spanish punctuation ¿¡«».",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "¿Acepta el señor Muñoz la compraventa? —¡Sí, acepto!—, respondió. «Así lo otorga», dijo el pingüino Ñandú, y añadió: “cúmplase”."
+          }
+        ]
+      }
+    ]
+  }
+}

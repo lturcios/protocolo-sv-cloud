@@ -1,0 +1,26 @@
+{
+  "description": "An empty paragraph between two paragraphs gives a filled line.",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "Primer párrafo."
+          }
+        ]
+      },
+      {
+        "runs": []
+      },
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "Tercer párrafo."
+          }
+        ]
+      }
+    ]
+  }
+}

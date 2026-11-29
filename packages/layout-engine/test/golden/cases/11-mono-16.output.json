@@ -1,0 +1,885 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 10,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "49b9c662eeaca9e616657d9e2ff247a679df7ce632c04c6101d22f223865c18a",
+  "lines": [
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "En la ciudad de San Miguel, a las diez horas del",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 48
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "En",
+          "widthMm": 6.7744,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "la",
+          "widthMm": 6.7744,
+          "xMm": 41.003
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "ciudad",
+          "widthMm": 20.3233,
+          "xMm": 52.006
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 76.5579
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "San",
+          "widthMm": 10.1617,
+          "xMm": 87.5609
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "Miguel,",
+          "widthMm": 23.7105,
+          "xMm": 101.9511
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "a",
+          "widthMm": 3.3872,
+          "xMm": 129.8902
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "las",
+          "widthMm": 10.1617,
+          "xMm": 137.506
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "diez",
+          "widthMm": 13.5489,
+          "xMm": 151.8962
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "horas",
+          "widthMm": 16.9361,
+          "xMm": 169.6737
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "del",
+          "widthMm": 10.1617,
+          "xMm": 190.8383
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 2,
+      "paragraphIndex": 0,
+      "plainText": "día quince de marzo de dos mil veintiséis. Ante",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 49,
+        "to": 96
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "día",
+          "widthMm": 10.1617,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "quince",
+          "widthMm": 20.3233,
+          "xMm": 45.024
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 70.2096
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "marzo",
+          "widthMm": 16.9361,
+          "xMm": 81.8463
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 103.6447
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "dos",
+          "widthMm": 10.1617,
+          "xMm": 115.2815
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "mil",
+          "widthMm": 10.1617,
+          "xMm": 130.3055
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "veintiséis.",
+          "widthMm": 37.2594,
+          "xMm": 145.3294
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "Ante",
+          "widthMm": 13.5489,
+          "xMm": 187.4511
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 3,
+      "paragraphIndex": 0,
+      "plainText": "mí, notario de este domicilio, comparecen los",
+      "seq": 2,
+      "side": "FRENTE",
+      "src": {
+        "from": 97,
+        "to": 142
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "mí,",
+          "widthMm": 10.1617,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "notario",
+          "widthMm": 23.7105,
+          "xMm": 46.6447
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 76.8383
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "este",
+          "widthMm": 13.5489,
+          "xMm": 90.0959
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "domicilio,",
+          "widthMm": 33.8722,
+          "xMm": 110.1278
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "comparecen",
+          "widthMm": 33.8722,
+          "xMm": 150.4831
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "los",
+          "widthMm": 10.1617,
+          "xMm": 190.8383
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 61
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 4,
+      "paragraphIndex": 0,
+      "plainText": "señores que adelante se nombran, quienes me piden",
+      "seq": 3,
+      "side": "FRENTE",
+      "src": {
+        "from": 143,
+        "to": 192
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "señores",
+          "widthMm": 23.7105,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "que",
+          "widthMm": 10.1617,
+          "xMm": 57.8158
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "adelante",
+          "widthMm": 27.0977,
+          "xMm": 72.0827
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "se",
+          "widthMm": 6.7744,
+          "xMm": 103.2857
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "nombran,",
+          "widthMm": 27.0977,
+          "xMm": 114.1654
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "quienes",
+          "widthMm": 23.7105,
+          "xMm": 145.3684
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "me",
+          "widthMm": 6.7744,
+          "xMm": 173.1842
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "piden",
+          "widthMm": 16.9361,
+          "xMm": 184.0639
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 71.5
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 5,
+      "paragraphIndex": 0,
+      "plainText": "que haga constar en esta escritura pública el",
+      "seq": 4,
+      "side": "FRENTE",
+      "src": {
+        "from": 193,
+        "to": 238
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "que",
+          "widthMm": 10.1617,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "haga",
+          "widthMm": 13.5489,
+          "xMm": 46.2025
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "constar",
+          "widthMm": 23.7105,
+          "xMm": 65.7922
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "en",
+          "widthMm": 6.7744,
+          "xMm": 95.5435
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "esta",
+          "widthMm": 13.5489,
+          "xMm": 108.3588
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "escritura",
+          "widthMm": 30.485,
+          "xMm": 127.9484
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "pública",
+          "widthMm": 23.7105,
+          "xMm": 164.4742
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "el",
+          "widthMm": 6.7744,
+          "xMm": 194.2256
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 82
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 6,
+      "paragraphIndex": 0,
+      "plainText": "contrato de compraventa siguiente: el vendedor",
+      "seq": 5,
+      "side": "FRENTE",
+      "src": {
+        "from": 239,
+        "to": 285
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "contrato",
+          "widthMm": 27.0977,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 63.5226
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "compraventa",
+          "widthMm": 37.2594,
+          "xMm": 76.7218
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "siguiente:",
+          "widthMm": 33.8722,
+          "xMm": 120.406
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "el",
+          "widthMm": 6.7744,
+          "xMm": 160.703
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "vendedor",
+          "widthMm": 27.0977,
+          "xMm": 173.9023
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 92.5
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 7,
+      "paragraphIndex": 0,
+      "plainText": "transfiere al comprador el inmueble descrito en la",
+      "seq": 6,
+      "side": "FRENTE",
+      "src": {
+        "from": 286,
+        "to": 336
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "transfiere",
+          "widthMm": 33.8722,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "al",
+          "widthMm": 6.7744,
+          "xMm": 67.4936
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "comprador",
+          "widthMm": 30.485,
+          "xMm": 77.8894
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "el",
+          "widthMm": 6.7744,
+          "xMm": 111.9957
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "inmueble",
+          "widthMm": 27.0977,
+          "xMm": 122.3915
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "descrito",
+          "widthMm": 27.0977,
+          "xMm": 153.1106
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "en",
+          "widthMm": 6.7744,
+          "xMm": 183.8298
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "la",
+          "widthMm": 6.7744,
+          "xMm": 194.2256
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 103
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 8,
+      "paragraphIndex": 0,
+      "plainText": "cláusula primera, libre de todo gravamen, por el",
+      "seq": 7,
+      "side": "FRENTE",
+      "src": {
+        "from": 337,
+        "to": 385
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "cláusula",
+          "widthMm": 27.0977,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "primera,",
+          "widthMm": 27.0977,
+          "xMm": 61.6869
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "libre",
+          "widthMm": 16.9361,
+          "xMm": 93.3738
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "de",
+          "widthMm": 6.7744,
+          "xMm": 114.899
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "todo",
+          "widthMm": 13.5489,
+          "xMm": 126.2626
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "gravamen,",
+          "widthMm": 30.485,
+          "xMm": 144.4006
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "por",
+          "widthMm": 10.1617,
+          "xMm": 179.4748
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "el",
+          "widthMm": 6.7744,
+          "xMm": 194.2256
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 113.5
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 9,
+      "paragraphIndex": 0,
+      "plainText": "precio convenido, que declara recibido a su entera",
+      "seq": 8,
+      "side": "FRENTE",
+      "src": {
+        "from": 386,
+        "to": 436
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "precio",
+          "widthMm": 20.3233,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "convenido,",
+          "widthMm": 33.8722,
+          "xMm": 53.9447
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "que",
+          "widthMm": 10.1617,
+          "xMm": 91.4382
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "declara",
+          "widthMm": 23.7105,
+          "xMm": 105.2213
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "recibido",
+          "widthMm": 27.0977,
+          "xMm": 132.5532
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "a",
+          "widthMm": 3.3872,
+          "xMm": 163.2723
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "su",
+          "widthMm": 6.7744,
+          "xMm": 170.2809
+        },
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "entera",
+          "widthMm": 20.3233,
+          "xMm": 180.6767
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 124
+    },
+    {
+      "filler": {
+        "fromMm": 77.421,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 10,
+      "paragraphIndex": 0,
+      "plainText": "satisfacción.",
+      "seq": 9,
+      "side": "FRENTE",
+      "src": {
+        "from": 437,
+        "to": 450
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-mono",
+            "sizePt": 16
+          },
+          "text": "satisfacción.",
+          "widthMm": 44.0338,
+          "xMm": 30
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 134.5
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 11,
+    "side": "FRENTE"
+  },
+  "outputHash": "f78368bb78818ef170af8cb6c86144576a21fa7a8d83d10620d123352d595e2a",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

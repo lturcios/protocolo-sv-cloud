@@ -1,0 +1,15 @@
+{
+  "description": "Short paragraph: one line, left aligned with dashes.",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "Doy fe."
+          }
+        ]
+      }
+    ]
+  }
+}

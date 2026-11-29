@@ -1,0 +1,193 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 2,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "f374b2ff5156d6e6dfe2116491c2ac8b9a9e8bbe3fc0c0a43038e7db78a9ec95",
+  "lines": [
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "escritura pública de COMPRAVENTA Y CONSTITUCIÓN DE SERVIDUMBRE EN LA CALLE",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 74
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "escritura",
+          "widthMm": 14.5728,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "pública",
+          "widthMm": 12.4602,
+          "xMm": 45.823
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "de",
+          "widthMm": 3.9956,
+          "xMm": 59.5334
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "COMPRAVENTA",
+          "widthMm": 32.2234,
+          "xMm": 64.7793
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Y",
+          "widthMm": 3.0572,
+          "xMm": 98.2528
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "CONSTITUCIÓN",
+          "widthMm": 31.2787,
+          "xMm": 102.5602
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "DE",
+          "widthMm": 5.6431,
+          "xMm": 135.0892
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "SERVIDUMBRE",
+          "widthMm": 30.3423,
+          "xMm": 141.9824
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "EN",
+          "widthMm": 5.6431,
+          "xMm": 173.575
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "LA",
+          "widthMm": 5.6431,
+          "xMm": 180.4683
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "CALLE",
+          "widthMm": 13.6384,
+          "xMm": 187.3616
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "filler": {
+        "fromMm": 73.5094,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 2,
+      "paragraphIndex": 0,
+      "plainText": "STRASSE otorgada hoy.",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 75,
+        "to": 96
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "STRASSE",
+          "widthMm": 18.1157,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "otorgada",
+          "widthMm": 14.8105,
+          "xMm": 49.174
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "hoy.",
+          "widthMm": 7.4083,
+          "xMm": 65.0428
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 3,
+    "side": "FRENTE"
+  },
+  "outputHash": "feaedd91f87ba8601d6bb7bd3d5cb2e566c9bd3cd6d79cf3772cf6ec3d6aa614",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

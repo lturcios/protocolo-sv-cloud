@@ -10,7 +10,7 @@ Lee `docs/06-LAYOUT-ENGINE-SPEC.md` completo antes de tocar el paquete. Esa spec
 ## Reglas duras
 - Sin DOM ni Node: nada de `document`, `window`, `fs`, `path`, `Buffer`. Usa `Uint8Array` y `TextEncoder`.
 - Sin `Date`, `Math.random`, ni iteración sobre objetos sin ordenar claves en la serialización.
-- Fuentes por bytes vía `FontRegistry`; instancias fontkit con `features: { liga: false, kern: false, calt: false }`.
+- Fuentes por bytes vía `FontRegistry`; anchos con `glyphForCodePoint(cp).advanceWidth` por punto de código, sin `font.layout()` (sin kerning ni ligaduras; ver spec §5, aclaraciones E03-T03).
 - Mide sumando `advanceWidth` en unidades de fuente (enteros) y convierte a mm una sola vez por palabra.
 - Redondeo de salida: 4 decimales. Hash: sha256 sobre JSON canónico (claves ordenadas). Implementa `canonicalJson()` en el propio paquete (sin dependencias).
 - Exporta `ENGINE_VERSION`; cualquier cambio en la salida de golden ⇒ subir versión + CHANGELOG + explicación en el ODD.
