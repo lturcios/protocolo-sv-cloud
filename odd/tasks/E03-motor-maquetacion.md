@@ -22,7 +22,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
-- [ ] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
 
 ## Log
 
@@ -46,3 +46,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L18 2026-11-28 E03-T03 RED: `pnpm --filter @psv/layout-engine test` → measure.test.ts fallida (`createFontRegistry is not a function`); las 52 previas pasan.
 - L19 2026-11-28 E03-T03 GREEN: 73 passed, líneas 100 %. Incluye "AV", "To", "fi", "ffl" en Serif y Sans Bold = suma de sus letras (sin kerning ni ligaduras), propiedad de aditividad con 500 casos en las 12 fuentes, y espía de llamadas a fontkit. Las versiones de navegador y de Node de fontkit dan el mismo ancho ("Notario" en Serif = 6256 unidades).
 - L20 2026-11-28 E03-T03 VERIFY: `pnpm -w verify` → 26/26 tasks. S10 CUMPLE con el valor del archivo: unitsPerEm 2048, 1229 unidades → 2.540413 mm (la ficha suponía 600/1000 em = 2.54; diferencia 4e-4 mm, documentada en spec §5). S11 CUMPLE (3 familias, unidades exactas). S12 CUMPLE (segunda medición y otro tamaño sin llamadas a fontkit; LRU desaloja la menos reciente).
+- L21 2026-11-28 E03-T03 DONE: commit 4980f74.
