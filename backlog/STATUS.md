@@ -51,7 +51,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E03-T02 | Paquete `@psv/fonts` con fuentes OFL **(HUMANO)** · S | E03-T01 | DONE | 2026-11-28 | c7cd050 | descarga oficial; sin HUMANO |
 | E03-T03 | Registro de fuentes y medición · M | E03-T02 | DONE | 2026-11-28 | 4980f74 |   |
 | E03-T04 | Tokenización con segmentos de estilo · M | E03-T01 | DONE | 2026-11-28 | 01f00a5 |   |
-| E03-T05 | Cortes de renglón greedy · M | E03-T03, E03-T04 | TODO |   |   |   |
+| E03-T05 | Cortes de renglón greedy · M | E03-T03, E03-T04 | IN_PROGRESS |   |   |   |
 | E03-T06 | Justificación · M | E03-T05 | TODO |   |   |   |
 | E03-T07 | Relleno de blancos · S | E03-T06 | TODO |   |   |   |
 | E03-T08 | Flujo de caras y folios · M | E03-T05, E01-T01 | TODO |   |   |   |

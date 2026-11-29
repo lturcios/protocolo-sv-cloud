@@ -183,6 +183,12 @@ Aclaraciones (E03-T04, `tokenizeDoc`):
 ### 6.2 Cortes de renglón (first-fit / greedy)
 Para cada palabra: si `anchoActual + espacio + anchoPalabra ≤ usableWidth` se agrega; si no, se cierra el renglón y la palabra pasa al siguiente. Si la palabra sola excede `usableWidth`: con `FORCED_ONLY` se corta por caracteres dejando un guion `-` al final del fragmento (el guion cuenta en el ancho) y se emite `WORD_TOO_LONG`; con `NONE` se coloca igualmente y se emite la advertencia (desborda).
 
+Aclaraciones (E03-T05, `breakParagraph`):
+- Se compara en unidades de fuente enteras: palabras y espacios son sumas de avances enteros, y el ancho útil se convierte a unidades una sola vez (`usableWidthMm × unitsPerEm / (sizePt × PT_TO_MM)`, tolerancia 1e-6 unidades). Por eso todas las fuentes de una familia deben tener el mismo `unitsPerEm` (las Liberation: 2048); si no, error.
+- El límite es inclusivo: un renglón exactamente lleno se acepta.
+- Corte forzado: el fragmento lleva tantos caracteres como quepan junto con su `-` (medido con el estilo del último carácter), y al menos uno, para avanzar siempre. Nunca separa un par sustituto ni un carácter de sus marcas combinantes. El resto sigue en el renglón siguiente y, si cabe, las palabras siguientes continúan detrás. La advertencia `WORD_TOO_LONG` lleva la palabra completa y el índice del renglón donde empieza; `layout()` lo convierte en posición.
+- Cada `break` cierra el renglón actual aunque esté vacío, así que dos `break` seguidos dejan un renglón vacío, y un `break` al final del párrafo deja un último renglón vacío. Un párrafo vacío produce un renglón.
+
 > Decisión: greedy y no Knuth-Plass, porque los notarios esperan el comportamiento de Word/máquina de escribir y porque es más fácil de predecir y depurar. Revisable por ADR.
 
 ### 6.3 Justificación
@@ -208,7 +214,7 @@ Solo para títulos: el renglón se centra; con `blankFill` se rellena a ambos la
 
 ## 7. Invariantes (se prueban con fast-check)
 
-1. **Conservación de texto**: la concatenación de `plainText` de todos los renglones, uniendo renglones del mismo párrafo con un espacio, o con U+2028 cuando el renglón termina en un salto forzado (y quitando guiones de corte forzado), es igual al texto normalizado del párrafo.
+1. **Conservación de texto**: la concatenación de `plainText` de todos los renglones, uniendo renglones del mismo párrafo con un espacio, o con U+2028 cuando el renglón termina en un salto forzado (y quitando guiones de corte forzado), es igual al texto normalizado del párrafo. Un renglón que termina en un fragmento de corte forzado se une al siguiente sin espacio, porque la palabra continúa (aclaración E03-T05).
 2. **Ancho**: para todo renglón, `max(word.xMm + word.widthMm) ≤ xEndMm + 1e-3` (salvo `WORD_TOO_LONG` con `NONE`).
 3. **Orden**: las palabras de un renglón tienen `xMm` estrictamente creciente sin solaparse.
 4. **Continuidad**: posiciones consecutivas de `lines` cumplen `nextPosition(prev) == current`.

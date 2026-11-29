@@ -20,6 +20,9 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S13 [E03-T04] `[{text:'Juan', bold}, {text:'ito '}, {text:'Pérez'}]` → palabras `Juanito` (2 segmentos) y `Pérez`.
 - S14 [E03-T04] Offsets: concatenar las palabras con espacios reproduce el texto plano normalizado y cada palabra conoce su `[from,to)`.
 - S15 [E03-T04] Un `break` produce un marcador que obliga a terminar renglón.
+- S16 [E03-T05] Con ancho útil de exactamente N caracteres monoespaciados, un texto de 2N+1 caracteres sin espacios en palabras de 5 letras produce el número esperado de renglones (caso calculado en la prueba).
+- S17 [E03-T05] Una palabra más larga que el renglón se divide con `-` y emite `WORD_TOO_LONG`.
+- S18 [E03-T05] Invariante de ancho (§7.2) en propiedad con 500 casos.
 
 ## Tasks
 
@@ -27,6 +30,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
 - [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
+- [ ] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -57,3 +61,9 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L25 2026-11-28 E03-T04 GREEN: 84 passed, líneas 100 %. Propiedad con 500 documentos aleatorios (tildes, ß, emoji, tabuladores, NBSP, breaks, estilos, `upper`, con y sin `keepNbsp`): reconstrucción = `toPlainText`, cada palabra y segmento coincide con su `[from, to)`, ningún párrafo cruza un salto de párrafo.
 - L26 2026-11-28 E03-T04 VERIFY: `pnpm -w verify` → 26/26. S13 CUMPLE (`Juanito` con segmentos Juan negrita [0,4) e ito [4,7), `Pérez` [8,13)). S14 CUMPLE (ejemplo + propiedad). S15 CUMPLE (marcadores en offsets 3, 7, 8, incluso dos seguidos).
 - L27 2026-11-28 E03-T04 DONE: commit 01f00a5.
+- L28 2026-11-28 E03-T05 tarea original: "Cortes de renglón greedy. Objetivo: algoritmo de spec §6.2 incluido corte forzado de palabras largas con guion. Pasos sugeridos: trabajar en unidades de fuente enteras escaladas por tamaño para comparar anchos sin error flotante."
+- L29 2026-11-28 E03-T05 interpretación de S16: el texto literal es contradictorio ("sin espacios" y "en palabras de 5 letras"). Se prueban ambas lecturas con el número de renglones calculado en la prueba: (a) palabras de 5 letras separadas por un espacio que suman 2N+1 caracteres, con N elegido para que los renglones queden exactamente llenos (prueba del límite ≤); (b) una sola palabra de 2N+1 letras sin espacios (corte forzado). No es regla notarial: no requiere consulta.
+- L30 2026-11-28 E03-T05 decisiones: `breakParagraph(paragraph, {measurer, family, sizePt, usableWidthMm, hyphenation})` → `{lines, warnings, unitsPerEm}`. Comparación en unidades enteras contra el ancho útil convertido una vez (tolerancia 1e-6 unidades); límite inclusivo. Fuentes de una familia con distinto `unitsPerEm` → error. Corte forzado por grupos (punto de código + marcas combinantes), con el guion medido en el estilo del último carácter y al menos un grupo por fragmento. Cada pieza trae segmentos con su `fontId` y ancho, y `spaceAfterUnits` en el estilo del último segmento (base de T06). `WORD_TOO_LONG` lleva `lineIndex`; T09 lo convierte en `Position`. Spec §7.1 aclarada: un fragmento con guion se une al siguiente renglón sin espacio.
+- L31 2026-11-28 E03-T05 RED: `pnpm --filter @psv/layout-engine test` → 14 failed (`breakParagraph is not a function`).
+- L32 2026-11-28 E03-T05 GREEN: 98 passed, líneas 100 %. La propiedad (500 casos: 3 familias, 8–16 pt, 15–180 mm, negrita/cursiva, breaks) también pasa con FC_SEED 1, 2 y 3.
+- L33 2026-11-28 E03-T05 VERIFY: `pnpm -w verify` → 26/26. S16 CUMPLE: (a) N = 17, 6 palabras de 5 letras = 35 = 2N+1 caracteres → 2 renglones exactamente llenos (esperado ⌈6/⌊18/6⌋⌉ = 2), y con N = 16 → 3; (b) palabra de 35 letras → "16+-", "16+-", "3". S17 CUMPLE ("otorrin-", "olaring-", "ólogo"; dos WORD_TOO_LONG con su renglón; con NONE, palabra entera y advertencia). S18 CUMPLE (ancho ≤ útil + 1e-3 mm y conservación del texto, 500 casos).

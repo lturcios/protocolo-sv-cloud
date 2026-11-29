@@ -1,5 +1,16 @@
 // Public API of @psv/layout-engine (docs/06-LAYOUT-ENGINE-SPEC.md). Pure TypeScript: no DOM, no
 // Node, no I/O (ADR-0001).
+export {
+  breakParagraph,
+  type BreakOptions,
+  type BrokenLine,
+  type BrokenParagraph,
+  type Hyphenation,
+  type LineEnd,
+  type LinePiece,
+  type PieceSegment,
+  type WordTooLongWarning,
+} from './break-lines.js';
 export { canonicalJson, round4 } from './canonical.js';
 export {
   createFontRegistry,
