@@ -248,6 +248,18 @@ importers:
         specifier: 4.10.2
         version: 4.10.2
 
+  packages/num-letras:
+    devDependencies:
+      '@psv/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      fast-check:
+        specifier: 4.10.2
+        version: 4.10.2
+
 packages:
 
   '@angular-devkit/core@22.2.7':

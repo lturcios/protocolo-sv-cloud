@@ -163,7 +163,7 @@ Especificación completa en `06-LAYOUT-ENGINE-SPEC.md`.
 **FR-LET-01** Debe convertir enteros 0–999,999,999,999 a letras en español (es-SV) en mayúsculas o minúsculas.
 **FR-LET-02** Debe convertir montos en dólares: "CIEN MIL DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA" y centavos según el formato configurable (`CON 50/100` o `CON CINCUENTA CENTAVOS DE DÓLAR`) (DR-071).
 **FR-LET-03** Debe convertir fechas ("quince de marzo de dos mil veintiséis") y horas ("las diez horas y treinta minutos") (DR-072).
-**FR-LET-04** Debe convertir documentos dígito por dígito con separadores (DUI: "cero cero cero cero cero cero cero cero - cero") (DR-073).
+**FR-LET-04** Debe convertir documentos dígito por dígito con separadores (DUI 01234567-8: "cero uno dos tres cuatro cinco seis siete guion ocho"; la lectura del guion la configura el notario) (DR-073).
 **FR-LET-05** Debe pasar el 100% de los casos de `fixtures/num-letras/casos.csv`.
 
 ### 4.13 Plantillas (FR-TPL)
