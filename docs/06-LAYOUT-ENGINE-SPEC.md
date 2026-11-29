@@ -101,6 +101,8 @@ Aclaraciones (E03-T09, `createLayoutEngine`):
 - `reservedTail` (DR-020): son los últimos N renglones utilizables del libro; si un renglón del texto cae ahí (o en un folio virtual), no quedan N renglones para las firmas y se emite `INVADES_RESERVED_TAIL` en el primero.
 - Orden fijo de advertencias: por renglón, `WORD_TOO_LONG` y `UNKNOWN_GLYPH` (una vez por carácter, en su primer renglón); luego `INVADES_RESERVED_TAIL`; luego `BOOK_OUT_OF_SHEETS`.
 - `inputHash` = sha256 de `canonicalJson(input)`; `outputHash` = sha256 de `canonicalJson({ lines, end, next })`.
+- Como `canonicalJson` redondea a 4 decimales, el motor usa la geometría (`SheetGeometry`) y los números de `Typography` redondeados igual: el mismo `inputHash` siempre da la misma salida (E03-T13, layout-qa A4).
+- `reservedTail` llega de `ProtocolBook.reservedSignatureLines` (DR-020); el motor solo avisa y no cuenta hojas que se puedan agregar a un libro en formación (DR-004).
 
 ## 3. Documento de entrada (`ResolvedDoc`)
 
@@ -188,7 +190,7 @@ Cada párrafo se convierte en una secuencia de *palabras* separadas por espacios
 
 Aclaraciones (E03-T04, `tokenizeDoc`):
 - Primero aplica `normalizeDoc` de `@psv/domain` (idempotente), así que `TokenizedDoc.text` es igual a `toPlainText(doc).text` y los offsets `[from, to)` de palabras, segmentos y `break`s apuntan a ese texto.
-- Tras normalizar, el único separador es el espacio `U+0020`; un espacio no separable conservado con `keepNbsp` queda dentro de la palabra.
+- Tras normalizar, el separador es el espacio `U+0020`, salvo un espacio seguido de una marca combinante: `@psv/domain` lo conserva como carácter (grupo base + marca, nunca colapsado ni recortado), así que pertenece a la palabra (corrección layout-qa B1, E03-T13). Un espacio no separable conservado con `keepNbsp` queda dentro de la palabra.
 - Los runs contiguos con el mismo estilo (negrita, cursiva, subrayado) forman un solo segmento; `upper` ya viene aplicado al texto.
 - El espacio entre dos palabras toma el estilo del último segmento de la palabra anterior (`spaceStyleAfter`), aunque en el documento el carácter de espacio pertenezca al run siguiente.
 
@@ -198,7 +200,7 @@ Para cada palabra: si `anchoActual + espacio + anchoPalabra ≤ usableWidth` se 
 Aclaraciones (E03-T05, `breakParagraph`):
 - Se compara en unidades de fuente enteras: palabras y espacios son sumas de avances enteros, y el ancho útil se convierte a unidades una sola vez (`usableWidthMm × unitsPerEm / (sizePt × PT_TO_MM)`, tolerancia 1e-6 unidades). Por eso todas las fuentes de una familia deben tener el mismo `unitsPerEm` (las Liberation: 2048); si no, error.
 - El límite es inclusivo: un renglón exactamente lleno se acepta.
-- Corte forzado: el fragmento lleva tantos caracteres como quepan junto con su `-` (medido con el estilo del último carácter), y al menos uno, para avanzar siempre. Nunca separa un par sustituto ni un carácter de sus marcas combinantes. El resto sigue en el renglón siguiente y, si cabe, las palabras siguientes continúan detrás. La advertencia `WORD_TOO_LONG` lleva la palabra completa y el índice del renglón donde empieza; `layout()` lo convierte en posición.
+- Corte forzado: el fragmento lleva tantos caracteres como quepan junto con su `-` (medido con el estilo del último carácter), y al menos uno, para avanzar siempre. Si queda un solo carácter (grupo) que no cabe, se coloca sin guion y desborda; solo pasa con un ancho útil menor que un carácter (E03-T13). Nunca separa un par sustituto ni un carácter de sus marcas combinantes. El resto sigue en el renglón siguiente y, si cabe, las palabras siguientes continúan detrás. La advertencia `WORD_TOO_LONG` lleva la palabra completa y el índice del renglón donde empieza; `layout()` lo convierte en posición.
 - Cada `break` cierra el renglón actual aunque esté vacío, así que dos `break` seguidos dejan un renglón vacío, y un `break` al final del párrafo deja un último renglón vacío. Un párrafo vacío produce un renglón.
 
 > Decisión: greedy y no Knuth-Plass, porque los notarios esperan el comportamiento de Word/máquina de escribir y porque es más fácil de predecir y depurar. Revisable por ADR.
@@ -224,7 +226,7 @@ Para renglones no justificados (último del párrafo, `break`, alineación izqui
 
 Aclaraciones (E03-T07, `positionLine` con `blankFill` y `fillerMinMm`):
 - El espacio que separa el texto del relleno se mide en el estilo de la última palabra (el mismo criterio de §6.1). Un renglón vacío se rellena desde `xStart` hasta `xEnd`.
-- "Espacio restante" es la longitud del relleno (`toMm − fromMm`), ya descontado ese espacio; si es menor que `fillerMinMm`, no hay relleno. Exactamente igual al mínimo sí se rellena.
+- "Espacio restante" es la longitud del relleno (`toMm − fromMm`), ya descontado ese espacio; si es menor que `fillerMinMm`, no hay relleno. Exactamente igual al mínimo sí se rellena (con tolerancia de 1e-9 mm por la coma flotante, E03-T13). El valor por defecto de 3 mm es provisional (OQ-002).
 - Los renglones justificados nunca llevan relleno; todos los demás (`fillable`) pueden llevarlo.
 
 ### 6.5 Avance de posición
@@ -233,7 +235,7 @@ Aclaraciones (E03-T07, `positionLine` con `blankFill` y `fillerMinMm`):
 Aclaraciones (E03-T08, `placeLines`):
 - Las posiciones reales salen de `nextPosition` de `@psv/domain` (salta folios inutilizados). Cuando devuelve `null`, el flujo sigue en folios virtuales desde `lastFolio + 1` FRENTE renglón 1, con los mismos renglones por cara y sin inutilizados, aunque los últimos folios reales estén inutilizados.
 - `BOOK_OUT_OF_SHEETS.neededLines` = renglones colocados en folios virtuales. Si el texto termina justo en el último renglón del libro, no hay advertencia, pero `next` ya es virtual (`nextIsVirtual`).
-- `sidesUsed` lista solo caras reales (las virtuales no se pueden imprimir).
+- `sidesUsed` lista solo caras reales (las virtuales no se pueden imprimir). La numeración `lastFolio + k` es interna: ningún documento define cómo se numeran las hojas agregadas (DR-004), así que la interfaz (E04, E06) debe mostrarlas como "hojas faltantes: N renglones", no como un folio.
 - `start` debe ser un renglón utilizable del libro (fuera del libro o en un folio inutilizado → `RangeError`).
 - `yMm` y los límites X se redondean a 4 decimales como toda coordenada (§5); con `baselinesMm` se usa el valor dado, cuya longitud debe ser `lineCount`.
 

@@ -345,3 +345,38 @@ describe('layout: properties', () => {
     // 500 complete layouts with both hashes; speed itself is measured in E03-T12.
   }, 60_000);
 });
+
+describe('inputs with more than 4 decimals (layout-qa A4)', () => {
+  it('the same inputHash always means the same output: geometry is used rounded to 4 decimals', () => {
+    const doc = docOf([text(LONG)]);
+    const exact = engine.layout(input(doc));
+    const noisy: SheetGeometry = {
+      ...SHEET,
+      widthMm: 216.00004,
+      sides: {
+        FRENTE: { ...SHEET.sides.FRENTE, marginRightMm: 19.99996, linePitchMm: 9.20004 },
+        VUELTO: {
+          ...SHEET.sides.VUELTO,
+          baselinesMm: Array.from({ length: 30 }, (_, i) => 30.00004 + i * 9.2),
+        },
+      },
+    };
+    const reference: SheetGeometry = {
+      ...SHEET,
+      sides: {
+        FRENTE: SHEET.sides.FRENTE,
+        VUELTO: {
+          ...SHEET.sides.VUELTO,
+          baselinesMm: Array.from({ length: 30 }, (_, i) => Math.round((30 + i * 9.2) * 1e4) / 1e4),
+        },
+      },
+    };
+    const a = engine.layout(
+      input(doc, { sheet: noisy, typography: { ...TYPOGRAPHY, fillerMinMm: 3.00004 } }),
+    );
+    const b = engine.layout(input(doc, { sheet: reference }));
+    expect(a.inputHash).toBe(b.inputHash);
+    expect(a.outputHash).toBe(b.outputHash);
+    expect(exact.lines[0]?.xEndMm).toBe(196);
+  });
+});

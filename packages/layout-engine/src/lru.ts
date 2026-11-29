@@ -3,7 +3,8 @@
  *
  * New and recently used entries live in `recent`; when it holds half the capacity it becomes
  * `old` and a fresh `recent` starts, which drops whatever was in the previous `old`, the least
- * recently used entries. A hit in `recent` touches nothing, so the hot path is a single Map
+ * recently used entries (an approximation of LRU, holding at most 2 × ⌈capacity / 2⌉ entries,
+ * one more than the capacity when it is odd). A hit in `recent` touches nothing, so the hot path is a single Map
  * lookup instead of a delete and re-insert per hit (E03-T12). The cache only avoids measuring
  * again: it never changes a width, so the policy cannot change any layout output.
  */

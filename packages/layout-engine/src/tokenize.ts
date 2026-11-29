@@ -6,8 +6,9 @@
  * `toPlainText` and the ProseMirror position maps, so the offsets here can never disagree with
  * them. Normalizing an already normalized document changes nothing.
  *
- * After normalization the only breaking space is " ": words are split there. A no-break space
- * kept with `keepNbsp` stays inside its word. Upper case is already applied to the text.
+ * After normalization words are split at " " (U+0020), except a space that carries a combining
+ * mark, which normalization keeps as a character. A no-break space kept with `keepNbsp` stays
+ * inside its word. Upper case is already applied to the text.
  */
 import {
   LINE_BREAK_CHAR,
@@ -65,6 +66,21 @@ export interface TokenizedDoc {
 
 const PARAGRAPH_SEPARATOR = String.fromCharCode(10);
 const SPACE_CODE = 0x20;
+const FIRST_COMBINING_MARK = 0x300;
+const MARK_AT = new RegExp(`${String.fromCharCode(92)}p{M}`, 'uy');
+
+/**
+ * A U+0020 separates words unless a combining mark follows it in the same run: @psv/domain keeps
+ * "space + mark" as one character cluster (never collapsed or trimmed), so it belongs to a word
+ * (layout-qa B1). Marks start at U+0300, so the usual case needs no regular expression.
+ */
+function isSeparator(text: string, index: number): boolean {
+  if (text.charCodeAt(index) !== SPACE_CODE) return false;
+  const next = index + 1;
+  if (next >= text.length || text.charCodeAt(next) < FIRST_COMBINING_MARK) return true;
+  MARK_AT.lastIndex = next;
+  return !MARK_AT.test(text);
+}
 
 const styleOf = (run: TextRun): SegmentStyle => ({
   bold: run.bold === true,
@@ -153,17 +169,17 @@ export function tokenizeDoc(doc: ResolvedDoc, options: NormalizeOptions = {}): T
       const style = styleOf(run);
       const base = text.length;
       text += run.text;
-      // Offsets count code units; the only separator, " ", is one unit, so a surrogate pair
-      // always stays inside one range.
+      // Offsets count code units; a separator is one unit (" "), so a surrogate pair always stays
+      // inside one range.
       let i = 0;
       while (i < run.text.length) {
-        if (run.text.charCodeAt(i) === SPACE_CODE) {
+        if (isSeparator(run.text, i)) {
           builder.endWord();
           i++;
           continue;
         }
         let j = i + 1;
-        while (j < run.text.length && run.text.charCodeAt(j) !== SPACE_CODE) j++;
+        while (j < run.text.length && !isSeparator(run.text, j)) j++;
         builder.extend(style, run.text.slice(i, j), base + i, base + j);
         i = j;
       }

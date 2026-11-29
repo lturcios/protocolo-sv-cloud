@@ -73,6 +73,12 @@ export interface PositionedLine {
   readonly leadingFiller?: Filler;
 }
 
+/**
+ * Tolerance for the fill minimum: coordinates are 4-decimal values, so a length equal to the
+ * minimum may come out 1e-14 short after a subtraction (layout-qa A1).
+ */
+const FILL_EPSILON_MM = 1e-9;
+
 function styleOf(fontId: TextStyle['fontId'], sizePt: number, underline: boolean): TextStyle {
   return underline ? { fontId, sizePt, underline: true } : { fontId, sizePt };
 }
@@ -141,14 +147,16 @@ function fillers(
   if (centeredStartMm !== null && words.length > 0) {
     const leadingTo = round4(centeredStartMm - spaceMm);
     const trailingFrom = round4(xStartMm + xEndMm - leadingTo);
-    if (Math.min(leadingTo - xStartMm, xEndMm - trailingFrom) < minMm) return {};
+    if (Math.min(leadingTo - xStartMm, xEndMm - trailingFrom) < minMm - FILL_EPSILON_MM) return {};
     return {
       leadingFiller: { fromMm: xStartMm, toMm: leadingTo, kind },
       filler: { fromMm: trailingFrom, toMm: xEndMm, kind },
     };
   }
   const fromMm = words.length === 0 ? xStartMm : round4(contentEndMm + spaceMm);
-  return xEndMm - fromMm < minMm ? {} : { filler: { fromMm, toMm: xEndMm, kind } };
+  return xEndMm - fromMm < minMm - FILL_EPSILON_MM
+    ? {}
+    : { filler: { fromMm, toMm: xEndMm, kind } };
 }
 
 function placeWord(

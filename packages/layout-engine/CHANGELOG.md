@@ -24,7 +24,8 @@ First version of the deterministic layout engine (docs/06-LAYOUT-ENGINE-SPEC.md,
 - Folio and side flow on `nextPosition` of `@psv/domain`: void folios skipped, virtual folios
   past the end (BOOK_OUT_OF_SHEETS), reserved signature lines (INVADES_RESERVED_TAIL, DR-020).
 - Quality: 8 invariant properties (500 cases each, including the browser build of fontkit),
-  23 golden cases with guarded update, NFR-PERF-01 benchmark (720 lines, median ≈ 110 ms).
+  23 golden cases with guarded update, NFR-PERF-01 benchmark (720 lines: median 107–158 ms on the development laptop depending on
+  the load of other programs, under the 150 ms budget in 5 of 6 independent runs).
 
 Known limits: `layoutPatch` (amendments) arrives in E09; `paragraphMode: 'NEW_LINE'` waits for
 OQ-027; the default sheet profile is provisional until the paper is measured (E00-T10, E06-T01).

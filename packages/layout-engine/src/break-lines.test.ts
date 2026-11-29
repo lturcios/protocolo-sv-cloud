@@ -295,3 +295,14 @@ function rebuildParagraph(result: BrokenParagraph): string {
   });
   return out;
 }
+
+describe('usable width below one character (layout-qa A2)', () => {
+  it('never produces an empty piece: a single character that cannot fit overflows alone', () => {
+    const result = breakParagraph(paragraphOf(text('abc')), monoOptions(0.8));
+    expect(lineTexts(result)).toEqual(['a-', 'b-', 'c']);
+    expect(
+      result.lines.every((line) => line.pieces.every((piece) => piece.segments.length > 0)),
+    ).toBe(true);
+    expect(result.warnings).toEqual([{ code: 'WORD_TOO_LONG', word: 'abc', lineIndex: 0 }]);
+  });
+});

@@ -219,3 +219,20 @@ describe('fill: properties (500 runs)', () => {
     );
   });
 });
+
+describe('fillerMinMm boundary with decimals (layout-qa A1)', () => {
+  it('a filler exactly as long as the minimum written with 4 decimals is drawn', () => {
+    const usable = 160;
+    const result = broken([text('notario')], usable);
+    const [free] = place(result, usable, { fillerMinMm: 0 });
+    const length =
+      Math.round(((free?.filler?.toMm ?? 0) - (free?.filler?.fromMm ?? 0)) * 1e4) / 1e4;
+    const [exact] = place(result, usable, { fillerMinMm: length });
+    expect(exact?.filler).toBeDefined();
+    const [centered] = place(result, usable, { align: 'CENTER', fillerMinMm: 0 });
+    const side =
+      Math.round(((centered?.filler?.toMm ?? 0) - (centered?.filler?.fromMm ?? 0)) * 1e4) / 1e4;
+    const [centeredExact] = place(result, usable, { align: 'CENTER', fillerMinMm: side });
+    expect(centeredExact?.leadingFiller).toBeDefined();
+  });
+});

@@ -202,7 +202,11 @@ class Breaker {
       return;
     }
     let rest = this.#clusters(word);
-    while (!this.fits(rest.reduce((total, cluster) => total + cluster.units, 0))) {
+    // A single cluster cannot be split: it overflows alone rather than giving an empty piece.
+    while (
+      rest.length > 1 &&
+      !this.fits(rest.reduce((total, cluster) => total + cluster.units, 0))
+    ) {
       const take = this.#fragmentLength(rest);
       this.#append(this.#piece(rest.slice(0, take), true), 0);
       this.closeLine('WRAP', rest[0]?.from ?? whole.from);

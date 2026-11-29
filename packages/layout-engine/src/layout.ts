@@ -22,8 +22,14 @@ import {
 } from '@psv/domain';
 import type { TypographyFamily } from '@psv/fonts';
 import { breakParagraph, type BrokenLine, type Hyphenation } from './break-lines.js';
-import { canonicalSha256Hex } from './canonical.js';
-import { createLineFlow, type FlowBook, type LineSlot, type SheetGeometry } from './flow.js';
+import { canonicalSha256Hex, round4 } from './canonical.js';
+import {
+  createLineFlow,
+  type FlowBook,
+  type LineSlot,
+  type SheetGeometry,
+  type SideGeometry,
+} from './flow.js';
 import type { FontRegistry } from './fonts/registry.js';
 import {
   positionLine,
@@ -61,7 +67,11 @@ export interface LayoutInput {
   /** First line to use (1-based line). */
   readonly start: Position;
   readonly book: FlowBook;
-  /** Lines kept free at the end of the book for signatures (warning only, DR-020). */
+  /**
+   * Signature lines (DR-020, `ProtocolBook.reservedSignatureLines`): the text must leave at least
+   * this many usable lines before the end of the book. Warning only; sheets added to a book being
+   * formed (DR-004) are not counted.
+   */
   readonly reservedTail?: number;
 }
 
@@ -132,6 +142,33 @@ function assertTypography(typography: Typography): void {
 }
 
 /** First position of the last `reservedTail` usable lines of the book, or null for none. */
+const roundedSide = (side: SideGeometry): SideGeometry => {
+  const rounded: SideGeometry = {
+    lineCount: side.lineCount,
+    firstBaselineMm: round4(side.firstBaselineMm),
+    linePitchMm: round4(side.linePitchMm),
+    marginLeftMm: round4(side.marginLeftMm),
+    marginRightMm: round4(side.marginRightMm),
+  };
+  return side.baselinesMm === undefined
+    ? rounded
+    : { ...rounded, baselinesMm: side.baselinesMm.map(round4) };
+};
+
+/** The sheet as the engine uses it: every length rounded to 4 decimals (spec 06 §5). */
+const roundedSheet = (sheet: SheetGeometry): SheetGeometry => ({
+  widthMm: round4(sheet.widthMm),
+  heightMm: round4(sheet.heightMm),
+  sides: { FRENTE: roundedSide(sheet.sides.FRENTE), VUELTO: roundedSide(sheet.sides.VUELTO) },
+});
+
+const roundedTypography = (typography: Typography): Typography => ({
+  ...typography,
+  fillerMinMm: round4(typography.fillerMinMm),
+  minWordGapRatio: round4(typography.minWordGapRatio),
+  maxWordGapRatio: round4(typography.maxWordGapRatio),
+});
+
 function reservedZoneStart(input: LayoutInput): Position | null {
   const tail = input.reservedTail ?? 0;
   if (!Number.isInteger(tail) || tail < 0)
@@ -164,11 +201,15 @@ export function createLayoutEngine(
   const measurer: Measurer = createMeasurer(fonts, options);
 
   function layout(input: LayoutInput): LayoutResult {
-    const { doc, sheet, typography, start, book } = input;
-    assertTypography(typography);
+    assertTypography(input.typography);
     const inputHash = canonicalSha256Hex(input);
+    // The hash sees numbers rounded to 4 decimals, so the engine uses them rounded too: the
+    // same inputHash then always gives the same output (layout-qa A4).
+    const sheet = roundedSheet(input.sheet);
+    const typography = roundedTypography(input.typography);
+    const { doc, start, book } = input;
     const flow = createLineFlow({ start, book, sheet });
-    const zoneStart = reservedZoneStart(input);
+    const zoneStart = reservedZoneStart({ ...input, sheet });
     const tokenized = tokenizeDoc(
       doc,
       typography.keepNbsp === undefined ? {} : { keepNbsp: typography.keepNbsp },

@@ -98,8 +98,7 @@ result.outputHash; // sha256 of the canonical JSON of { lines, end, next }
 
 In a fixed order: per line `WORD_TOO_LONG` (split with "-", or overflowing with
 `hyphenation: 'NONE'`) and `UNKNOWN_GLYPH` (once per character, measured as "?"), then
-`INVADES_RESERVED_TAIL` (the text reaches the last `reservedTail` lines of the book, left for
-signatures), then `BOOK_OUT_OF_SHEETS` (lines placed on virtual folios). An empty document gives
+`INVADES_RESERVED_TAIL` (the text does not leave `reservedTail` usable lines before the end of the book for the signatures, DR-020; a warning only, and sheets added to a book being formed are not counted), then `BOOK_OUT_OF_SHEETS` (lines placed on virtual folios). An empty document gives
 only `EMPTY_DOCUMENT`.
 
 ## Golden files

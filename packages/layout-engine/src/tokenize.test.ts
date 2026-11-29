@@ -4,6 +4,7 @@ import { describe, expect, inject, it } from 'vitest';
 import { spaceStyleAfter, tokenizeDoc, type TokenizedDoc, type Word } from './index.js';
 
 const NEWLINE = String.fromCharCode(10);
+const SPACE_NOT_BEFORE_MARK = new RegExp(` (?!${String.fromCharCode(92)}p{M})`, 'u');
 const PLAIN = { bold: false, italic: false, underline: false };
 const BOLD = { ...PLAIN, bold: true };
 
@@ -148,6 +149,8 @@ describe('tokenizeDoc (E03-T04, spec 06 §6.1)', () => {
               ' ',
               String.fromCharCode(9),
               String.fromCharCode(0xa0),
+              String.fromCharCode(0x301),
+              ' ' + String.fromCharCode(0x308),
               'ß',
               '😀',
               '1',
@@ -182,7 +185,8 @@ describe('tokenizeDoc (E03-T04, spec 06 §6.1)', () => {
               expect(plain.charAt(item.from)).toBe(LINE_BREAK_CHAR);
               continue;
             }
-            expect(item.text).not.toContain(' ');
+            // A space inside a word only before a combining mark (one cluster, layout-qa B1).
+            expect(SPACE_NOT_BEFORE_MARK.test(item.text)).toBe(false);
             expect(item.text.length).toBeGreaterThan(0);
             expect(plain.slice(item.from, item.to)).toBe(item.text);
             expect(item.segments.map((segment) => segment.text).join('')).toBe(item.text);
@@ -194,5 +198,31 @@ describe('tokenizeDoc (E03-T04, spec 06 §6.1)', () => {
       }),
       { numRuns: 500, seed: inject('fcSeed') },
     );
+  });
+});
+
+describe('space + combining mark (layout-qa B1)', () => {
+  // @psv/domain keeps a space followed by a combining mark as one character cluster (it is not
+  // collapsed or trimmed), so that space must not separate words either.
+  const mark = String.fromCharCode(0x301);
+
+  it('a double space before a mark keeps the second space in the next word', () => {
+    const raw = doc([text(`a  ${mark}b`)]);
+    const result = tokenizeDoc(raw);
+    expect(result.text).toBe(toPlainText(raw).text);
+    expect(words(result).map((word) => word.text)).toEqual(['a', ` ${mark}b`]);
+    expect(rebuild(result)).toBe(result.text);
+  });
+
+  it('a single space before a mark joins both sides into one word', () => {
+    const raw = doc([text(`a ${mark}b`)]);
+    expect(words(tokenizeDoc(raw)).map((word) => word.text)).toEqual([`a ${mark}b`]);
+  });
+
+  it('a paragraph that starts with space + mark keeps it', () => {
+    const raw = doc([text(` ${mark}b`)]);
+    const result = tokenizeDoc(raw);
+    expect(result.text).toBe(toPlainText(raw).text);
+    expect(words(result)[0]).toMatchObject({ text: ` ${mark}b`, from: 0, to: 3 });
   });
 });

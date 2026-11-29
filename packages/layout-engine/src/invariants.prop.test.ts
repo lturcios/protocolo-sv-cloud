@@ -90,10 +90,29 @@ const SPANISH = [
   'vigésimo-primero',
 ];
 const letters = fc.constantFrom(...'abcdefghijklmnopqrstuvwxyzáéíóúñüÁÉÍÓÚÑ.,;:¿?¡!'.split(''));
+// Hard cases found by layout-qa (E03-T13): combining marks (also right after spaces), emoji,
+// no-break spaces and tabs inside the text.
+const C = (...codes: number[]) => String.fromCharCode(...codes);
+const tricky = fc.constantFrom(
+  'a',
+  'n',
+  C(0x301),
+  C(0x308),
+  'e' + C(0x301),
+  ' ' + C(0x301),
+  '  ' + C(0x327),
+  '😀',
+  '👍🏽',
+  'ﬁ',
+  C(0xa0),
+  C(0x202f),
+  C(9),
+);
 const wordArb = fc.oneof(
   { weight: 8, arbitrary: fc.constantFrom(...SPANISH) },
   { weight: 3, arbitrary: fc.string({ unit: letters, minLength: 1, maxLength: 14 }) },
   { weight: 1, arbitrary: fc.string({ unit: letters, minLength: 30, maxLength: 90 }) },
+  { weight: 2, arbitrary: fc.string({ unit: tricky, minLength: 1, maxLength: 8 }) },
 );
 const runArb: fc.Arbitrary<Run> = fc.oneof(
   { weight: 1, arbitrary: fc.constant<Run>({ kind: 'break' }) },
@@ -129,11 +148,11 @@ const docArb = fc
 const sideArb = (widthMm: number): fc.Arbitrary<SideGeometry> =>
   fc
     .record({
-      lineCount: fc.integer({ min: 3, max: 30 }),
+      lineCount: fc.integer({ min: 1, max: 30 }),
       firstBaselineMm: fc.integer({ min: 200, max: 400 }).map((n) => n / 10),
       linePitchMm: fc.integer({ min: 60, max: 100 }).map((n) => n / 10),
-      marginLeftMm: fc.integer({ min: 10, max: 45 }),
-      marginRightMm: fc.integer({ min: 10, max: 45 }),
+      marginLeftMm: fc.integer({ min: 1000, max: 4500 }).map((n) => n / 100),
+      marginRightMm: fc.integer({ min: 1000, max: 4500 }).map((n) => n / 100),
       exact: fc.boolean(),
     })
     .filter(({ marginLeftMm, marginRightMm }) => widthMm - marginLeftMm - marginRightMm >= 40)
@@ -168,6 +187,7 @@ const typographyArb: fc.Arbitrary<Typography> = fc.record({
   maxWordGapRatio: fc.integer({ min: 15, max: 50 }).map((n) => n / 10),
   hyphenation: fc.constantFrom('FORCED_ONLY', 'NONE'),
   paragraphMode: fc.constant('CONTINUOUS'),
+  keepNbsp: fc.boolean(),
 });
 
 /** Book with random void folios and a random usable start. */
