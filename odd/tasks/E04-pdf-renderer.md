@@ -19,6 +19,8 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - S12 [E04-T05] Dos renders de la misma entrada en Node producen el mismo sha256.
 - S13 [E04-T05] El render en navegador produce el mismo sha256 que en Node.
 - S14 [E04-T05] DoD específica: si no se logra igualdad byte a byte, documentar la causa y proponer ADR (no forzar).
+- S15 [E04-T06] Los 5 casos pasan con 0 píxeles distintos (threshold 0.1).
+- S16 [E04-T06] Sin `pdftoppm` instalado la prueba se omite con mensaje explícito (y CI la ejecuta).
 
 ## Tasks
 
@@ -27,6 +29,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
 - [x] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: 8570541
+- [ ] E04-T06 · S15–S16 · ruta: packages/pdf-renderer/test/golden · inline · commit: —
 
 ## Log
 
@@ -64,3 +67,9 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L32 2026-11-29 E04-T05 GREEN: `npx playwright test --grep pdf-hash` → 3 passed (desktop; 6 omitidas por ser independientes del viewport). Prueba en contra: el lado navegador con 11 pt en vez de 12 → el hash difiere y la prueba falla (archivo restaurado). El comando de la ficha `pnpm -w e2e --grep pdf-hash` falla porque turbo rechaza `--grep`; la forma correcta es `pnpm -w e2e -- --grep pdf-hash` (anotado en la ficha): 3 passed. Suite e2e completa: 12 passed (incluye el smoke de E00).
 - L33 2026-11-29 E04-T05 VERIFY: `pnpm -w verify` → 31/31. S12 CUMPLE (dos renders en Node con el mismo sha256: prueba de modes.test.ts; el script Node da el mismo hash en cada ejecución). S13 CUMPLE (sha256 del navegador = Node en protocolo bc803a90…, prueba cbc13123… y calibración 2547535a…). S14 CUMPLE sin ADR: la igualdad byte a byte se logró (pdf-lib usa un generador con semilla fija y las fuentes llevan nombre fijo).
 - L34 2026-11-29 E04-T05 DONE: commit 8570541.
+- L35 2026-11-29 E04-T06 tarea original: "Golden PDF rasterizado. Objetivo: pruebas `test:golden` con `pdftoppm -r 150` + pixelmatch para 5 casos (protocolo, prueba, calibración, parche vacío, documento)."
+- L36 2026-11-29 E04-T06 plan: esta máquina no tiene `pdftoppm` (solo el `pdftotext` de Xpdf); la CI instala poppler-utils de ubuntu 24.04 antes de verify. Los PNG de referencia deben salir de la misma versión de poppler: `golden:update` usa `pdftoppm` si existe y, si no, un contenedor ubuntu:24.04 con poppler-utils (Docker 29.8 disponible). La comparación local se omite con mensaje si falta `pdftoppm`. Dependencias de prueba aprobadas: pixelmatch 8.0.0 (trae tipos) y pngjs 7.0.0 (declaración local mínima; @types/pngjs no está aprobado). "Parche vacío": `renderPatch` acepta un parche sin elementos (página en blanco del tamaño de la hoja) y sigue rechazando elementos hasta E09.
+- L37 2026-11-29 E04-T06 implementación: `renderPatch({sheet, items: []})` da una página en blanco del tamaño de la hoja (con elementos sigue rechazando hasta E09; RED → GREEN en render.test.ts). Arnés en `packages/pdf-renderer/test/golden/`: `cases.ts` (5 casos de una página sobre el perfil por defecto; la prueba lleva un fondo PNG determinista de retícula gris), `raster.ts` (`pdftoppm -r 150 -png -singlefile`, local o en un contenedor `psv-poppler:noble` = ubuntu:24.04 + poppler-utils), `golden.golden.ts` (pixelmatch threshold 0.1 = 0 píxeles), `vitest.golden.config.ts` (reportero verbose), `scripts/golden-update.mjs`; scripts `test:golden` y `golden:update` (exige `CONFIRM_GOLDEN=1` con `scripts/confirm-golden.mjs`). pngjs con declaración local.
+- L38 2026-11-29 E04-T06 golden generados con `golden:update` vía Docker: poppler 24.02.0 (la misma de ubuntu 24.04 en la CI). Revisados a la vista antes de aceptarlos: protocolo (justificado, título centrado con relleno simétrico, negrita, subrayado, guiones), prueba (fondo + marca diagonal), calibración (retícula, cruces, P1/P2, renglones, regla, instrucciones), parche vacío y documento en blanco. Observación estética: en la calibración las instrucciones quedan sobre los renglones del perfil; se revisará con la prueba física.
+- L39 2026-11-29 E04-T06 RED del arnés: sin PNG de referencia la comparación falla con "missing golden". El aviso de omisión por `console.warn` no se veía (Vitest oculta la consola): el motivo pasó al nombre de cada caso omitido y la configuración usa el reportero verbose.
+- L40 2026-11-29 E04-T06 VERIFY: `pnpm -w verify` → 32/32 (localmente los 5 casos salen OMITIDO con el motivo). S15 CUMPLE: con `PSV_GOLDEN_DOCKER=1` (misma poppler que la CI) 6/6 dos veces seguidas, 0 píxeles distintos; prueba en contra: con la referencia de "prueba" en lugar de "protocolo" la comparación falla; restaurado → 6/6. En la CI corre con `pdftoppm` real. S16 CUMPLE: sin `pdftoppm` cada caso aparece como "OMITIDO, pdftoppm no está instalado (la CI lo compara con poppler-utils; local con Docker: PSV_GOLDEN_DOCKER=1)".

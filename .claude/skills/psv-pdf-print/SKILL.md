@@ -34,3 +34,5 @@ Solución exacta (E04-T03, `solveCalibration`): impresora lineal por eje `impres
 
 ## Golden PDF
 `pdftoppm -r 150 -png in.pdf out` → comparar con `pixelmatch` (threshold 0.1) contra `test/golden/*.png`. Si `pdftoppm` no está instalado, la prueba se marca `skip` con mensaje claro y la DoD exige ejecutarla en CI.
+
+Implementado (E04-T06): 5 casos en `packages/pdf-renderer/test/golden/` (`protocolo`, `prueba`, `calibracion`, `parche-vacio`, `documento`), PNG en `png/` generados con poppler 24.02.0 (la de ubuntu 24.04, igual que la CI; ver `png/POPPLER.txt`). `test:golden` compara (parte de verify y la CI); sin `pdftoppm` los casos aparecen como OMITIDO con el motivo. En Windows sin poppler: `PSV_GOLDEN_DOCKER=1 pnpm --filter @psv/pdf-renderer test:golden` compara con un contenedor ubuntu:24.04 (`psv-poppler:noble`). `CONFIRM_GOLDEN=1 pnpm --filter @psv/pdf-renderer golden:update` reescribe los PNG (con Docker si falta pdftoppm); revisar las imágenes antes de aceptarlas.

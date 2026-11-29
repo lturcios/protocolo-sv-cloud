@@ -114,8 +114,11 @@ describe('page size (E04-T01, ADR-0002)', () => {
     expect(box?.height).toBeCloseTo(792, 6);
   });
 
-  it('renderPatch is a stub until E09', async () => {
-    await expect(renderPatch()).rejects.toThrow(/E09/);
+  it('renderPatch: an empty patch is one blank sheet page; items arrive in E09', async () => {
+    const boxes = await mediaBoxes(await renderPatch({ sheet: SHEET, items: [] }));
+    expect(boxes).toHaveLength(1);
+    expect(boxes[0]?.height).toBeCloseTo(mmToPt(330), 6);
+    await expect(renderPatch({ sheet: SHEET, items: [{}] })).rejects.toThrow(/E09/);
   });
 
   it('rejects a sheet size that is not positive', async () => {

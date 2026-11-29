@@ -6,7 +6,7 @@
  * The renderer never decides line breaks or word positions: everything comes from the engine's
  * LayoutResult (ADR-0001).
  */
-import { addPage, assertPageSize, createPdf, LETTER, savePdf } from './pdf.js';
+import { addPage, assertPageSize, createPdf, LETTER, savePdf, type PageSize } from './pdf.js';
 import { planCalibration, planTest, type CalibrationInput, type TestInput } from './modes.js';
 import { drawPlan, planProtocol, type ProtocolInput, type ProtocolPlan } from './protocol.js';
 
@@ -48,7 +48,20 @@ export async function renderDocument(input: { readonly pages?: number }): Promis
   return savePdf(pdf);
 }
 
-/** PATCH: amendments printed on frozen lines; arrives with layoutPatch in E09. */
-export function renderPatch(): Promise<Uint8Array> {
-  return Promise.reject(new Error('renderPatch arrives in E09 (layoutPatch)'));
+export interface PatchInput {
+  readonly sheet: PageSize;
+  /** Patch items of layoutPatch (E09); only the empty patch is supported until then. */
+  readonly items: readonly unknown[];
+}
+
+/**
+ * PATCH: amendments printed on frozen lines. An empty patch is a blank sheet page (nothing to
+ * print); patch items arrive with layoutPatch in E09.
+ */
+export async function renderPatch(input: PatchInput): Promise<Uint8Array> {
+  assertPageSize(input.sheet);
+  if (input.items.length > 0) throw new Error('Patch items arrive in E09 (layoutPatch)');
+  const pdf = await createPdf();
+  addPage(pdf, input.sheet);
+  return savePdf(pdf);
 }

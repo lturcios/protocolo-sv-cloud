@@ -42,6 +42,7 @@ export {
   renderPatch,
   renderProtocol,
   renderTest,
+  type PatchInput,
 } from './render.js';
 export { mmToPt, pdfPoint, PT_PER_MM, ptToMm, type PdfPoint } from './units.js';
 export { RENDERER_VERSION } from './version.js';
