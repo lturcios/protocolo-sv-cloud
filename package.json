@@ -18,7 +18,8 @@
     "test:golden": "turbo run test:golden",
     "e2e": "turbo run e2e",
     "verify": "turbo run lint typecheck test test:golden",
-    "check:duis": "turbo run build --filter=@psv/domain --output-logs=errors-only && node scripts/check-real-duis.mjs"
+    "check:duis": "turbo run build --filter=@psv/domain --output-logs=errors-only && node scripts/check-real-duis.mjs",
+    "psv:physical-test": "turbo run build --filter=@psv/physical-test --output-logs=errors-only && node packages/physical-test/dist/cli.js"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

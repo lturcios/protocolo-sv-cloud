@@ -22,6 +22,7 @@ export {
 export { LETTER, type PageSize } from './pdf.js';
 export {
   CALIBRATION_INSTRUCTIONS,
+  calibrationPoints,
   planCalibration,
   planTest,
   TEST_MARK,

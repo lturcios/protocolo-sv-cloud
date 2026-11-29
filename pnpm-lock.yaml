@@ -334,6 +334,34 @@ importers:
         specifier: 7.0.0
         version: 7.0.0
 
+  packages/physical-test:
+    dependencies:
+      '@psv/api-contract':
+        specifier: workspace:*
+        version: link:../api-contract
+      '@psv/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@psv/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@psv/layout-engine':
+        specifier: workspace:*
+        version: link:../layout-engine
+      '@psv/pdf-renderer':
+        specifier: workspace:*
+        version: link:../pdf-renderer
+    devDependencies:
+      '@psv/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      pdf-lib:
+        specifier: 1.17.1
+        version: 1.17.1
+
 packages:
 
   '@angular-devkit/core@22.2.7':

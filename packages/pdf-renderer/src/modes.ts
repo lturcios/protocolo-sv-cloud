@@ -16,7 +16,8 @@ import {
   type SheetGeometry,
   type SideGeometry,
 } from '@psv/layout-engine';
-import type { PrinterProfile } from './calibration.js';
+import type { PointMm, PrinterProfile } from './calibration.js';
+import type { PageSize } from './pdf.js';
 import {
   assertImage,
   planProtocol,
@@ -64,6 +65,14 @@ const GRID_GRAY = 0.8;
 const THIN_MM = 0.1; // not-legal: width of the grid and ruler lines
 const CROSS_INSET_MM = 15; // not-legal: FR-PRN-02 calibration crosses, 15 mm from each edge
 const CROSS_ARM_MM = 5;
+
+/** P1 (top left) and P2 (bottom right): the crosses measured to calibrate (FR-PRN-03). */
+export function calibrationPoints(size: PageSize): { readonly p1: PointMm; readonly p2: PointMm } {
+  return {
+    p1: { xMm: CROSS_INSET_MM, yMm: CROSS_INSET_MM },
+    p2: { xMm: size.widthMm - CROSS_INSET_MM, yMm: size.heightMm - CROSS_INSET_MM },
+  };
+}
 const CROSS_THICKNESS_MM = 0.25;
 const PROFILE_LINE_GRAY = 0.45;
 const PROFILE_LINE_MM = 0.15;

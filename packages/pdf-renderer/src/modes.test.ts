@@ -14,6 +14,7 @@ import { PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   CALIBRATION_INSTRUCTIONS,
+  calibrationPoints,
   planCalibration,
   planTest,
   renderCalibration,
@@ -102,6 +103,18 @@ function extractText(bytes: Uint8Array): string {
 
 describe('calibration sheet (E04-T04, FR-PRN-02)', () => {
   const plan = planCalibration({ sheet: SHEET, fonts: loadFontBytes });
+
+  it('calibrationPoints gives P1 and P2, the crosses the notary measures', () => {
+    const { p1, p2 } = calibrationPoints(SHEET);
+    expect(p1).toEqual({ xMm: 15, yMm: 15 });
+    expect(p2).toEqual({ xMm: SHEET.widthMm - 15, yMm: SHEET.heightMm - 15 });
+    const crossAt = (x: number, y: number) =>
+      plan.pages[0]?.ops.some(
+        (op) => op.kind === 'line' && op.x1Mm < x && op.x2Mm > x && op.y1Mm === y && op.y2Mm === y,
+      );
+    expect(crossAt(p1.xMm, p1.yMm)).toBe(true);
+    expect(crossAt(p2.xMm, p2.yMm)).toBe(true);
+  });
 
   it('one page per side, FRENTE then VUELTO', () => {
     expect(plan.pages.map((page) => page.side)).toEqual(['FRENTE', 'VUELTO']);
