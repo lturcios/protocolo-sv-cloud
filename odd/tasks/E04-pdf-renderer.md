@@ -22,7 +22,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
 - [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
-- [ ] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: —
+- [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
 
 ## Log
 
@@ -52,3 +52,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L24 2026-11-29 E04-T04 RED: modes.test.ts no carga (`planCalibration is not a function`). En GREEN: `renderCalibration` lanzaba de forma síncrona (ahora las funciones de render son `async`), y el guardián legal marcó el grosor 0.1 de la retícula (justificado). Un heredoc volvió a comerse barras invertidas de una expresión regular; se hizo con reemplazos de texto.
 - L25 2026-11-29 E04-T04 GREEN: 43 passed, líneas 99.5 %.
 - L26 2026-11-29 E04-T04 VERIFY: `pnpm -w verify` → 30/30. S9 CUMPLE (texto en el plan de cada página y extraído con `pdftotext`). S10 CUMPLE (brazos horizontal y vertical de cada cruz centrados exactamente en (15, 15), (201, 15), (15, 315) y (201, 315) en las dos caras; P1 y P2). S11 CUMPLE (imagen primera a 216 × 330 mm y objeto `/Image` en el PDF; sin fondo no hay imagen; marca al final con el ángulo exacto, centrada a < 3 mm, y extraída con `pdftotext`). Además: retícula 10…210 × 10…320, 24 renglones del perfil por cara, 217 marcas de regla, salida idéntica en dos renders.
+- L27 2026-11-29 E04-T04 DONE: commit 87b8371.
