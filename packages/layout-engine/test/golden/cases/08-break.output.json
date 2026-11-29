@@ -1,0 +1,173 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 4,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "93d2a630f022e04bfe0716c414fdab2e710d6411761a86a6aaeaf6beb2866278",
+  "lines": [
+    {
+      "filler": {
+        "fromMm": 64.5736,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": false,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "PRIMERA. Objeto.",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 16
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "PRIMERA.",
+          "widthMm": 19.8768,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Objeto.",
+          "widthMm": 12.5801,
+          "xMm": 50.9352
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "filler": {
+        "fromMm": 65.2743,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": false,
+      "lineNo": 2,
+      "paragraphIndex": 0,
+      "plainText": "SEGUNDA. Precio.",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 17,
+        "to": 33
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "SEGUNDA.",
+          "widthMm": 21.2845,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Precio.",
+          "widthMm": 11.8732,
+          "xMm": 52.3428
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    },
+    {
+      "filler": {
+        "fromMm": 30,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": false,
+      "lineNo": 3,
+      "paragraphIndex": 0,
+      "plainText": "",
+      "seq": 2,
+      "side": "FRENTE",
+      "src": {
+        "from": 34,
+        "to": 34
+      },
+      "words": [],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 61
+    },
+    {
+      "filler": {
+        "fromMm": 62.924,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 4,
+      "paragraphIndex": 0,
+      "plainText": "TERCERA. Plazo.",
+      "seq": 3,
+      "side": "FRENTE",
+      "src": {
+        "from": 35,
+        "to": 50
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "TERCERA.",
+          "widthMm": 20.344,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Plazo.",
+          "widthMm": 10.4634,
+          "xMm": 51.4023
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 71.5
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 5,
+    "side": "FRENTE"
+  },
+  "outputHash": "486b44e6f3c27b2376116557705827ff9d4e5d0cdd033bc042765328f9f815e8",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

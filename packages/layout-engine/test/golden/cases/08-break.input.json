@@ -1,0 +1,32 @@
+{
+  "description": "Forced breaks, including two in a row (an empty line).",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "PRIMERA. Objeto."
+          },
+          {
+            "kind": "break"
+          },
+          {
+            "kind": "text",
+            "text": "SEGUNDA. Precio."
+          },
+          {
+            "kind": "break"
+          },
+          {
+            "kind": "break"
+          },
+          {
+            "kind": "text",
+            "text": "TERCERA. Plazo."
+          }
+        ]
+      }
+    ]
+  }
+}

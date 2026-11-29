@@ -1,0 +1,66 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 1,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "60952bd5286b61ee198d40aea97f0225ad6a4aab0f0896831169c86bc035b17a",
+  "lines": [
+    {
+      "filler": {
+        "fromMm": 43.7541,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "Doy fe.",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 7
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Doy",
+          "widthMm": 7.2905,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "fe.",
+          "widthMm": 4.347,
+          "xMm": 38.3488
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 2,
+    "side": "FRENTE"
+  },
+  "outputHash": "c0c241c2654e59efef70444ef2e502a4c12610077b578c985ca06c5f6ed195e7",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

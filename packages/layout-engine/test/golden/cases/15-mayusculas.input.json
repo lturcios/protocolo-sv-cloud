@@ -1,0 +1,24 @@
+{
+  "description": "Forced upper case (upper: true), with ß and accents.",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "escritura pública de "
+          },
+          {
+            "kind": "text",
+            "text": "compraventa y constitución de servidumbre en la calle Straße",
+            "upper": true
+          },
+          {
+            "kind": "text",
+            "text": " otorgada hoy."
+          }
+        ]
+      }
+    ]
+  }
+}

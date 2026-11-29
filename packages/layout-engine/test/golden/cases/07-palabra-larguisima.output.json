@@ -1,0 +1,156 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 3,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "67737f0db1a962958e252e11136cbb08570c1b071b0e9a53d7514f088595726d",
+  "lines": [
+    {
+      "filler": {
+        "fromMm": 78.5386,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": false,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "Referencia catastral número",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 27
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Referencia",
+          "widthMm": 18.3307,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "catastral",
+          "widthMm": 14.1015,
+          "xMm": 49.389
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "número",
+          "widthMm": 12.9315,
+          "xMm": 64.5488
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": false,
+      "lineNo": 2,
+      "paragraphIndex": 0,
+      "plainText": "01234567890123456789012345678901234567890123456789012345678901234567890123456789-",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 28,
+        "to": 108
+      },
+      "words": [
+        {
+          "hyphenated": true,
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "01234567890123456789012345678901234567890123456789012345678901234567890123456789-",
+          "widthMm": 170.7431,
+          "xMm": 30
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    },
+    {
+      "filler": {
+        "fromMm": 130.3019,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 3,
+      "paragraphIndex": 0,
+      "plainText": "0123456789012345678901234567890123456789 inscrita.",
+      "seq": 2,
+      "side": "FRENTE",
+      "src": {
+        "from": 108,
+        "to": 158
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "0123456789012345678901234567890123456789",
+          "widthMm": 84.6667,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "inscrita.",
+          "widthMm": 13.5186,
+          "xMm": 115.725
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 61
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 4,
+    "side": "FRENTE"
+  },
+  "outputHash": "fc2eda932efb9be2e6edd9ead5403c94d377039c34b13d0da8e83329d7040cd5",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": [
+    {
+      "at": {
+        "folio": 1,
+        "line": 2,
+        "side": "FRENTE"
+      },
+      "code": "WORD_TOO_LONG",
+      "word": "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+    }
+  ]
+}

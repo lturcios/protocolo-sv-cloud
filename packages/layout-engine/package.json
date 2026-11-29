@@ -13,7 +13,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:golden": "vitest run --config vitest.golden.config.ts",
+    "golden:update": "node ../../scripts/confirm-golden.mjs && vitest run --config vitest.golden.config.ts -u"
   },
   "devDependencies": {
     "@psv/config": "workspace:*",

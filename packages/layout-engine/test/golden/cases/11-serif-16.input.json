@@ -1,0 +1,19 @@
+{
+  "description": "Family SERIF at 16 pt.",
+  "typography": {
+    "family": "SERIF",
+    "sizePt": 16
+  },
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "En la ciudad de San Miguel, a las diez horas del día quince de marzo de dos mil veintiséis. Ante mí, notario de este domicilio, comparecen los señores que adelante se nombran, quienes me piden que haga constar en esta escritura pública el contrato de compraventa siguiente: el vendedor transfiere al comprador el inmueble descrito en la cláusula primera, libre de todo gravamen, por el precio convenido, que declara recibido a su entera satisfacción."
+          }
+        ]
+      }
+    ]
+  }
+}

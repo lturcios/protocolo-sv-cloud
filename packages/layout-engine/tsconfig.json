@@ -4,5 +4,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts", "vitest.golden.config.ts"]
 }

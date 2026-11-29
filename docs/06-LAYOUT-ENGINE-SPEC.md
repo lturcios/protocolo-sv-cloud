@@ -288,3 +288,9 @@ type PatchItem =
 - `packages/layout-engine/test/golden/cases/*.input.json` → `*.output.json`.
 - Casos mínimos: párrafo corto, párrafo largo justificado, cambio de cara, cambio de folio, folio inutilizado intermedio, negritas mixtas dentro de palabra, palabra larguísima, `break`, párrafo vacío, centro, tres familias × tres tamaños, inicio en renglón 18 del vuelto, libro sin hojas suficientes, texto con tildes/ñ/¿¡«», mayúsculas forzadas.
 - Script `pnpm --filter @psv/layout-engine golden:update` solo con aprobación (registra en el ODD por qué cambió).
+
+Aclaraciones (E03-T11):
+- Cada `*.input.json` trae solo lo que difiere de los valores por defecto (tipografía de §5, inicio en el folio 1 FRENTE renglón 1, libro de los folios 1 a 25 sin inutilizados); la geometría sale de `fixtures/sheet-profiles/protocolo-sv-default.json`. Cuando ese perfil se reemplace con la medición real (E00-T10, E06-T01), todos los golden cambian y se regeneran con aprobación.
+- `*.output.json` es el JSON canónico del `LayoutResult` completo con sangría, para leer el diff; la prueba compara `canonicalJson`. Prettier no los toca (`.prettierignore`).
+- `test:golden` solo compara y forma parte de `pnpm -w verify` y de la CI; en CI una salida que falta es un error. `golden:update` exige `CONFIRM_GOLDEN=1` (`scripts/confirm-golden.mjs`) y reescribe con Vitest `-u`.
+- Los 15 casos mínimos están; "tres familias × tres tamaños" son 9 archivos (`11-<familia>-<tamaño>`), 23 casos en total.

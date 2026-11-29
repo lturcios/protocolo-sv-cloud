@@ -1,0 +1,15 @@
+{
+  "description": "A word longer than the line is split with a hyphen (WORD_TOO_LONG).",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "Referencia catastral número 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789 inscrita."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 1,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "57e94306851783e32d316cf41e23c24a895f25cc5642d13e922c689dccbfc6fb",
+  "lines": [
+    {
+      "filler": {
+        "fromMm": 188.9319,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "Comparece Juanito Pérez, de cuarenta años de edad, empleado, del domicilio de esta ciudad.",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 90
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Comparece",
+          "widthMm": 19.2753,
+          "xMm": 30
+        },
+        {
+          "segments": [
+            {
+              "style": {
+                "fontId": "liberation-serif-bold",
+                "sizePt": 12
+              },
+              "text": "Juan",
+              "xMm": 50.3336
+            },
+            {
+              "style": {
+                "fontId": "liberation-serif",
+                "sizePt": 12
+              },
+              "text": "ito",
+              "xMm": 59.2757
+            }
+          ],
+          "style": {
+            "fontId": "liberation-serif-bold",
+            "sizePt": 12
+          },
+          "text": "Juanito",
+          "widthMm": 13.4111,
+          "xMm": 50.3336
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Pérez,",
+          "widthMm": 10.4593,
+          "xMm": 64.803
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "de",
+          "widthMm": 3.9956,
+          "xMm": 76.3207
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "cuarenta",
+          "widthMm": 14.335,
+          "xMm": 81.3746
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "años",
+          "widthMm": 7.7597,
+          "xMm": 96.768
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "de",
+          "widthMm": 3.9956,
+          "xMm": 105.5861
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "edad,",
+          "widthMm": 9.0496,
+          "xMm": 110.64
+        },
+        {
+          "segments": [
+            {
+              "style": {
+                "fontId": "liberation-serif-italic",
+                "sizePt": 12
+              },
+              "text": "empleado",
+              "xMm": 120.7479
+            },
+            {
+              "style": {
+                "fontId": "liberation-serif",
+                "sizePt": 12
+              },
+              "text": ",",
+              "xMm": 137.2058
+            }
+          ],
+          "style": {
+            "fontId": "liberation-serif-italic",
+            "sizePt": 12
+          },
+          "text": "empleado,",
+          "widthMm": 17.5162,
+          "xMm": 120.7479
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "del",
+          "widthMm": 5.1718,
+          "xMm": 139.3225
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "domicilio",
+          "widthMm": 16.2264,
+          "xMm": 145.5526
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "de",
+          "widthMm": 3.9956,
+          "xMm": 162.8374
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "esta",
+          "widthMm": 6.5815,
+          "xMm": 167.8913
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "ciudad.",
+          "widthMm": 12.3424,
+          "xMm": 175.5312
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 2,
+    "side": "FRENTE"
+  },
+  "outputHash": "19d0d52090a4228fcf8a78cd3536adc7c475b40c5d8f09022949047330a13262",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}

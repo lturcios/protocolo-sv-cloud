@@ -1,0 +1,33 @@
+{
+  "description": "Bold inside a word (\"Juanito\") gives segments.",
+  "doc": {
+    "paragraphs": [
+      {
+        "runs": [
+          {
+            "kind": "text",
+            "text": "Comparece "
+          },
+          {
+            "kind": "text",
+            "text": "Juan",
+            "bold": true
+          },
+          {
+            "kind": "text",
+            "text": "ito Pérez, de cuarenta años de edad, "
+          },
+          {
+            "kind": "text",
+            "text": "empleado",
+            "italic": true
+          },
+          {
+            "kind": "text",
+            "text": ", del domicilio de esta ciudad."
+          }
+        ]
+      }
+    ]
+  }
+}

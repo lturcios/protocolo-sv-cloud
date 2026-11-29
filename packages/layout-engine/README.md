@@ -102,6 +102,16 @@ In a fixed order: per line `WORD_TOO_LONG` (split with "-", or overflowing with
 signatures), then `BOOK_OUT_OF_SHEETS` (lines placed on virtual folios). An empty document gives
 only `EMPTY_DOCUMENT`.
 
+## Golden files
+
+`test/golden/cases/*.input.json` → `*.output.json` (docs/06 §10): the canonical JSON of the full
+result for 23 cases, laid out on the default sheet profile.
+
+- `pnpm --filter @psv/layout-engine test:golden` compares (part of `pnpm -w verify` and CI).
+- `CONFIRM_GOLDEN=1 pnpm --filter @psv/layout-engine golden:update` rewrites them
+  (PowerShell: `$env:CONFIRM_GOLDEN=1` first). Review the diff, bump `ENGINE_VERSION` if the
+  output changed, and record why in the ODD log.
+
 ## Not yet
 
 - `layoutPatch` (amendments) arrives in E09.

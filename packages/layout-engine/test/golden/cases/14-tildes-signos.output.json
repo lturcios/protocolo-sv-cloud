@@ -1,0 +1,238 @@
+{
+  "end": {
+    "folio": 1,
+    "line": 2,
+    "side": "FRENTE"
+  },
+  "engineVersion": "1.0.0",
+  "inputHash": "b803f3e5b808dcd8b89fd8ae3023a2aa6f8c191918a174d84a3d4bf3a832d8c5",
+  "lines": [
+    {
+      "folio": 1,
+      "isParagraphEnd": false,
+      "justified": true,
+      "lineNo": 1,
+      "paragraphIndex": 0,
+      "plainText": "¿Acepta el señor Muñoz la compraventa? —¡Sí, acepto!—, respondió. «Así lo otorga», dijo el",
+      "seq": 0,
+      "side": "FRENTE",
+      "src": {
+        "from": 0,
+        "to": 90
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "¿Acepta",
+          "widthMm": 13.8658,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "el",
+          "widthMm": 3.0551,
+          "xMm": 45.8248
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "señor",
+          "widthMm": 9.1695,
+          "xMm": 50.8389
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Muñoz",
+          "widthMm": 11.9931,
+          "xMm": 61.9673
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "la",
+          "widthMm": 3.0551,
+          "xMm": 75.9194
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "compraventa?",
+          "widthMm": 23.7402,
+          "xMm": 80.9335
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "—¡Sí,",
+          "widthMm": 10.2319,
+          "xMm": 106.6326
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "acepto!—,",
+          "widthMm": 17.7478,
+          "xMm": 118.8235
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "respondió.",
+          "widthMm": 17.754,
+          "xMm": 138.5303
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "«Así",
+          "widthMm": 7.9974,
+          "xMm": 158.2432
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "lo",
+          "widthMm": 3.2928,
+          "xMm": 168.1996
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "otorga»,",
+          "widthMm": 13.9898,
+          "xMm": 173.4514
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "dijo",
+          "widthMm": 6.5856,
+          "xMm": 189.4003
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "el",
+          "widthMm": 3.0551,
+          "xMm": 197.9449
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 40
+    },
+    {
+      "filler": {
+        "fromMm": 98.0682,
+        "kind": "DASHES",
+        "toMm": 201
+      },
+      "folio": 1,
+      "isParagraphEnd": true,
+      "justified": false,
+      "lineNo": 2,
+      "paragraphIndex": 0,
+      "plainText": "pingüino Ñandú, y añadió: “cúmplase”.",
+      "seq": 1,
+      "side": "FRENTE",
+      "src": {
+        "from": 91,
+        "to": 128
+      },
+      "words": [
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "pingüino",
+          "widthMm": 15.0523,
+          "xMm": 30
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "Ñandú,",
+          "widthMm": 12.3445,
+          "xMm": 46.1106
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "y",
+          "widthMm": 2.1167,
+          "xMm": 59.5134
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "añadió:",
+          "widthMm": 12.4602,
+          "xMm": 62.6884
+        },
+        {
+          "style": {
+            "fontId": "liberation-serif",
+            "sizePt": 12
+          },
+          "text": "“cúmplase”.",
+          "widthMm": 20.8029,
+          "xMm": 76.207
+        }
+      ],
+      "xEndMm": 201,
+      "xStartMm": 30,
+      "yMm": 50.5
+    }
+  ],
+  "next": {
+    "folio": 1,
+    "line": 3,
+    "side": "FRENTE"
+  },
+  "outputHash": "8be3b11958a72fba4855e59436455efb7ff652f5e9c206f0436aa78250cb0edc",
+  "sidesUsed": [
+    {
+      "folio": 1,
+      "side": "FRENTE"
+    }
+  ],
+  "warnings": []
+}
