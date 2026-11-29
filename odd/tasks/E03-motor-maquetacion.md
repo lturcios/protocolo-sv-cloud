@@ -57,7 +57,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: 0b370bf
 - [x] E03-T09 · S30–S34 · ruta: packages/layout-engine · inline · commit: 0095c96
 - [x] E03-T10 · S35–S36 · ruta: packages/layout-engine · inline · commit: 513961f
-- [ ] E03-T11 · S37–S39 · ruta: packages/layout-engine/test/golden · inline · commit: —
+- [x] E03-T11 · S37–S39 · ruta: packages/layout-engine/test/golden · inline · commit: 97bd2f7
 
 ## Log
 
@@ -136,3 +136,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L69 2026-11-28 E03-T11 RED: con `CI=true` y sin salidas → 23 failed ("Snapshot … mismatched"): un golden faltante no se crea solo en CI.
 - L70 2026-11-28 E03-T11 revisión de las salidas antes de aceptarlas: 03 pasa de 1F24 a 1V1; 05 salta el folio 3 inutilizado a 4F1; 07 corta con "-" (fin 200.7431 ≤ xEnd 201) y WORD_TOO_LONG en 1F2; 08 deja renglón vacío con relleno; 09 párrafo vacío con relleno; 10 título centrado con relleno a ambos lados; 13 renglón virtual 3F1 y BOOK_OUT_OF_SHEETS {1}; 15 "Straße" → "STRASSE"; 06 con segmentos. Todo según la spec.
 - L71 2026-11-28 E03-T11 VERIFY: `pnpm -w verify` → 27/27 (incluye `test:golden`, 24 passed). S37 CUMPLE (23 casos ≥ 15, con prueba que lo exige). S38 CUMPLE (dos corridas seguidas pasan; checksum de las 23 salidas idéntico antes y después de otra corrida: 9d547e84e8a2619c). S39 CUMPLE (sin variable → exit 1, "golden:update refused…", 0 archivos escritos; con `CONFIRM_GOLDEN=1` → 23 escritos). Prueba en contra: `ENGINE_VERSION` cambiado a 1.0.1 temporalmente → 23 golden fallan (revertido; salidas intactas).
+- L72 2026-11-28 E03-T11 DONE: commit 97bd2f7.
