@@ -13,6 +13,16 @@ export {
 } from './break-lines.js';
 export { canonicalJson, round4 } from './canonical.js';
 export {
+  placeLines,
+  type BookOutOfSheetsWarning,
+  type FlowBook,
+  type FlowOptions,
+  type FlowResult,
+  type LineSlot,
+  type SheetGeometry,
+  type SideGeometry,
+} from './flow.js';
+export {
   createFontRegistry,
   fontIdFor,
   openFontkit,

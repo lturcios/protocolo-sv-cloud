@@ -219,6 +219,13 @@ Aclaraciones (E03-T07, `positionLine` con `blankFill` y `fillerMinMm`):
 ### 6.5 Avance de posición
 `nextPosition(pos)`: si `line < lineCount(side)` → `line+1`; si `side = FRENTE` → `VUELTO` renglón 1 del mismo folio; si `VUELTO` → siguiente folio no inutilizado, `FRENTE` renglón 1. Si se supera `lastFolio`: advertencia `BOOK_OUT_OF_SHEETS` con los renglones faltantes; los renglones restantes se devuelven con `folio = lastFolio + k` marcados como virtuales (`virtual: true`) para que la UI muestre hojas faltantes.
 
+Aclaraciones (E03-T08, `placeLines`):
+- Las posiciones reales salen de `nextPosition` de `@psv/domain` (salta folios inutilizados). Cuando devuelve `null`, el flujo sigue en folios virtuales desde `lastFolio + 1` FRENTE renglón 1, con los mismos renglones por cara y sin inutilizados, aunque los últimos folios reales estén inutilizados.
+- `BOOK_OUT_OF_SHEETS.neededLines` = renglones colocados en folios virtuales. Si el texto termina justo en el último renglón del libro, no hay advertencia, pero `next` ya es virtual (`nextIsVirtual`).
+- `sidesUsed` lista solo caras reales (las virtuales no se pueden imprimir).
+- `start` debe ser un renglón utilizable del libro (fuera del libro o en un folio inutilizado → `RangeError`).
+- `yMm` y los límites X se redondean a 4 decimales como toda coordenada (§5); con `baselinesMm` se usa el valor dado, cuya longitud debe ser `lineCount`.
+
 ### 6.6 Párrafos
 `CONTINUOUS`: cada párrafo inicia en el renglón siguiente al último del párrafo anterior. No se dejan renglones en blanco salvo `break` vacío explícito (un párrafo vacío produce un renglón con relleno).
 

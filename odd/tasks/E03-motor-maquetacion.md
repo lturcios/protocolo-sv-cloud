@@ -30,6 +30,10 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S23 [E03-T07] Renglón final con 40 mm libres y `DASHES` → `filler {fromMm: finPalabra + espacio, toMm: xEnd, kind:'DASHES'}`.
 - S24 [E03-T07] Espacio libre menor que `fillerMinMm` → sin filler.
 - S25 [E03-T07] `CENTER` con relleno → dos fillers simétricos (diferencia ≤ 1e-4 mm).
+- S26 [E03-T08] Empezar en `{folio:2, side:'VUELTO', line:lineCount-1}` con 3 renglones de texto → renglones en VUELTO (2) y FRENTE del folio 3 (1).
+- S27 [E03-T08] Folio inutilizado nunca aparece en la salida (§7.8).
+- S28 [E03-T08] Falta de hojas → `BOOK_OUT_OF_SHEETS` con la cantidad de renglones faltantes y renglones `virtual:true`.
+- S29 [E03-T08] Con `baselinesMm` presente, `yMm` usa esos valores exactos.
 
 ## Tasks
 
@@ -40,6 +44,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
 - [x] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: 165b477
 - [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
+- [ ] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -89,3 +94,8 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L44 2026-11-28 E03-T07 GREEN: 121 passed, líneas 100 %. Propiedad de 500 casos (3 familias, 40–170 mm, JUSTIFY/LEFT/CENTER, DASHES/LINE, mínimo 1–10 mm): relleno después del texto, termina en xEnd, alcanza el mínimo, ninguno en justificados, CENTER simétrico ≤ 1e-4; pasa también con FC_SEED 1, 2 y 3. Las pruebas de T06 siguen pasando (su ayudante usa `blankFill: 'NONE'`).
 - L45 2026-11-28 E03-T07 VERIFY: `pnpm -w verify` → 26/26. S23 CUMPLE (40 mm libres → `{fromMm: fin + espacio, toMm: xEnd, kind: 'DASHES'}`; LINE y NONE también). S24 CUMPLE (por debajo del mínimo sin relleno; exactamente el mínimo con relleno; 2 mm libres con 3 mm por defecto → sin relleno). S25 CUMPLE ("COMPRAVENTA" centrado: dos rellenos de igual longitud, un espacio de separación a cada lado).
 - L46 2026-11-28 E03-T07 DONE: commit ebf0aed.
+- L47 2026-11-28 E03-T08 tarea original: "Flujo de caras y folios. Objetivo: colocación de renglones en (folio, cara, renglón) con coordenadas Y, salto de folios inutilizados, hojas virtuales cuando falta papel. Pasos sugeridos: reutilizar `nextPosition` de `@psv/domain`; `baselinesMm` opcional."
+- L48 2026-11-28 E03-T08 decisiones: `placeLines(count, {start, book, sheet})` → `{slots[{folio, side, lineNo, yMm, xStartMm, xEndMm, virtual?}], end, next, nextIsVirtual, sidesUsed, missingLines, warnings}`. Reutiliza `nextPosition` de `@psv/domain` para el flujo real (no reimplementa el salto de inutilizados); el flujo virtual empieza en `lastFolio + 1`. `SheetGeometry`/`SideGeometry` definidos en el motor según spec §4 (el motor no puede depender de api-contract). `sidesUsed` sin caras virtuales. Aclaraciones en spec §6.5.
+- L49 2026-11-28 E03-T08 RED: `pnpm --filter @psv/layout-engine test` → 11 failed (`placeLines is not a function`).
+- L50 2026-11-28 E03-T08 GREEN: 132 passed, líneas 100 %. Propiedad de 500 libros aleatorios (folio inicial 1–5, 1–8 hojas, 1–6 renglones por cara, inutilizados al azar, 0–120 renglones): continuidad con `nextPosition` (§7.4), ningún inutilizado (§7.8), faltantes exactos, virtuales solo después del libro; pasa también con FC_SEED 1, 2 y 3.
+- L51 2026-11-28 E03-T08 VERIFY: `pnpm -w verify` → 26/26. S26 CUMPLE (2V31, 2V32, 3F1). S27 CUMPLE (inutilizados 3 y 4 → salta a 5F1; propiedad). S28 CUMPLE (7 renglones con 3 reales → 4 virtuales en el folio 26 y `BOOK_OUT_OF_SHEETS {neededLines: 4}`). S29 CUMPLE (`yMm` = [31.25, 40.5, 49.8125] exactos).
