@@ -1,4 +1,4 @@
-import { LINE_BREAK_CHAR, toPlainText, type ResolvedDoc, type Run } from '@psv/domain';
+import { toPlainText, type ResolvedDoc, type Run } from '@psv/domain';
 import { FONT_IDS } from '@psv/fonts';
 import { loadFontBytes } from '@psv/fonts/node';
 import fc from 'fast-check';
@@ -9,11 +9,11 @@ import {
   createLayoutEngine,
   ENGINE_VERSION,
   sha256Hex,
-  type LaidOutLine,
   type LayoutInput,
   type SheetGeometry,
   type Typography,
 } from './index.js';
+import { rebuildPlainText } from './test/rebuild.js';
 
 function newEngine() {
   const registry = createFontRegistry();
@@ -21,7 +21,6 @@ function newEngine() {
   return createLayoutEngine(registry);
 }
 const engine = newEngine();
-const NEWLINE = String.fromCharCode(10);
 
 const SHEET: SheetGeometry = {
   widthMm: 216,
@@ -291,36 +290,6 @@ describe('layout (E03-T09, spec 06 §2)', () => {
   });
 });
 
-/**
- * §7.1: plainText of the lines of a paragraph joined by a space, or LINE_BREAK_CHAR after a
- * forced break; a forced-split fragment loses its hyphen and continues without a space;
- * paragraphs are joined by a newline. What lies between two lines in the plain text must be
- * exactly one of those separators.
- */
-function rebuild(lines: readonly LaidOutLine[], plain: string): string {
-  let out = '';
-  lines.forEach((line, i) => {
-    const previous = lines[i - 1];
-    if (previous !== undefined) {
-      const between = plain.slice(previous.src.to, line.src.from);
-      if (previous.paragraphIndex !== line.paragraphIndex) {
-        expect(between).toBe(NEWLINE);
-        out += NEWLINE;
-      } else if (between === LINE_BREAK_CHAR) {
-        out += LINE_BREAK_CHAR;
-      } else if (previous.words.at(-1)?.hyphenated === true) {
-        expect(between).toBe('');
-        out = out.slice(0, -1);
-      } else {
-        expect(between).toBe(' ');
-        out += ' ';
-      }
-    }
-    out += line.plainText;
-  });
-  return out;
-}
-
 describe('layout: properties', () => {
   const wordArb = fc.string({
     unit: fc.constantFrom('a', 'm', 'W', 'i', 'Ñ', 'é', '.', ',', '1'),
@@ -361,7 +330,7 @@ describe('layout: properties', () => {
             expect(result.lines).toEqual([]);
             return;
           }
-          expect(rebuild(result.lines, plain)).toBe(plain);
+          expect(rebuildPlainText(result.lines, plain)).toBe(plain);
           result.lines.forEach((line, i) => {
             expect(line.seq).toBe(i);
             expect(line.src.from).toBeLessThanOrEqual(line.src.to);

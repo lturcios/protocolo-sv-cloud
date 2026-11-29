@@ -39,6 +39,8 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S32 [E03-T09] Conservación de texto (§7.1) en propiedad.
 - S33 [E03-T09] `outputHash` idéntico en dos ejecuciones con la misma entrada.
 - S34 [E03-T09] DoD específica: README del paquete con ejemplo completo.
+- S35 [E03-T10] Las 8 propiedades existen y pasan con 500 casos.
+- S36 [E03-T10] Una mutación deliberada (p. ej. quitar el ajuste del último hueco) hace fallar al menos una propiedad (documentado en el Log y revertido).
 
 ## Tasks
 
@@ -51,6 +53,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
 - [x] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: 0b370bf
 - [x] E03-T09 · S30–S34 · ruta: packages/layout-engine · inline · commit: 0095c96
+- [ ] E03-T10 · S35–S36 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -114,3 +117,12 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L58 2026-11-28 E03-T09 GREEN: 151 passed, líneas 100 %. La propiedad de conservación (500 documentos: varios párrafos, breaks, negrita/subrayado, 3 familias, 8–16 pt, JUSTIFY/LEFT) exige que entre dos renglones haya exactamente "", " ", salto forzado o salto de párrafo; pasa también con FC_SEED 1 y 2. El ejemplo del README se ejecutó como prueba temporal (borrada): 3V28, yMm 278.4, salto del folio 4 inutilizado al 5, sin advertencias.
 - L59 2026-11-28 E03-T09 VERIFY: `pnpm -w verify` → 26/26. S30 CUMPLE (sin párrafos, un párrafo vacío y solo espacios → `EMPTY_DOCUMENT`, `lines: []`, `next = start`). S31 CUMPLE (libro de 12 renglones con 4 reservados: 8 renglones sin advertencia, 9 → `INVADES_RESERVED_TAIL` en 2F3). S32 CUMPLE (propiedad de conservación §7.1). S33 CUMPLE (mismo `outputHash` dos veces y con otra instancia del motor; JSON canónico idéntico). S34 CUMPLE (README con ejemplo completo, probado).
 - L60 2026-11-28 E03-T09 DONE: commit 0095c96.
+- L61 2026-11-28 E03-T10 tarea original: "Suite de propiedades. Objetivo: las 8 invariantes de spec §7 como pruebas fast-check (numRuns ≥ 500, semilla reportada). Pasos sugeridos: generadores: texto español con tildes/ñ/puntuación, estilos aleatorios, geometrías válidas, inicio aleatorio, folios inutilizados aleatorios."
+- L62 2026-11-28 E03-T10 suite: `src/invariants.prop.test.ts`, una propiedad por invariante de §7, cada una con 500 casos sobre `layout()` completo. Generadores: palabras en español (tildes, ñ, ü, ¿¡, «», comillas, guiones, cifras) más palabras de 30–90 letras para forzar cortes; estilos y `upper` al azar; breaks; párrafos JUSTIFY/LEFT/CENTER; geometrías válidas (ancho útil ≥ 40 mm, a veces con `baselinesMm`); libros con folio inicial 1–5, 1–6 hojas e inutilizados al azar; inicio utilizable al azar; `reservedTail` 0–10; tipografía al azar (familia, 8–16 pt, DASHES/LINE/NONE, FORCED_ONLY/NONE). §7.5 compara cada caso también con un motor que abre las fuentes con la versión de navegador de fontkit (`dist/browser-module.mjs`). La reconstrucción de §7.1 pasó a `src/test/rebuild.ts` (fuera del build), compartida con layout.test.ts.
+- L63 2026-11-28 E03-T10 sin RED propio: las invariantes ya se cumplían por las tareas anteriores (8 passed a la primera, ~18 s). La prueba de que la suite sirve son las mutaciones (S36).
+- L64 2026-11-28 E03-T10 mutaciones (cada una aplicada con un script, probada y revertida con `git checkout`; el árbol quedó limpio):
+  - M1 "quitar el ajuste del último hueco" (la sugerida): sobrevive. No es un defecto de la suite: con `xEnd` de ≤ 4 decimales (todo perfil real), `round4(xEnd − w) + round4(w) = xEnd` exactamente, así que el ajuste es una red de seguridad redundante y la mutación es equivalente. Se reforzó §7.7 con la regla de §6.3 ("termina exactamente en xEnd": error ≤ 1e-9); sigue pasando y M1 sigue siendo equivalente.
+  - M2 repartir el sobrante entre `huecos + 1`: la suite de invariantes no la detectaba (el ajuste esconde el error en el último hueco y §7 no mide huecos iguales); la prueba unitaria S19 de T06 sí la detectaba. Se agregó a la propiedad §7.7 la regla de §6.3: hueco − espacio natural (estilo de la palabra anterior) = mismo sobrante en todos los huecos (±3e-4). Con M2 → §7.7 falla con contraejemplo.
+  - M3 folios virtuales desde `lastFolio` en vez de `lastFolio + 1` → fallan §7.4 y §7.8.
+  - M4 el corte greedy ignora el ancho del espacio → falla §7.2.
+- L65 2026-11-28 E03-T10 VERIFY: `pnpm -w verify` → 26/26; layout-engine 159 passed, líneas 99.81 %. Suite de invariantes también con FC_SEED 7. S35 CUMPLE (8 propiedades × 500 casos). S36 CUMPLE (M2, M3 y M4 hacen fallar propiedades; M1 documentada como equivalente; todo revertido).
