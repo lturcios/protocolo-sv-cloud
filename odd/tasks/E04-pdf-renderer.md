@@ -26,7 +26,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
-- [ ] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: —
+- [x] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: 8570541
 
 ## Log
 
@@ -63,3 +63,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L31 2026-11-29 E04-T05 reanudación: el error `inflate is not a function` (unicode-trie, vía fontkit) aparece al importar @psv/layout-engine desde el cargador de Playwright; con `node` puro no ocurre. Solución: el lado Node pasa a `e2e/fixtures/pdf-hash-node.mjs` (layout + render de los tres modos + sha256 con `node:crypto`, imprime JSON), que el spec ejecuta con `process.execPath`. El navegador falló luego con `crypto.subtle` indefinido: `about:blank` no es contexto seguro; el spec navega primero a la web local (`page.goto('/')`, localhost). `Buffer` en el `.mjs` se importa de `node:buffer` (ESLint no lo tiene como global).
 - L32 2026-11-29 E04-T05 GREEN: `npx playwright test --grep pdf-hash` → 3 passed (desktop; 6 omitidas por ser independientes del viewport). Prueba en contra: el lado navegador con 11 pt en vez de 12 → el hash difiere y la prueba falla (archivo restaurado). El comando de la ficha `pnpm -w e2e --grep pdf-hash` falla porque turbo rechaza `--grep`; la forma correcta es `pnpm -w e2e -- --grep pdf-hash` (anotado en la ficha): 3 passed. Suite e2e completa: 12 passed (incluye el smoke de E00).
 - L33 2026-11-29 E04-T05 VERIFY: `pnpm -w verify` → 31/31. S12 CUMPLE (dos renders en Node con el mismo sha256: prueba de modes.test.ts; el script Node da el mismo hash en cada ejecución). S13 CUMPLE (sha256 del navegador = Node en protocolo bc803a90…, prueba cbc13123… y calibración 2547535a…). S14 CUMPLE sin ADR: la igualdad byte a byte se logró (pdf-lib usa un generador con semilla fija y las fuentes llevan nombre fijo).
+- L34 2026-11-29 E04-T05 DONE: commit 8570541.
