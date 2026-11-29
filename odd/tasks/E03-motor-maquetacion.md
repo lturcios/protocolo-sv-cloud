@@ -30,7 +30,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
 - [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
-- [ ] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
 
 ## Log
 
@@ -67,3 +67,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L31 2026-11-28 E03-T05 RED: `pnpm --filter @psv/layout-engine test` → 14 failed (`breakParagraph is not a function`).
 - L32 2026-11-28 E03-T05 GREEN: 98 passed, líneas 100 %. La propiedad (500 casos: 3 familias, 8–16 pt, 15–180 mm, negrita/cursiva, breaks) también pasa con FC_SEED 1, 2 y 3.
 - L33 2026-11-28 E03-T05 VERIFY: `pnpm -w verify` → 26/26. S16 CUMPLE: (a) N = 17, 6 palabras de 5 letras = 35 = 2N+1 caracteres → 2 renglones exactamente llenos (esperado ⌈6/⌊18/6⌋⌉ = 2), y con N = 16 → 3; (b) palabra de 35 letras → "16+-", "16+-", "3". S17 CUMPLE ("otorrin-", "olaring-", "ólogo"; dos WORD_TOO_LONG con su renglón; con NONE, palabra entera y advertencia). S18 CUMPLE (ancho ≤ útil + 1e-3 mm y conservación del texto, 500 casos).
+- L34 2026-11-28 E03-T05 DONE: commit f5d10bf.
