@@ -21,6 +21,8 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - S14 [E04-T05] DoD específica: si no se logra igualdad byte a byte, documentar la causa y proponer ADR (no forzar).
 - S15 [E04-T06] Los 5 casos pasan con 0 píxeles distintos (threshold 0.1).
 - S16 [E04-T06] Sin `pdftoppm` instalado la prueba se omite con mensaje explícito (y CI la ejecuta).
+- S17 [E04-T07] Una tabla de 60 filas pagina en 2+ páginas con encabezado repetido.
+- S18 [E04-T07] Texto largo se ajusta al ancho (usa el motor en modo LEFT sin relleno).
 
 ## Tasks
 
@@ -30,6 +32,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
 - [x] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: 8570541
 - [x] E04-T06 · S15–S16 · ruta: packages/pdf-renderer/test/golden · inline · commit: 5ffee8f
+- [ ] E04-T07 · S17–S18 · ruta: packages/pdf-renderer/src/document.ts · inline · commit: —
 
 ## Log
 
@@ -74,3 +77,8 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L39 2026-11-29 E04-T06 RED del arnés: sin PNG de referencia la comparación falla con "missing golden". El aviso de omisión por `console.warn` no se veía (Vitest oculta la consola): el motivo pasó al nombre de cada caso omitido y la configuración usa el reportero verbose.
 - L40 2026-11-29 E04-T06 VERIFY: `pnpm -w verify` → 32/32 (localmente los 5 casos salen OMITIDO con el motivo). S15 CUMPLE: con `PSV_GOLDEN_DOCKER=1` (misma poppler que la CI) 6/6 dos veces seguidas, 0 píxeles distintos; prueba en contra: con la referencia de "prueba" en lugar de "protocolo" la comparación falla; restaurado → 6/6. En la CI corre con `pdftoppm` real. S16 CUMPLE: sin `pdftoppm` cada caso aparece como "OMITIDO, pdftoppm no está instalado (la CI lo compara con poppler-utils; local con Docker: PSV_GOLDEN_DOCKER=1)".
 - L41 2026-11-29 E04-T06 DONE: commit 5ffee8f.
+- L42 2026-11-29 E04-T07 inicio. Tarea original: "`renderDocument` para presupuestos, índice y razones: tamaño carta, márgenes 25 mm, encabezado, tablas simples, paginado." (FR-CALC-03, FR-IDX-01/02; docs/09 §Presupuesto PDF). Plan: `planDocument` puro → plan de dibujo en mm (mismo `drawPlan`); bloques `heading` (negrita centrada), `paragraph` y `table` (columnas con peso relativo, alineación LEFT/RIGHT, fila de títulos en negrita repetida en cada página, filas que no caben pasan enteras a la página siguiente); `header` (renglones repetidos arriba de cada página, con raya) y pie "Página n de N". El texto se corta con el motor: `tokenizeDoc` → `breakParagraph` → `positionLine` con `align: LEFT` (o CENTER en títulos) y `blankFill: NONE`. Runner: Vitest. El golden `documento` cambia (página en blanco → documento con contenido) y se regenera revisándolo.
+- L43 2026-11-29 E04-T07 RED: `vitest run src/document.test.ts` → 7 failed (`planDocument` no existe). Pruebas: S17 (60 filas → 2+ páginas, títulos de columna una vez por página, las 60 filas en orden, páginas carta en el PDF), encabezado y "Página n de N" en cada página, S18 (párrafo largo: cada palabra dentro de los márgenes de 25 mm medida con el motor, sin guiones de relleno, mismos renglones que `breakParagraph` al ancho útil, cada renglón empieza en el margen, palabras en orden), columna RIGHT al borde de la celda, documento vacío (1 página), errores (celdas de más/menos, fila más alta que la página, tamaño 0), bytes iguales dos veces.
+- L44 2026-11-29 E04-T07 GREEN: `src/document.ts` (`planDocument`, `DOCUMENT_MARGIN_MM`, bloques heading/paragraph/table, encabezado y pie) y `renderDocument(input)` usa el plan con `drawPlan`. REFACTOR: el dibujo de palabras de `planProtocol` pasó a `createFontKit` + `wordOps` (compartidos). Hallazgo: `breakParagraph` mide el espacio también con la variante regular aunque el texto vaya en negrita, así que se registran ambas. 51/51. La entrada de `renderDocument` cambió (`{ pages? }` del esqueleto T01 → `DocumentInput` con `fonts`); sin consumidores fuera del paquete.
+- L45 2026-11-29 E04-T07 golden: antes de regenerar, comparación vía Docker (poppler 24.02.0): protocolo, prueba, calibración y parche vacío con 0 píxeles distintos (el refactor no cambia la salida) y solo `documento` falla, como se esperaba. `golden:update` reescribió solo `documento.png` (git: 1 archivo); revisado a la vista: encabezado en negrita con raya, título centrado, párrafo ajustado en dos renglones, tabla con títulos en negrita, celda envuelta en dos renglones, montos alineados a la derecha, totales, nota de referencia y "Página 1 de 1".
+- L46 2026-11-29 E04-T07 VERIFY: `pnpm -w verify` → 32/32; `pnpm --filter @psv/pdf-renderer test` 51/51, cobertura 97.6 % líneas. S17 CUMPLE, S18 CUMPLE (evidencia en L43).

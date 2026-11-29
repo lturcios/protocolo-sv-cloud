@@ -1,13 +1,14 @@
 /**
  * Render modes of @psv/pdf-renderer (skill psv-pdf-print §Modos). E04-T01 sets up the pages and
  * their size; the content of each mode arrives in its own task: protocol lines (E04-T02), test
- * sheet and calibration sheet (E04-T04), letter documents (E04-T07) and patches (E09).
+ * sheet and calibration sheet (E04-T04), letter documents (E04-T07, document.ts) and patches (E09).
  *
  * The renderer never decides line breaks or word positions: everything comes from the engine's
  * LayoutResult (ADR-0001).
  */
 import { addPage, assertPageSize, createPdf, LETTER, savePdf, type PageSize } from './pdf.js';
 import { planCalibration, planTest, type CalibrationInput, type TestInput } from './modes.js';
+import { planDocument, type DocumentInput } from './document.js';
 import { drawPlan, planProtocol, type ProtocolInput, type ProtocolPlan } from './protocol.js';
 
 /** Draws a plan; one blank page when it has none (an empty layout still gives a valid PDF). */
@@ -40,11 +41,11 @@ export async function renderCalibration(input: CalibrationInput): Promise<Uint8A
   return renderPlan(planCalibration(input), input);
 }
 
-/** DOCUMENT: free documents on letter paper (content in E04-T07). */
-export async function renderDocument(input: { readonly pages?: number }): Promise<Uint8Array> {
+/** DOCUMENT: free documents on letter paper (quotes, book index, closing reasons). */
+export async function renderDocument(input: DocumentInput): Promise<Uint8Array> {
+  const plan = planDocument(input);
   const pdf = await createPdf();
-  const pages = Math.max(1, input.pages ?? 1);
-  for (let i = 0; i < pages; i++) addPage(pdf, LETTER);
+  await drawPlan(pdf, plan, LETTER, input.fonts);
   return savePdf(pdf);
 }
 

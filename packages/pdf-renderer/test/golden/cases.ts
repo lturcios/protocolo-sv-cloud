@@ -101,5 +101,31 @@ export const GOLDEN_CASES: Readonly<Record<string, () => Promise<Uint8Array>>> =
   prueba: () => renderTest({ ...base, background: { FRENTE: backgroundPng() } }),
   calibracion: () => renderCalibration({ sheet: SHEET, fonts: loadFontBytes, sides: ['FRENTE'] }),
   'parche-vacio': () => renderPatch({ sheet: SHEET, items: [] }),
-  documento: () => renderDocument({}),
+  documento: () =>
+    renderDocument({
+      fonts: loadFontBytes,
+      header: ['Lic. Ana López, Notario', 'Avenida Roosevelt 10, San Miguel'],
+      blocks: [
+        { kind: 'heading', text: 'PRESUPUESTO' },
+        {
+          kind: 'paragraph',
+          text: 'Cliente: Juan Pérez. Operación: compraventa de inmueble urbano por cincuenta mil dólares, otorgada en la ciudad de San Miguel.',
+        },
+        {
+          kind: 'table',
+          columns: [
+            { title: 'Concepto', weight: 3 },
+            { title: 'Fuente', weight: 2 },
+            { title: 'Monto', weight: 1, align: 'RIGHT' },
+          ],
+          rows: [
+            ['Derechos de registro', 'Tarifa CNR (pendiente de verificación)', '150.00'],
+            ['Impuesto de transferencia', 'LR-021', '642.86'],
+            ['Honorarios', 'Convenio', '500.00'],
+          ],
+        },
+        { kind: 'paragraph', text: 'Total: 1,292.86. Válido por 15 días.', bold: true },
+        { kind: 'paragraph', text: 'Montos de referencia; las tarifas oficiales pueden variar.' },
+      ],
+    }),
 };

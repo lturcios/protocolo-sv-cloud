@@ -19,8 +19,11 @@ import {
   fontIdFor,
   PT_TO_MM,
   type Filler,
+  type FontRegistry,
   type LaidOutLine,
+  type LaidOutWord,
   type LayoutResult,
+  type Measurer,
 } from '@psv/layout-engine';
 import {
   concatTransformationMatrix,
@@ -145,22 +148,76 @@ export function embedPdfFont(
   });
 }
 
+/** Fonts loaded on demand for measuring and drawing, shared by the plans of every mode. */
+export interface FontKit {
+  readonly registry: FontRegistry;
+  readonly measurer: Measurer;
+  /** Registers the font the first time it is used. */
+  load(fontId: FontId): void;
+  /** Characters without a glyph become "?", as the engine measured them. */
+  visible(text: string, fontId: FontId): string;
+}
+
+export function createFontKit(fonts: FontBytes): FontKit {
+  const registry = createFontRegistry();
+  const loaded = (fontId: FontId) => {
+    if (!registry.has(fontId)) registry.register(fontId, fonts(fontId));
+    return registry.font(fontId);
+  };
+  return {
+    registry,
+    measurer: createMeasurer(registry),
+    load: (fontId) => {
+      loaded(fontId);
+    },
+    visible(text, fontId) {
+      const font = loaded(fontId);
+      let out = '';
+      for (const char of text) out += font.advance(char.codePointAt(0) ?? 0) === null ? '?' : char;
+      return out;
+    },
+  };
+}
+
+/**
+ * Texts (and underlines) of placed words on the baseline `yMm`: every word and segment at the
+ * `xMm` the engine computed.
+ */
+export function wordOps(words: readonly LaidOutWord[], yMm: number, kit: FontKit): DrawOp[] {
+  const ops: DrawOp[] = [];
+  for (const word of words) {
+    const segments = word.segments ?? [{ text: word.text, xMm: word.xMm, style: word.style }];
+    segments.forEach((segment, i) => {
+      const { fontId, sizePt, underline } = segment.style;
+      ops.push({
+        kind: 'text',
+        text: kit.visible(segment.text, fontId),
+        fontId,
+        sizePt,
+        xMm: segment.xMm,
+        yMm,
+      });
+      if (underline === true) {
+        const segmentSizeMm = sizePt * PT_TO_MM;
+        ops.push({
+          kind: 'line',
+          x1Mm: segment.xMm,
+          y1Mm: yMm + UNDERLINE_OFFSET * segmentSizeMm,
+          x2Mm: segments[i + 1]?.xMm ?? word.xMm + word.widthMm,
+          y2Mm: yMm + UNDERLINE_OFFSET * segmentSizeMm,
+          thicknessMm: RULE_THICKNESS * segmentSizeMm,
+        });
+      }
+    });
+  }
+  return ops;
+}
+
 /** The drawing plan of every real side used by the layout, in the layout's order. */
 export function planProtocol(input: ProtocolInput): ProtocolPlan {
   const { layout, typography } = input;
-  const registry = createFontRegistry();
-  const measurer = createMeasurer(registry);
-  const loaded = (fontId: FontId) => {
-    if (!registry.has(fontId)) registry.register(fontId, input.fonts(fontId));
-    return registry.font(fontId);
-  };
-  /** Characters without a glyph become "?", as the engine measured them. */
-  const visible = (text: string, fontId: FontId): string => {
-    const font = loaded(fontId);
-    let out = '';
-    for (const char of text) out += font.advance(char.codePointAt(0) ?? 0) === null ? '?' : char;
-    return out;
-  };
+  const kit = createFontKit(input.fonts);
+  const { measurer } = kit;
   const fillFont = fontIdFor(typography.family, false, false);
   const sizeMm = typography.sizePt * PT_TO_MM;
 
@@ -178,7 +235,7 @@ export function planProtocol(input: ProtocolInput): ProtocolPlan {
         },
       ];
     }
-    loaded(fillFont);
+    kit.load(fillFont);
     const dash = measurer.measure('-', { fontId: fillFont, sizePt: typography.sizePt });
     const count = Math.floor((filler.toMm - filler.fromMm) / dash + 1e-9);
     if (count < 1) return [];
@@ -197,31 +254,7 @@ export function planProtocol(input: ProtocolInput): ProtocolPlan {
 
   function lineOps(line: LaidOutLine): DrawOp[] {
     const ops: DrawOp[] = [...fillOps(line.leadingFiller, line)];
-    for (const word of line.words) {
-      const segments = word.segments ?? [{ text: word.text, xMm: word.xMm, style: word.style }];
-      segments.forEach((segment, i) => {
-        const { fontId, sizePt, underline } = segment.style;
-        ops.push({
-          kind: 'text',
-          text: visible(segment.text, fontId),
-          fontId,
-          sizePt,
-          xMm: segment.xMm,
-          yMm: line.yMm,
-        });
-        if (underline === true) {
-          const segmentSizeMm = sizePt * PT_TO_MM;
-          ops.push({
-            kind: 'line',
-            x1Mm: segment.xMm,
-            y1Mm: line.yMm + UNDERLINE_OFFSET * segmentSizeMm,
-            x2Mm: segments[i + 1]?.xMm ?? word.xMm + word.widthMm,
-            y2Mm: line.yMm + UNDERLINE_OFFSET * segmentSizeMm,
-            thicknessMm: RULE_THICKNESS * segmentSizeMm,
-          });
-        }
-      });
-    }
+    ops.push(...wordOps(line.words, line.yMm, kit));
     ops.push(...fillOps(line.filler, line));
     return ops;
   }

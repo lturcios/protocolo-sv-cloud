@@ -109,7 +109,7 @@ describe('page size (E04-T01, ADR-0002)', () => {
 
   it('renderDocument gives a letter page (215.9 × 279.4 mm)', async () => {
     expect(LETTER).toEqual({ widthMm: 215.9, heightMm: 279.4 });
-    const [box] = await mediaBoxes(await renderDocument({}));
+    const [box] = await mediaBoxes(await renderDocument({ fonts: loadFontBytes }));
     expect(box?.width).toBeCloseTo(612, 6);
     expect(box?.height).toBeCloseTo(792, 6);
   });

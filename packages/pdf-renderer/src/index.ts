@@ -12,6 +12,13 @@ export {
   type PrinterOffsets,
   type PrinterProfile,
 } from './calibration.js';
+export {
+  DOCUMENT_MARGIN_MM,
+  planDocument,
+  type DocumentBlock,
+  type DocumentColumn,
+  type DocumentInput,
+} from './document.js';
 export { LETTER, type PageSize } from './pdf.js';
 export {
   CALIBRATION_INSTRUCTIONS,
@@ -23,11 +30,14 @@ export {
 } from './modes.js';
 export {
   assertImage,
+  createFontKit,
   drawPlan,
   embedPdfFont,
   planProtocol,
+  wordOps,
   type DrawOp,
   type FontBytes,
+  type FontKit,
   type ImageOp,
   type LineOp,
   type PagePlan,
