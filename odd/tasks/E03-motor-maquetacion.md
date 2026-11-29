@@ -53,7 +53,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
 - [x] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: 0b370bf
 - [x] E03-T09 · S30–S34 · ruta: packages/layout-engine · inline · commit: 0095c96
-- [ ] E03-T10 · S35–S36 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T10 · S35–S36 · ruta: packages/layout-engine · inline · commit: 513961f
 
 ## Log
 
@@ -126,3 +126,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
   - M3 folios virtuales desde `lastFolio` en vez de `lastFolio + 1` → fallan §7.4 y §7.8.
   - M4 el corte greedy ignora el ancho del espacio → falla §7.2.
 - L65 2026-11-28 E03-T10 VERIFY: `pnpm -w verify` → 26/26; layout-engine 159 passed, líneas 99.81 %. Suite de invariantes también con FC_SEED 7. S35 CUMPLE (8 propiedades × 500 casos). S36 CUMPLE (M2, M3 y M4 hacen fallar propiedades; M1 documentada como equivalente; todo revertido).
+- L66 2026-11-28 E03-T10 DONE: commit 513961f.

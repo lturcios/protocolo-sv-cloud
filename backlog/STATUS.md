@@ -56,7 +56,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E03-T07 | Relleno de blancos · S | E03-T06 | DONE | 2026-11-28 | ebf0aed |   |
 | E03-T08 | Flujo de caras y folios · M | E03-T05, E01-T01 | DONE | 2026-11-28 | 0b370bf |   |
 | E03-T09 | Orquestación `layout()` y resultado completo · M | E03-T07, E03-T08 | DONE | 2026-11-28 | 0095c96 |   |
-| E03-T10 | Suite de propiedades · M | E03-T09 | IN_PROGRESS |   |   |   |
+| E03-T10 | Suite de propiedades · M | E03-T09 | DONE | 2026-11-28 | 513961f |   |
 | E03-T11 | Golden files · M | E03-T09 | TODO |   |   |   |
 | E03-T12 | Rendimiento · S | E03-T09 | TODO |   |   |   |
 | E03-T13 | Revisión `layout-qa` y cierre de la épica · S | E03-T10, E03-T11, E03-T12 | TODO |   |   |   |
