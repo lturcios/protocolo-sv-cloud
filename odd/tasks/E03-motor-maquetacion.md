@@ -26,7 +26,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
-- [ ] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
 
 ## Log
 
@@ -56,3 +56,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L24 2026-11-28 E03-T04 RED: `pnpm --filter @psv/layout-engine test` → 11 failed (`tokenizeDoc is not a function`).
 - L25 2026-11-28 E03-T04 GREEN: 84 passed, líneas 100 %. Propiedad con 500 documentos aleatorios (tildes, ß, emoji, tabuladores, NBSP, breaks, estilos, `upper`, con y sin `keepNbsp`): reconstrucción = `toPlainText`, cada palabra y segmento coincide con su `[from, to)`, ningún párrafo cruza un salto de párrafo.
 - L26 2026-11-28 E03-T04 VERIFY: `pnpm -w verify` → 26/26. S13 CUMPLE (`Juanito` con segmentos Juan negrita [0,4) e ito [4,7), `Pérez` [8,13)). S14 CUMPLE (ejemplo + propiedad). S15 CUMPLE (marcadores en offsets 3, 7, 8, incluso dos seguidos).
+- L27 2026-11-28 E03-T04 DONE: commit 01f00a5.
