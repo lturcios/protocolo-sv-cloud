@@ -10,10 +10,15 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S3 [E03-T01] `canonicalJson({x: 1.23456})` = `{"x":1.2346}`.
 - S4 [E03-T01] El paquete no importa nada de Node ni DOM (lint pasa).
 - S5 [E03-T01] DoD específica: cobertura ≥ 95%.
+- S6 [E03-T02] Existen 12 archivos `.ttf` con licencia OFL incluida.
+- S7 [E03-T02] La prueba de manifiesto pasa (sha256 coincide).
+- S8 [E03-T02] `loadFontBytes('liberation-mono')` devuelve `Uint8Array` no vacío en Node.
+- S9 [E03-T02] DoD específica: registrar versión de las fuentes en el manifiesto y en Engram (`architecture/fonts`).
 
 ## Tasks
 
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
+- [ ] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: —
 
 ## Log
 
@@ -24,3 +29,9 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L5 2026-11-28 E03-T01 GREEN: 52 passed (vectores NIST "", "abc", 448 y 896 bits, un millón de "a"; bordes de relleno 55/56/63/64/65/119/120 bytes; UTF-8 de 1–4 bytes y sustituto suelto; propiedades con 500 casos). Cobertura de líneas 100 %. `FC_SEED=7` → 52 passed; `FC_SEED=abc` → error claro del preset.
 - L6 2026-11-28 E03-T01 VERIFY: `pnpm -w verify` → 23/23 tasks. S1 CUMPLE (sha256.test "S1"). S2 CUMPLE y S3 CUMPLE (canonical.test "S2", "S3"). S4 CUMPLE: lint pasa, y una prueba negativa temporal (`node:fs`, `node:crypto`, `document`, `TextEncoder`) fue rechazada por ESLint, dependency-cruiser y tsc; archivo borrado. S5 CUMPLE (100 % ≥ 95 %).
 - L7 2026-11-28 E03-T01 DONE: commit a53d67a. Siguiente elegible: E03-T02 (HUMANO solo si no se pueden descargar las fuentes Liberation).
+- L8 2026-11-28 E03-T02 tarea original: "Paquete `@psv/fonts` con fuentes OFL. Objetivo: archivos Liberation Mono/Serif/Sans (4 estilos cada una) + `OFL.txt` + `fonts.manifest.json` (id, familia, estilo, archivo, sha256, versión) + función `loadFontBytes(id)` para Node y URL para web. HUMANO: sí, solo si el agente no puede descargar las fuentes desde el repositorio oficial de Liberation Fonts (entonces Luis las coloca en `packages/fonts/files/`)."
+- L9 2026-11-28 E03-T02 descarga: `gh release view` en liberationfonts/liberation-fonts → release 2.1.5 (2021-09-30), adjunto oficial liberation-fonts-ttf-2.1.5.tar.gz (sha256 7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0). 12 TTF con firma 00 01 00 00 y LICENSE = SIL OFL 1.1 (copyright Google 2010 y Red Hat 2012, nombre reservado "Liberation"; se distribuyen sin modificar). No hace falta la parte HUMANO.
+- L10 2026-11-28 E03-T02 decisiones: dos entradas. `@psv/fonts` no lee archivos (catálogo `FONTS`, `FONT_IDS` de spec §2, `fontUrl(id)` para `@font-face`), así que la pueden importar la web y el motor puro. `@psv/fonts/node` tiene `loadFontBytes(id)`, que devuelve una copia en un `Uint8Array` simple (no `Buffer`). El manifiesto se genera con `scripts/write-manifest.mjs` y vive en `files/` junto a `OFL.txt` (ADR-0005). Se omitió AUTHORS: la OFL solo exige la licencia y el copyright, que están en `OFL.txt`.
+- L11 2026-11-28 E03-T02 RED: `pnpm --filter @psv/fonts test` sin manifiesto ni funciones → suite fallida (ENOENT fonts.manifest.json).
+- L12 2026-11-28 E03-T02 GREEN: 13 passed, líneas 100 %. Prueba en contra: alterar un sha256 del manifiesto → fallan S7 y S8; restaurado → 13 passed. El build `dist/node.js` carga `liberation-serif` (393576 bytes). Los `.ttf` son binarios para git (`diff`/`text` sin definir).
+- L13 2026-11-28 E03-T02 VERIFY: `pnpm -w verify` → 25/25 tasks. S6 CUMPLE (12 TTF con firma TrueType + OFL.txt con avisos). S7 CUMPLE (sha256 de los 12). S8 CUMPLE (Uint8Array no vacío, prototipo Uint8Array). S9 CUMPLE (versión 2.1.5 en el manifiesto y en `FONTS_VERSION`; Engram `architecture/fonts`).
