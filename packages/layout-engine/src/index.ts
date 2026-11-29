@@ -22,6 +22,14 @@ export {
   type OpenFont,
 } from './fonts/registry.js';
 export {
+  positionLine,
+  type LaidOutSegment,
+  type LaidOutWord,
+  type LineAlign,
+  type PositionedLine,
+  type PositionOptions,
+} from './justify.js';
+export {
   createMeasurer,
   PT_TO_MM,
   unitsToMm,

@@ -197,6 +197,13 @@ Para renglones que no son el último del párrafo ni terminan en `break` y con `
 Si `gap > maxWordGapRatio * anchoEspacio` (renglón con muy pocas palabras), el renglón se alinea a la izquierda y se aplica relleno. Renglón de una sola palabra: izquierda + relleno.
 Las posiciones `xMm` de cada palabra se calculan acumulando; la última palabra justificada termina exactamente en `xEnd` (se ajusta el error de redondeo en el último hueco).
 
+Aclaraciones (E03-T06, `positionLine`):
+- Cada hueco tiene su propio espacio natural (el estilo de la palabra anterior); el sobrante se reparte por igual: `gap_i = espacio_i + extra / huecos`. El umbral se aplica hueco por hueco: si alguno supera `maxWordGapRatio × espacio_i`, el renglón va a la izquierda.
+- Se justifica solo un renglón cerrado por ajuste (`WRAP`) con al menos dos palabras y `extra ≥ 0`. El último del párrafo, el que termina en `break`, el de una sola palabra (incluido un fragmento de corte forzado) y el que desborda con `NONE` van a la izquierda, marcados `fillable` para §6.4.
+- `xMm_i = xStart + ancho natural previo (unidades → mm una vez) + i × extra / huecos`, calculado desde el inicio sin acumular redondeo. La última palabra justificada usa `round4(xEnd) − round4(ancho)`, así que su fin coincide con `xEnd` en los valores redondeados.
+- `minWordGapRatio` no interviene: el corte greedy nunca deja un renglón más ancho que el útil, así que nunca hace falta comprimir.
+- `LaidOutWord.style` es el del primer segmento; `segments` aparece solo en palabras con estilos mixtos (cada uno con su `xMm`); `hyphenated` solo en fragmentos de corte forzado; `underline` solo cuando es verdadero.
+
 ### 6.4 Relleno de blancos (DR-040)
 Para renglones no justificados (último del párrafo, `break`, alineación izquierda) con espacio restante ≥ `fillerMinMm`:
 - `DASHES`: `filler = {fromMm: finUltimaPalabra + anchoEspacio, toMm: xEnd}`; el renderer dibuja tantos `-` como quepan completos, alineados a la derecha.

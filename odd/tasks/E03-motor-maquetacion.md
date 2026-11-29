@@ -23,6 +23,10 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S16 [E03-T05] Con ancho útil de exactamente N caracteres monoespaciados, un texto de 2N+1 caracteres sin espacios en palabras de 5 letras produce el número esperado de renglones (caso calculado en la prueba).
 - S17 [E03-T05] Una palabra más larga que el renglón se divide con `-` y emite `WORD_TOO_LONG`.
 - S18 [E03-T05] Invariante de ancho (§7.2) en propiedad con 500 casos.
+- S19 [E03-T06] En renglones justificados la última palabra termina en `xEndMm ± 1e-4` (§7.7).
+- S20 [E03-T06] Último renglón de párrafo y renglones con `break` no se justifican.
+- S21 [E03-T06] Renglón cuyo hueco excede `maxWordGapRatio` queda alineado a la izquierda y marcado para relleno.
+- S22 [E03-T06] `align: LEFT` desactiva la justificación.
 
 ## Tasks
 
@@ -31,6 +35,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
 - [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
 - [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
+- [ ] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -68,3 +73,8 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L32 2026-11-28 E03-T05 GREEN: 98 passed, líneas 100 %. La propiedad (500 casos: 3 familias, 8–16 pt, 15–180 mm, negrita/cursiva, breaks) también pasa con FC_SEED 1, 2 y 3.
 - L33 2026-11-28 E03-T05 VERIFY: `pnpm -w verify` → 26/26. S16 CUMPLE: (a) N = 17, 6 palabras de 5 letras = 35 = 2N+1 caracteres → 2 renglones exactamente llenos (esperado ⌈6/⌊18/6⌋⌉ = 2), y con N = 16 → 3; (b) palabra de 35 letras → "16+-", "16+-", "3". S17 CUMPLE ("otorrin-", "olaring-", "ólogo"; dos WORD_TOO_LONG con su renglón; con NONE, palabra entera y advertencia). S18 CUMPLE (ancho ≤ útil + 1e-3 mm y conservación del texto, 500 casos).
 - L34 2026-11-28 E03-T05 DONE: commit f5d10bf.
+- L35 2026-11-28 E03-T06 tarea original: "Justificación. Objetivo: spec §6.3 con ajuste del último hueco y umbral `maxWordGapRatio`."
+- L36 2026-11-28 E03-T06 decisiones: `positionLine(line, {unitsPerEm, sizePt, xStartMm, xEndMm, align 'JUSTIFY'|'LEFT', maxWordGapRatio})` → `{xStartMm, xEndMm, words: LaidOutWord[], justified, fillable, contentEndMm}`. Umbral por hueco con su propio espacio natural. Justifica solo `WRAP` con ≥ 2 palabras y sobrante ≥ 0. Posiciones calculadas desde el inicio; la última palabra justificada termina en `round4(xEnd)` exacto. `minWordGapRatio` no aplica (greedy nunca obliga a comprimir). CENTER queda para T07 (la ficha lo asigna allí). Una pieza sin segmentos lanza error en vez de inventar una fuente.
+- L37 2026-11-28 E03-T06 RED: `pnpm --filter @psv/layout-engine test` → 12 failed (`positionLine is not a function`). Durante GREEN falló una prueba mal armada (70 letras + " y" cabían en 75 caracteres); se corrigió el caso a 71 + " y" en 72, con el ancho medido.
+- L38 2026-11-28 E03-T06 GREEN: 110 passed, líneas 100 %. Propiedad de 500 casos (3 familias, 40–170 mm, JUSTIFY y LEFT, negrita y subrayado): fin justificado a ≤ 1e-4 de xEnd, orden estricto sin solapes (§7.3) y dentro del área (§7.2); pasa también con FC_SEED 1, 2 y 3.
+- L39 2026-11-28 E03-T06 VERIFY: `pnpm -w verify` → 26/26. S19 CUMPLE (ejemplo notarial de 3 renglones + propiedad; huecos iguales). S20 CUMPLE (renglón con break y último renglón: sin justificar, primera palabra en xStart). S21 CUMPLE ("aa bb" con hueco enorme → izquierda y `fillable`; con ratio 1000 se justifica). S22 CUMPLE (LEFT: ningún renglón justificado).
