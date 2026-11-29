@@ -2,12 +2,24 @@
 // the browser (offline printing): no Node APIs.
 export { LETTER, type PageSize } from './pdf.js';
 export {
+  drawProtocolPlan,
+  embedPdfFont,
+  planProtocol,
+  type DrawOp,
+  type FontBytes,
+  type LineOp,
+  type PagePlan,
+  type ProtocolInput,
+  type ProtocolPlan,
+  type ProtocolTypography,
+  type TextOp,
+} from './protocol.js';
+export {
   renderCalibration,
   renderDocument,
   renderPatch,
   renderProtocol,
   renderTest,
-  type ProtocolInput,
 } from './render.js';
 export { mmToPt, pdfPoint, PT_PER_MM, ptToMm, type PdfPoint } from './units.js';
 export { RENDERER_VERSION } from './version.js';

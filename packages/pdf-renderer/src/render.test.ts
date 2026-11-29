@@ -1,3 +1,4 @@
+import { loadFontBytes } from '@psv/fonts/node';
 import type { LayoutResult } from '@psv/layout-engine';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import {
 } from './index.js';
 
 const SHEET = { widthMm: 216, heightMm: 330 };
+const FONTS = { fonts: loadFontBytes, typography: { family: 'SERIF', sizePt: 12 } } as const;
 
 /** A LayoutResult with no lines (enough for the page structure of E04-T01). */
 const emptyLayout = (sidesUsed: LayoutResult['sidesUsed'] = []): LayoutResult => ({
@@ -54,7 +56,9 @@ describe('millimetres and points (E04-T01)', () => {
 
 describe('page size (E04-T01, ADR-0002)', () => {
   it('S2: an empty 216 × 330 mm PDF has MediaBox [0 0 612.28 935.43] (±0.01)', async () => {
-    const [box] = await mediaBoxes(await renderProtocol({ layout: emptyLayout(), sheet: SHEET }));
+    const [box] = await mediaBoxes(
+      await renderProtocol({ layout: emptyLayout(), sheet: SHEET, ...FONTS }),
+    );
     expect(box?.x).toBe(0);
     expect(box?.y).toBe(0);
     expect(Math.abs((box?.width ?? 0) - 612.28)).toBeLessThanOrEqual(0.01);
@@ -67,7 +71,7 @@ describe('page size (E04-T01, ADR-0002)', () => {
       { folio: 3, side: 'FRENTE' },
     ]);
     for (const render of [renderProtocol, renderTest]) {
-      const boxes = await mediaBoxes(await render({ layout, sheet: SHEET }));
+      const boxes = await mediaBoxes(await render({ layout, sheet: SHEET, ...FONTS }));
       expect(boxes).toHaveLength(2);
       for (const box of boxes) {
         expect(box.width).toBeCloseTo(mmToPt(216), 6);
@@ -105,7 +109,7 @@ describe('page size (E04-T01, ADR-0002)', () => {
 
 describe('fixed metadata (ADR-0002, reproducibility)', () => {
   it('sets producer, creator and fixed dates, and renders the same bytes twice', async () => {
-    const input = { layout: emptyLayout([{ folio: 1, side: 'FRENTE' }]), sheet: SHEET };
+    const input = { layout: emptyLayout([{ folio: 1, side: 'FRENTE' }]), sheet: SHEET, ...FONTS };
     const first = await renderProtocol(input);
     const pdf = await PDFDocument.load(first, { updateMetadata: false });
     expect(pdf.getProducer()).toBe('Protocolo SV Cloud');

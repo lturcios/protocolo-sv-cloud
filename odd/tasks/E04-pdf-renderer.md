@@ -8,10 +8,14 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - S1 [E04-T01] `mmToPt(25.4) = 72`.
 - S2 [E04-T01] Un PDF vacío de 216 × 330 mm tiene `MediaBox` = [0 0 612.28 935.43] (±0.01).
 - S3 [E04-T01] DoD específica: cobertura ≥ 85%.
+- S4 [E04-T02] El texto extraído del PDF (pdf-lib no extrae; usar `pdftotext` si existe o verificar operadores) contiene las palabras en orden.
+- S5 [E04-T02] Un renglón con filler DASHES contiene solo guiones completos que no exceden `toMm`.
+- S6 [E04-T02] El PDF incrusta solo las fuentes usadas.
 
 ## Tasks
 
 - [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
+- [ ] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: —
 
 ## Log
 
@@ -22,3 +26,9 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L5 2026-11-29 E04-T01 GREEN: 10 passed, líneas 100 %.
 - L6 2026-11-29 E04-T01 VERIFY: `pnpm -w verify` → 30/30. S1 CUMPLE (`mmToPt(25.4) = 72` exacto). S2 CUMPLE (MediaBox de 216 × 330 mm: x 0, y 0, 612.28 × 935.43 ± 0.01, leído con `PDFDocument.load`). S3 CUMPLE (100 % ≥ 85 %).
 - L7 2026-11-29 E04-T01 DONE: commit 1d84586.
+- L8 2026-11-29 E04-T02 tarea original: "Render de renglones de protocolo. Objetivo: dibujar palabras, segmentos, subrayado y rellenos (`DASHES`, `LINE`) en sus coordenadas, con fuentes incrustadas en subconjunto."
+- L9 2026-11-29 E04-T02 riesgos revisados en pdf-lib 1.17.1 antes de diseñar: (1) sin `customName`, el nombre de la fuente lleva un sufijo de un generador interno (`context.addRandomSuffix`) → se pasa un nombre fijo por fuente; (2) `encodeText` usa `font.layout(text, features)` de fontkit, que por defecto aplica sustituciones (liga, ccmp, calt…) → se desactivan y una propiedad comprueba que codificar una palabra da los mismos glifos que codificar letra por letra (así el ancho dibujado = suma de avances que midió el motor). `pdftotext` existe en esta máquina (/mingw64/bin) y la CI instala poppler-utils.
+- L10 2026-11-29 E04-T02 decisiones: `planProtocol(input)` arma un plan puro en mm (textos y líneas por cara, en el orden de `sidesUsed`) y `drawProtocolPlan` lo ejecuta con pdf-lib; `renderProtocol`/`renderTest` usan los dos. La entrada ahora pide `fonts: (id) => bytes` (en Node `loadFontBytes`; en el navegador, los archivos de `fontUrl`) y `typography: {family, sizePt}` para la fuente de los guiones. Cada palabra y cada segmento se dibujan en el `xMm` del motor; subrayado a la línea base + 0.12 × tamaño (grosor 0.06 × tamaño); relleno `LINE` a la línea base − 0.25 × tamaño; `DASHES` con `n = ⌊(to − from) / ancho('-')⌋` guiones alineados a la derecha en `toMm`; `leadingFiller` igual; los renglones virtuales no se dibujan. Fuentes con `@pdf-lib/fontkit` 1.1.1 (aprobada), subconjunto, nombre fijo ("LiberationSerif-Bold") y todas las sustituciones apagadas; un carácter sin glifo se dibuja como "?" (igual que lo midió el motor, usando su registro). Solo se incrustan las fuentes que aparecen en el plan. @psv/fonts pasa a dependencias (tipos públicos); los tipos de Node solo en las pruebas.
+- L11 2026-11-29 E04-T02 RED: 8 failed (`planProtocol is not a function`, sin fuentes incrustadas). En GREEN la prueba de `pdftotext` se omitía: el `pdftotext` de esta máquina es Xpdf 4.00, que responde a `-v` con código 99; la detección ahora solo lo da por ausente si no se encuentra el programa.
+- L12 2026-11-29 E04-T02 GREEN: 21 passed, líneas 98 %. Propiedades: codificar una palabra da los mismos glifos que codificar letra por letra (300 casos con fi/ffl/ffi, acento descompuesto, ñ); el ancho de pdf-lib (`widthOfTextAtSize`) es igual al del motor a menos de 1e-9 mm en Mono, Serif Bold y Sans Italic (300 casos). pdf-lib escribe la tabla `W` como `advanceWidth × 1000 / unitsPerEm` sin redondear.
+- L13 2026-11-29 E04-T02 VERIFY: `pnpm -w verify` → 30/30. S4 CUMPLE (`pdftotext -raw -enc UTF-8` sobre el PDF: las palabras salen en el orden del layout; además el plan dibuja cada segmento en sus coordenadas). S5 CUMPLE (solo "-", cantidad máxima que cabe, fin a ≤ 1e-9 de `toMm`). S6 CUMPLE (documento con regular y negrita → solo `/LiberationSerif-Bold` y `/LiberationSerif-Regular` como fuentes Type0).

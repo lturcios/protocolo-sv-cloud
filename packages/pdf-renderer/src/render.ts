@@ -6,21 +6,16 @@
  * The renderer never decides line breaks or word positions: everything comes from the engine's
  * LayoutResult (ADR-0001).
  */
-import type { LayoutResult } from '@psv/layout-engine';
 import { addPage, assertPageSize, createPdf, LETTER, savePdf, type PageSize } from './pdf.js';
+import { drawProtocolPlan, planProtocol, type ProtocolInput } from './protocol.js';
 
-export interface ProtocolInput {
-  readonly layout: LayoutResult;
-  /** Size of the protocol sheet (from the sheet profile). */
-  readonly sheet: PageSize;
-}
-
-/** One page per real side used by the layout; a single blank page when there is none. */
+/** One page per real side used by the layout with its lines; one blank page when there is none. */
 async function sidePages(input: ProtocolInput): Promise<Uint8Array> {
   assertPageSize(input.sheet);
   const pdf = await createPdf();
-  const sides = Math.max(1, input.layout.sidesUsed.length);
-  for (let i = 0; i < sides; i++) addPage(pdf, input.sheet);
+  const plan = planProtocol(input);
+  if (plan.pages.length === 0) addPage(pdf, input.sheet);
+  else await drawProtocolPlan(pdf, plan, input.sheet, input.fonts);
   return savePdf(pdf);
 }
 
