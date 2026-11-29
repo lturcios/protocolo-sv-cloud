@@ -16,6 +16,9 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - S9 [E04-T04] La hoja de calibración incluye el texto "Imprimir al 100%, sin ajustar a página, sin márgenes adicionales".
 - S10 [E04-T04] Las cruces están a 15 mm de cada borde (verificado por coordenadas en la prueba).
 - S11 [E04-T04] `renderTest` incluye la imagen de fondo (si se provee) y la marca diagonal.
+- S12 [E04-T05] Dos renders de la misma entrada en Node producen el mismo sha256.
+- S13 [E04-T05] El render en navegador produce el mismo sha256 que en Node.
+- S14 [E04-T05] DoD específica: si no se logra igualdad byte a byte, documentar la causa y proponer ADR (no forzar).
 
 ## Tasks
 
@@ -23,6 +26,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
+- [ ] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: —
 
 ## Log
 
@@ -53,3 +57,9 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L25 2026-11-29 E04-T04 GREEN: 43 passed, líneas 99.5 %.
 - L26 2026-11-29 E04-T04 VERIFY: `pnpm -w verify` → 30/30. S9 CUMPLE (texto en el plan de cada página y extraído con `pdftotext`). S10 CUMPLE (brazos horizontal y vertical de cada cruz centrados exactamente en (15, 15), (201, 15), (15, 315) y (201, 315) en las dos caras; P1 y P2). S11 CUMPLE (imagen primera a 216 × 330 mm y objeto `/Image` en el PDF; sin fondo no hay imagen; marca al final con el ángulo exacto, centrada a < 3 mm, y extraída con `pdftotext`). Además: retícula 10…210 × 10…320, 24 renglones del perfil por cara, 217 marcas de regla, salida idéntica en dos renders.
 - L27 2026-11-29 E04-T04 DONE: commit 87b8371.
+- L28 2026-11-29 E04-T05 tarea original: "Huella reproducible Node = navegador. Objetivo: metadatos fijos y salida estable; prueba que compara sha256 en Node y en navegador (Playwright o vitest browser mode)." Verificación: `pnpm --filter @psv/pdf-renderer test && pnpm -w e2e --grep pdf-hash`.
+- L29 2026-11-29 E04-T05 plan: en Playwright, Vite (8.4.0, la versión de apps/web) empaqueta una entrada que importa @psv/pdf-renderer; la página recibe el mismo `LayoutResult`, las fuentes en base64 y el fondo PNG, renderiza y calcula sha256 con `crypto.subtle`; Node renderiza lo mismo y calcula con `node:crypto` (implementaciones independientes). Modos: protocolo, prueba con fondo, calibración. La CI no corre e2e (no tiene ese paso); Chromium de Playwright está instalado en esta máquina.
+- L30 2026-11-29 E04-T05 PAUSA (límite de uso): escritos sin commit e2e/fixtures/pdf-hash-entry.ts, e2e/tests/pdf-hash.spec.ts, deps de e2e (@psv/pdf-renderer, @psv/layout-engine, @psv/fonts, vite 8.4.0) y la prueba S12 en packages/pdf-renderer/src/modes.test.ts (pasa). Al correr `npx playwright test --grep pdf-hash` falla al cargar el spec en Node: `TypeError: inflate is not a function` en unicode-trie 2.0.0 (dependencia de fontkit 2.0.4, vía unicode-properties), al importar @psv/layout-engine desde el transformador de Playwright; luego 'No tests found'. Siguiente paso: aislar si es interoperabilidad CJS/ESM de tiny-inflate bajo el cargador de Playwright (probar import dinámico o mover el cálculo Node a un proceso hijo) antes de evaluar el lado navegador.
+- L31 2026-11-29 E04-T05 reanudación: el error `inflate is not a function` (unicode-trie, vía fontkit) aparece al importar @psv/layout-engine desde el cargador de Playwright; con `node` puro no ocurre. Solución: el lado Node pasa a `e2e/fixtures/pdf-hash-node.mjs` (layout + render de los tres modos + sha256 con `node:crypto`, imprime JSON), que el spec ejecuta con `process.execPath`. El navegador falló luego con `crypto.subtle` indefinido: `about:blank` no es contexto seguro; el spec navega primero a la web local (`page.goto('/')`, localhost). `Buffer` en el `.mjs` se importa de `node:buffer` (ESLint no lo tiene como global).
+- L32 2026-11-29 E04-T05 GREEN: `npx playwright test --grep pdf-hash` → 3 passed (desktop; 6 omitidas por ser independientes del viewport). Prueba en contra: el lado navegador con 11 pt en vez de 12 → el hash difiere y la prueba falla (archivo restaurado). El comando de la ficha `pnpm -w e2e --grep pdf-hash` falla porque turbo rechaza `--grep`; la forma correcta es `pnpm -w e2e -- --grep pdf-hash` (anotado en la ficha): 3 passed. Suite e2e completa: 12 passed (incluye el smoke de E00).
+- L33 2026-11-29 E04-T05 VERIFY: `pnpm -w verify` → 31/31. S12 CUMPLE (dos renders en Node con el mismo sha256: prueba de modes.test.ts; el script Node da el mismo hash en cada ejecución). S13 CUMPLE (sha256 del navegador = Node en protocolo bc803a90…, prueba cbc13123… y calibración 2547535a…). S14 CUMPLE sin ADR: la igualdad byte a byte se logró (pdf-lib usa un generador con semilla fija y las fuentes llevan nombre fijo).

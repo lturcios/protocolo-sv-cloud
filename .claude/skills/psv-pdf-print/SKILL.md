@@ -17,6 +17,7 @@ description: Generación de PDF con @psv/pdf-renderer (protocolo, prueba en bond
 - `pdfDoc.setCreationDate(fixed)`, `setModificationDate(fixed)`, `setProducer('Protocolo SV Cloud')`, `setCreator('psv-pdf-renderer <version>')`, sin título con fecha.
 - Fecha fija = `new Date(0)` o derivada de `inputHash`; ID de documento derivado de `inputHash`.
 - `save({ useObjectStreams: false })` para salida estable entre entornos. Verifica que Node y navegador producen el mismo sha256 (prueba en Vitest con entorno `jsdom`/`happy-dom` o Playwright).
+- Verificado en E04-T05 (`e2e/tests/pdf-hash.spec.ts`, `pnpm -w e2e -- --grep pdf-hash`): mismo sha256 en Node y Chromium para protocolo, prueba y calibración. El lado Node corre en un proceso `node` aparte (`e2e/fixtures/pdf-hash-node.mjs`) porque el cargador de Playwright rompe la interoperabilidad CommonJS de las dependencias de fontkit; el navegador necesita contexto seguro (`page.goto("/")` en localhost) para `crypto.subtle`. pdf-lib es determinista porque su generador interno lleva semilla fija y las fuentes llevan `customName`.
 
 ## Modos
 | Modo | Contenido |

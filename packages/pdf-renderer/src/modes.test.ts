@@ -264,3 +264,19 @@ describe('test sheet on plain paper (E04-T04, FR-PRT-02)', () => {
     expect(await renderTest(input)).toEqual(await renderTest(input));
   });
 });
+
+describe('reproducible fingerprint in Node (E04-T05)', () => {
+  const sha256 = async (bytes: Uint8Array) => {
+    const { createHash } = await import('node:crypto');
+    return createHash('sha256').update(bytes).digest('hex');
+  };
+
+  it('S12: two renders of the same input give the same sha256 (protocol, test, calibration)', async () => {
+    const renders = [
+      () => renderTest({ ...testInput, background: { FRENTE: PNG } }),
+      () => renderCalibration({ sheet: SHEET, fonts: loadFontBytes }),
+    ];
+    for (const render of renders)
+      expect(await sha256(await render())).toBe(await sha256(await render()));
+  });
+});

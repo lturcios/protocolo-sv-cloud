@@ -70,7 +70,7 @@
   1. Dos renders de la misma entrada en Node producen el mismo sha256.
   2. El render en navegador produce el mismo sha256 que en Node.
 - **DoD específica:** si no se logra igualdad byte a byte, documentar la causa y proponer ADR (no forzar).
-- **Verificación:** `pnpm --filter @psv/pdf-renderer test && pnpm -w e2e --grep pdf-hash`
+- **Verificación:** `pnpm --filter @psv/pdf-renderer test && pnpm -w e2e --grep pdf-hash` (con turbo, los argumentos van tras `--`: `pnpm -w e2e -- --grep pdf-hash`; nota E04-T05)
 
 ### E04-T06 — Golden PDF rasterizado
 - **Objetivo:** pruebas `test:golden` con `pdftoppm -r 150` + pixelmatch para 5 casos (protocolo, prueba, calibración, parche vacío, documento).
