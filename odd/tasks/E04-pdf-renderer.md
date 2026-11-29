@@ -32,7 +32,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - [x] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: 87b8371
 - [x] E04-T05 · S12–S14 · ruta: packages/pdf-renderer + e2e · inline · commit: 8570541
 - [x] E04-T06 · S15–S16 · ruta: packages/pdf-renderer/test/golden · inline · commit: 5ffee8f
-- [ ] E04-T07 · S17–S18 · ruta: packages/pdf-renderer/src/document.ts · inline · commit: —
+- [x] E04-T07 · S17–S18 · ruta: packages/pdf-renderer/src/document.ts · inline · commit: f476e30
 
 ## Log
 
@@ -82,3 +82,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L44 2026-11-29 E04-T07 GREEN: `src/document.ts` (`planDocument`, `DOCUMENT_MARGIN_MM`, bloques heading/paragraph/table, encabezado y pie) y `renderDocument(input)` usa el plan con `drawPlan`. REFACTOR: el dibujo de palabras de `planProtocol` pasó a `createFontKit` + `wordOps` (compartidos). Hallazgo: `breakParagraph` mide el espacio también con la variante regular aunque el texto vaya en negrita, así que se registran ambas. 51/51. La entrada de `renderDocument` cambió (`{ pages? }` del esqueleto T01 → `DocumentInput` con `fonts`); sin consumidores fuera del paquete.
 - L45 2026-11-29 E04-T07 golden: antes de regenerar, comparación vía Docker (poppler 24.02.0): protocolo, prueba, calibración y parche vacío con 0 píxeles distintos (el refactor no cambia la salida) y solo `documento` falla, como se esperaba. `golden:update` reescribió solo `documento.png` (git: 1 archivo); revisado a la vista: encabezado en negrita con raya, título centrado, párrafo ajustado en dos renglones, tabla con títulos en negrita, celda envuelta en dos renglones, montos alineados a la derecha, totales, nota de referencia y "Página 1 de 1".
 - L46 2026-11-29 E04-T07 VERIFY: `pnpm -w verify` → 32/32; `pnpm --filter @psv/pdf-renderer test` 51/51, cobertura 97.6 % líneas. S17 CUMPLE, S18 CUMPLE (evidencia en L43).
+- L47 2026-11-29 E04-T07 DONE: commit f476e30.

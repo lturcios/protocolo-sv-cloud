@@ -71,7 +71,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E04-T04 | Modos prueba y calibración · M | E04-T03 | DONE | 2026-11-29 | 87b8371 |   |
 | E04-T05 | Huella reproducible Node = navegador · M | E04-T02 | DONE | 2026-11-29 | 8570541 |   |
 | E04-T06 | Golden PDF rasterizado · S | E04-T04 | DONE | 2026-11-29 | 5ffee8f |   |
-| E04-T07 | Modo documento (carta) · M | E04-T02 | IN_PROGRESS |   |   |   |
+| E04-T07 | Modo documento (carta) · M | E04-T02 | DONE | 2026-11-29 | f476e30 |   |
 | E04-T08 | CLI de prueba física · S | E04-T04 | TODO |   |   |   |
 | E04-T09 | Prueba física en impresoras reales (Puerta G1) **(HUMANO)** · S | E04-T08, E00-T10 | TODO |   |   |   |
 
