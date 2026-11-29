@@ -259,6 +259,9 @@ importers:
 
   packages/layout-engine:
     dependencies:
+      '@psv/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@psv/fonts':
         specifier: workspace:*
         version: link:../fonts

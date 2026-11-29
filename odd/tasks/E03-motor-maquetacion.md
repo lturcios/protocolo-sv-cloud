@@ -17,12 +17,16 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S10 [E03-T03] En Liberation Mono 12 pt, `measure('A')` = `measure('i')` = 600/1000 em → 2.54 mm (±1e-4) (verificar unitsPerEm real del archivo y ajustar el esperado en la prueba según el archivo; documentar).
 - S11 [E03-T03] `measure('ab') = measure('a') + measure('b')` para las tres familias (sin kerning).
 - S12 [E03-T03] Caché: segunda medición de la misma palabra no llama a fontkit (espía).
+- S13 [E03-T04] `[{text:'Juan', bold}, {text:'ito '}, {text:'Pérez'}]` → palabras `Juanito` (2 segmentos) y `Pérez`.
+- S14 [E03-T04] Offsets: concatenar las palabras con espacios reproduce el texto plano normalizado y cada palabra conoce su `[from,to)`.
+- S15 [E03-T04] Un `break` produce un marcador que obliga a terminar renglón.
 
 ## Tasks
 
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
+- [ ] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -47,3 +51,8 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L19 2026-11-28 E03-T03 GREEN: 73 passed, líneas 100 %. Incluye "AV", "To", "fi", "ffl" en Serif y Sans Bold = suma de sus letras (sin kerning ni ligaduras), propiedad de aditividad con 500 casos en las 12 fuentes, y espía de llamadas a fontkit. Las versiones de navegador y de Node de fontkit dan el mismo ancho ("Notario" en Serif = 6256 unidades).
 - L20 2026-11-28 E03-T03 VERIFY: `pnpm -w verify` → 26/26 tasks. S10 CUMPLE con el valor del archivo: unitsPerEm 2048, 1229 unidades → 2.540413 mm (la ficha suponía 600/1000 em = 2.54; diferencia 4e-4 mm, documentada en spec §5). S11 CUMPLE (3 familias, unidades exactas). S12 CUMPLE (segunda medición y otro tamaño sin llamadas a fontkit; LRU desaloja la menos reciente).
 - L21 2026-11-28 E03-T03 DONE: commit 4980f74.
+- L22 2026-11-28 E03-T04 tarea original: "Tokenización con segmentos de estilo. Objetivo: convertir `ResolvedDoc` en párrafos de palabras con segmentos de estilo y `break`s, conservando offsets del texto plano. Pasos sugeridos: el espacio adopta el estilo de la palabra anterior; palabras con estilos mixtos producen `segments`."
+- L23 2026-11-28 E03-T04 decisiones: `tokenizeDoc(doc, {keepNbsp})` reutiliza `normalizeDoc` de `@psv/domain` (nueva dependencia interna, permitida por docs/04 §2) en vez de normalizar por su cuenta: así su texto es `toPlainText(doc).text` por construcción. Recorrido por unidades de código para que cada offset avance de a uno (pares sustitutos incluidos). Segmentos contiguos del mismo estilo se fusionan. `spaceStyleAfter(word)` da el estilo del espacio (último segmento de la palabra anterior). Cada `break` es un marcador `{kind:'break', from, to}`; T05 lo usa para cerrar el renglón.
+- L24 2026-11-28 E03-T04 RED: `pnpm --filter @psv/layout-engine test` → 11 failed (`tokenizeDoc is not a function`).
+- L25 2026-11-28 E03-T04 GREEN: 84 passed, líneas 100 %. Propiedad con 500 documentos aleatorios (tildes, ß, emoji, tabuladores, NBSP, breaks, estilos, `upper`, con y sin `keepNbsp`): reconstrucción = `toPlainText`, cada palabra y segmento coincide con su `[from, to)`, ningún párrafo cruza un salto de párrafo.
+- L26 2026-11-28 E03-T04 VERIFY: `pnpm -w verify` → 26/26. S13 CUMPLE (`Juanito` con segmentos Juan negrita [0,4) e ito [4,7), `Pérez` [8,13)). S14 CUMPLE (ejemplo + propiedad). S15 CUMPLE (marcadores en offsets 3, 7, 8, incluso dos seguidos).

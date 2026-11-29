@@ -19,4 +19,14 @@ export {
   type WordMeasure,
 } from './measure.js';
 export { sha256, sha256Hex, utf8Bytes } from './sha256.js';
+export {
+  spaceStyleAfter,
+  tokenizeDoc,
+  type LineBreak,
+  type SegmentStyle,
+  type TokenizedDoc,
+  type TokenParagraph,
+  type Word,
+  type WordSegment,
+} from './tokenize.js';
 export { ENGINE_VERSION } from './version.js';

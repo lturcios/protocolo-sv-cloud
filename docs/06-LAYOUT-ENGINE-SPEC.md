@@ -174,6 +174,12 @@ Redondeo: todas las coordenadas de salida se redondean a 4 decimales con `Math.r
 ### 6.1 Tokenización
 Cada párrafo se convierte en una secuencia de *palabras* separadas por espacios. Una palabra puede tener varios segmentos de estilo (p. ej. `**Juan**ito`). Los `break` cierran el renglón actual sin justificarlo.
 
+Aclaraciones (E03-T04, `tokenizeDoc`):
+- Primero aplica `normalizeDoc` de `@psv/domain` (idempotente), así que `TokenizedDoc.text` es igual a `toPlainText(doc).text` y los offsets `[from, to)` de palabras, segmentos y `break`s apuntan a ese texto.
+- Tras normalizar, el único separador es el espacio `U+0020`; un espacio no separable conservado con `keepNbsp` queda dentro de la palabra.
+- Los runs contiguos con el mismo estilo (negrita, cursiva, subrayado) forman un solo segmento; `upper` ya viene aplicado al texto.
+- El espacio entre dos palabras toma el estilo del último segmento de la palabra anterior (`spaceStyleAfter`), aunque en el documento el carácter de espacio pertenezca al run siguiente.
+
 ### 6.2 Cortes de renglón (first-fit / greedy)
 Para cada palabra: si `anchoActual + espacio + anchoPalabra ≤ usableWidth` se agrega; si no, se cierra el renglón y la palabra pasa al siguiente. Si la palabra sola excede `usableWidth`: con `FORCED_ONLY` se corta por caracteres dejando un guion `-` al final del fragmento (el guion cuenta en el ancho) y se emite `WORD_TOO_LONG`; con `NONE` se coloca igualmente y se emite la advertencia (desborda).
 

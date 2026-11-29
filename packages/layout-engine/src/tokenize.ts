@@ -1,0 +1,149 @@
+/**
+ * Tokenization (spec 06 §6.1): a `ResolvedDoc` becomes paragraphs of words and forced breaks,
+ * each with its `[from, to)` offsets in the normalized plain text (the `src` of FR-LAY-08).
+ *
+ * The document is first normalized with `normalizeDoc` from @psv/domain, the same core behind
+ * `toPlainText` and the ProseMirror position maps, so the offsets here can never disagree with
+ * them. Normalizing an already normalized document changes nothing.
+ *
+ * After normalization the only breaking space is " ": words are split there. A no-break space
+ * kept with `keepNbsp` stays inside its word. Upper case is already applied to the text.
+ */
+import {
+  LINE_BREAK_CHAR,
+  normalizeDoc,
+  type NormalizeOptions,
+  type ParagraphAlign,
+  type ResolvedDoc,
+  type TextRun,
+} from '@psv/domain';
+
+/** Style marks that change how a segment is drawn (upper case is already in the text). */
+export interface SegmentStyle {
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly underline: boolean;
+}
+
+export interface WordSegment {
+  readonly text: string;
+  readonly style: SegmentStyle;
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface Word {
+  readonly kind: 'word';
+  readonly text: string;
+  /** One or more segments; adjacent runs with the same style are merged. */
+  readonly segments: readonly WordSegment[];
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Forced line break (Shift+Enter): ends the line without justifying it. */
+export interface LineBreak {
+  readonly kind: 'break';
+  /** Offset of the LINE_BREAK_CHAR in the plain text. */
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface TokenParagraph {
+  readonly index: number;
+  readonly align?: ParagraphAlign;
+  readonly items: readonly (Word | LineBreak)[];
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface TokenizedDoc {
+  /** Normalized plain text: paragraphs joined by a newline, breaks as LINE_BREAK_CHAR. */
+  readonly text: string;
+  readonly paragraphs: readonly TokenParagraph[];
+}
+
+const PARAGRAPH_SEPARATOR = String.fromCharCode(10);
+const SPACE = ' ';
+
+const styleOf = (run: TextRun): SegmentStyle => ({
+  bold: run.bold === true,
+  italic: run.italic === true,
+  underline: run.underline === true,
+});
+
+const sameStyle = (a: SegmentStyle, b: SegmentStyle): boolean =>
+  a.bold === b.bold && a.italic === b.italic && a.underline === b.underline;
+
+/** Style of the space after a word: the style of its last segment (spec 06 §6.1). */
+export function spaceStyleAfter(word: Word): SegmentStyle {
+  const last = word.segments.at(-1);
+  if (last === undefined) throw new RangeError('A word has at least one segment');
+  return last.style;
+}
+
+/** Builds the words of one paragraph while walking its normalized runs. */
+class ParagraphBuilder {
+  readonly items: (Word | LineBreak)[] = [];
+  #segments: WordSegment[] = [];
+
+  /** Adds one character of a word at plain offset `at`. */
+  addChar(char: string, style: SegmentStyle, at: number): void {
+    const last = this.#segments.at(-1);
+    if (last !== undefined && last.to === at && sameStyle(last.style, style)) {
+      this.#segments[this.#segments.length - 1] = { ...last, text: last.text + char, to: at + 1 };
+    } else {
+      this.#segments.push({ text: char, style, from: at, to: at + 1 });
+    }
+  }
+
+  endWord(): void {
+    const first = this.#segments[0];
+    const last = this.#segments.at(-1);
+    if (first === undefined || last === undefined) return;
+    const text = this.#segments.map((segment) => segment.text).join('');
+    this.items.push({
+      kind: 'word',
+      text,
+      segments: this.#segments,
+      from: first.from,
+      to: last.to,
+    });
+    this.#segments = [];
+  }
+
+  addBreak(at: number): void {
+    this.endWord();
+    this.items.push({ kind: 'break', from: at, to: at + 1 });
+  }
+}
+
+/** Paragraphs of words and breaks with plain-text offsets (spec 06 §3, §6.1). */
+export function tokenizeDoc(doc: ResolvedDoc, options: NormalizeOptions = {}): TokenizedDoc {
+  const normalized = normalizeDoc(doc, options);
+  let text = '';
+  const paragraphs = normalized.paragraphs.map((paragraph, index): TokenParagraph => {
+    if (index > 0) text += PARAGRAPH_SEPARATOR;
+    const from = text.length;
+    const builder = new ParagraphBuilder();
+    for (const run of paragraph.runs) {
+      if (run.kind === 'break') {
+        builder.addBreak(text.length);
+        text += LINE_BREAK_CHAR;
+        continue;
+      }
+      const style = styleOf(run);
+      // By code unit, so each offset is one step; the separator " " is a single unit and a
+      // surrogate pair is rebuilt when its two units join the same segment.
+      for (const unit of run.text.split('')) {
+        if (unit === SPACE) builder.endWord();
+        else builder.addChar(unit, style, text.length);
+        text += unit;
+      }
+    }
+    builder.endWord();
+    const result = { index, items: builder.items, from, to: text.length };
+    return paragraph.align === undefined ? result : { ...result, align: paragraph.align };
+  });
+  return { text, paragraphs };
+}

@@ -20,6 +20,7 @@
     "fast-check": "4.10.2"
   },
   "dependencies": {
+    "@psv/domain": "workspace:*",
     "@psv/fonts": "workspace:*",
     "fontkit": "2.0.4"
   }
