@@ -47,7 +47,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| E03-T01 | Andamiaje del paquete, JSON canónico y sha256 puro · M | E00-T07, E01-T06 | IN_PROGRESS |   |   |   |
+| E03-T01 | Andamiaje del paquete, JSON canónico y sha256 puro · M | E00-T07, E01-T06 | DONE | 2026-11-28 | a53d67a |   |
 | E03-T02 | Paquete `@psv/fonts` con fuentes OFL **(HUMANO)** · S | E03-T01 | TODO |   |   |   |
 | E03-T03 | Registro de fuentes y medición · M | E03-T02 | TODO |   |   |   |
 | E03-T04 | Tokenización con segmentos de estilo · M | E03-T01 | TODO |   |   |   |

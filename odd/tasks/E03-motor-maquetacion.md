@@ -13,7 +13,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 
 ## Tasks
 
-- [ ] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
 
 ## Log
 
@@ -23,3 +23,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L4 2026-11-28 E03-T01 RED: `pnpm --filter @psv/layout-engine test` con `index.ts` vacío → 43 failed (canonicalJson/sha256Hex no existen, ENGINE_VERSION undefined).
 - L5 2026-11-28 E03-T01 GREEN: 52 passed (vectores NIST "", "abc", 448 y 896 bits, un millón de "a"; bordes de relleno 55/56/63/64/65/119/120 bytes; UTF-8 de 1–4 bytes y sustituto suelto; propiedades con 500 casos). Cobertura de líneas 100 %. `FC_SEED=7` → 52 passed; `FC_SEED=abc` → error claro del preset.
 - L6 2026-11-28 E03-T01 VERIFY: `pnpm -w verify` → 23/23 tasks. S1 CUMPLE (sha256.test "S1"). S2 CUMPLE y S3 CUMPLE (canonical.test "S2", "S3"). S4 CUMPLE: lint pasa, y una prueba negativa temporal (`node:fs`, `node:crypto`, `document`, `TextEncoder`) fue rechazada por ESLint, dependency-cruiser y tsc; archivo borrado. S5 CUMPLE (100 % ≥ 95 %).
+- L7 2026-11-28 E03-T01 DONE: commit a53d67a. Siguiente elegible: E03-T02 (HUMANO solo si no se pueden descargar las fuentes Liberation).
