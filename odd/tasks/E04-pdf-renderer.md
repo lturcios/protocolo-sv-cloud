@@ -18,7 +18,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 
 - [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
 - [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
-- [ ] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: —
+- [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
 
 ## Log
 
@@ -42,3 +42,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L18 2026-11-29 E04-T03 RED: 9 failed (`solveCalibration is not a function`). En GREEN falló la propiedad con escala exactamente 0.95: el cálculo daba 0.9499999999 y emitía una advertencia falsa; se agregó tolerancia de 1e-9 (dentro de ella se ajusta al límite sin aviso).
 - L19 2026-11-29 E04-T03 GREEN: 30 passed (líneas 98.5 %); propiedades también con FC_SEED 1, 2 y 3.
 - L20 2026-11-29 E04-T03 VERIFY: `pnpm -w verify` → 30/30. S7 CUMPLE (500 perfiles sintéticos al azar en todo el rango, impresora simulada como su inversa exacta, cruces a 15 mm de los bordes: error ≪ 0.01 mm / 0.0001; caso conocido 1.3 / −2.4 / 1.012 / 0.987 recuperado exacto y la impresión corregida cae donde se pidió; prueba de que la fórmula lineal fallaría). S8 CUMPLE (14 / −12 / 1.08 / 0.9 → 10 / −10 / 1.05 / 0.95 con cuatro advertencias `OUT_OF_RANGE` que traen el valor exacto). Además `pageMatrix` lleva cada punto a su posición corregida (500 casos) y el PDF trae una matriz distinta para FRENTE y VUELTO.
+- L21 2026-11-29 E04-T03 DONE: commit f870bb0.
