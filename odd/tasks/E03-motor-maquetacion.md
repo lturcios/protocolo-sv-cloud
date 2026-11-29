@@ -14,11 +14,15 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S7 [E03-T02] La prueba de manifiesto pasa (sha256 coincide).
 - S8 [E03-T02] `loadFontBytes('liberation-mono')` devuelve `Uint8Array` no vacío en Node.
 - S9 [E03-T02] DoD específica: registrar versión de las fuentes en el manifiesto y en Engram (`architecture/fonts`).
+- S10 [E03-T03] En Liberation Mono 12 pt, `measure('A')` = `measure('i')` = 600/1000 em → 2.54 mm (±1e-4) (verificar unitsPerEm real del archivo y ajustar el esperado en la prueba según el archivo; documentar).
+- S11 [E03-T03] `measure('ab') = measure('a') + measure('b')` para las tres familias (sin kerning).
+- S12 [E03-T03] Caché: segunda medición de la misma palabra no llama a fontkit (espía).
 
 ## Tasks
 
 - [x] E03-T01 · S1–S5 · ruta: packages/layout-engine · inline · commit: a53d67a
 - [x] E03-T02 · S6–S9 · ruta: packages/fonts · inline · commit: c7cd050
+- [ ] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -36,3 +40,9 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L12 2026-11-28 E03-T02 GREEN: 13 passed, líneas 100 %. Prueba en contra: alterar un sha256 del manifiesto → fallan S7 y S8; restaurado → 13 passed. El build `dist/node.js` carga `liberation-serif` (393576 bytes). Los `.ttf` son binarios para git (`diff`/`text` sin definir).
 - L13 2026-11-28 E03-T02 VERIFY: `pnpm -w verify` → 25/25 tasks. S6 CUMPLE (12 TTF con firma TrueType + OFL.txt con avisos). S7 CUMPLE (sha256 de los 12). S8 CUMPLE (Uint8Array no vacío, prototipo Uint8Array). S9 CUMPLE (versión 2.1.5 en el manifiesto y en `FONTS_VERSION`; Engram `architecture/fonts`).
 - L14 2026-11-28 E03-T02 DONE: commit c7cd050. Siguiente elegible: E03-T03 (registro de fuentes y medición; requiere fontkit).
+- L15 2026-11-28 E03-T03 tarea original: "Registro de fuentes y medición. Objetivo: `FontRegistry` y `measure(text, style)` en mm con caché LRU, sin kerning ni ligaduras. Pasos sugeridos: fontkit desde bytes; sumar `advanceWidth` por glifo; mapear estilo (family + bold + italic) → FontId; glifos inexistentes → advertencia `UNKNOWN_GLYPH` y ancho de `?`."
+- L16 2026-11-28 E03-T03 dependencia: fontkit 2.0.4 exacto (aprobado en docs/04 §5; la 3.0.0 es mayor y salió el 2026-11-11, se prefiere la estable de 2024). Sin @types/fontkit (no está en la lista): declaración local mínima de lo que se usa. Probado: Liberation unitsPerEm = 2048; Mono avanza 1229 unidades en todo glifo → 1229/2048 em, no 600/1000: a 12 pt son 2.540413 mm, no 2.54 exactos; la prueba usa el valor del archivo, como pide la ficha. Un glifo inexistente devuelve .notdef (gid 0, ancho 1593 en Serif), por eso se reemplaza por el ancho de "?".
+- L17 2026-11-28 E03-T03 decisiones: medición sin `font.layout()`: suma de `glyphForCodePoint(cp).advanceWidth` por punto de código (sin shaping ⇒ sin kerning ni ligaduras). Caché LRU de 20 000 entradas por (fontId, texto) en unidades de fuente: otro tamaño reutiliza la entrada. `PT_TO_MM = 25.4/72`. `measure` devuelve mm sin redondear; `measureWord` devuelve unidades, mm y `unknownChars` (glifos ausentes medidos como "?"). El registro rechaza ids desconocidos, bytes vacíos o que no son una fuente, y registros repetidos (así la caché nunca queda vieja). `fontIdFor(familia, negrita, cursiva)` usa el catálogo de `@psv/fonts`. fontkit trae 9 dependencias transitivas (base64-js, brotli, clone, dfa, pako, restructure, tiny-inflate, unicode-properties, unicode-trie); `pnpm audit --prod` sin vulnerabilidades.
+- L18 2026-11-28 E03-T03 RED: `pnpm --filter @psv/layout-engine test` → measure.test.ts fallida (`createFontRegistry is not a function`); las 52 previas pasan.
+- L19 2026-11-28 E03-T03 GREEN: 73 passed, líneas 100 %. Incluye "AV", "To", "fi", "ffl" en Serif y Sans Bold = suma de sus letras (sin kerning ni ligaduras), propiedad de aditividad con 500 casos en las 12 fuentes, y espía de llamadas a fontkit. Las versiones de navegador y de Node de fontkit dan el mismo ancho ("Notario" en Serif = 6256 unidades).
+- L20 2026-11-28 E03-T03 VERIFY: `pnpm -w verify` → 26/26 tasks. S10 CUMPLE con el valor del archivo: unitsPerEm 2048, 1229 unidades → 2.540413 mm (la ficha suponía 600/1000 em = 2.54; diferencia 4e-4 mm, documentada en spec §5). S11 CUMPLE (3 familias, unidades exactas). S12 CUMPLE (segunda medición y otro tamaño sin llamadas a fontkit; LRU desaloja la menos reciente).

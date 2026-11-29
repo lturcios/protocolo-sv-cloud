@@ -161,6 +161,12 @@ interface Typography {
 
 Conversión: `1 pt = 25.4/72 mm = 0.352777… mm`. Anchos de glifo: `advanceWidth / unitsPerEm * sizePt * 0.3527777778`. **Sin kerning ni ligaduras** (features fontkit desactivadas: `liga`, `kern`, `calt` = false) para garantizar igualdad entre medición, SVG y PDF.
 
+Aclaraciones de medición (E03-T03, `createFontRegistry`, `createMeasurer`):
+- El ancho de una palabra es la suma de `glyphForCodePoint(cp).advanceWidth` de cada punto de código, sin pasar por `font.layout()`: al no haber *shaping* no hay kerning ni ligaduras, lo mismo que pedir `liga`/`kern`/`calt` = false. El PDF y la vista de hoja deben ubicar cada glifo con estos mismos anchos.
+- `PT_TO_MM = 25.4 / 72` (el valor exacto que redondea 0.3527777778).
+- Las Liberation 2.1.5 tienen `unitsPerEm = 2048`. Liberation Mono avanza 1229 unidades por glifo (1229/2048 em, no 600/1000): a 12 pt son 2.540413 mm.
+- Un carácter sin glifo en la fuente se mide con el ancho de `?` y se informa en `unknownChars` (para la advertencia `UNKNOWN_GLYPH`); fontkit devolvería el ancho de `.notdef`, que no coincide con nada visible.
+
 Redondeo: todas las coordenadas de salida se redondean a 4 decimales con `Math.round(x * 1e4) / 1e4`. La medición interna usa unidades de fuente enteras sumadas y se convierte al final para evitar acumulación de error.
 
 ## 6. Algoritmo
@@ -229,7 +235,7 @@ type PatchItem =
 
 ## 9. Rendimiento
 
-- Caché de anchos por (fontId, sizePt, palabra) con LRU de 20k entradas.
+- Caché de anchos por (fontId, sizePt, palabra) con LRU de 20k entradas. Implementado (E03-T03) por (fontId, palabra) en unidades de fuente: el tamaño solo multiplica al convertir a mm, así que la misma entrada sirve para todos los tamaños con el mismo resultado.
 - Objetivo NFR-PERF-01: 720 renglones ≤ 150 ms. Benchmark en `packages/layout-engine/bench/`.
 
 ## 10. Golden files

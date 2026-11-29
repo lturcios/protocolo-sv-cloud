@@ -49,7 +49,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | --- | --- | --- | --- | --- | --- | --- |
 | E03-T01 | Andamiaje del paquete, JSON canónico y sha256 puro · M | E00-T07, E01-T06 | DONE | 2026-11-28 | a53d67a |   |
 | E03-T02 | Paquete `@psv/fonts` con fuentes OFL **(HUMANO)** · S | E03-T01 | DONE | 2026-11-28 | c7cd050 | descarga oficial; sin HUMANO |
-| E03-T03 | Registro de fuentes y medición · M | E03-T02 | TODO |   |   |   |
+| E03-T03 | Registro de fuentes y medición · M | E03-T02 | IN_PROGRESS |   |   |   |
 | E03-T04 | Tokenización con segmentos de estilo · M | E03-T01 | TODO |   |   |   |
 | E03-T05 | Cortes de renglón greedy · M | E03-T03, E03-T04 | TODO |   |   |   |
 | E03-T06 | Justificación · M | E03-T05 | TODO |   |   |   |

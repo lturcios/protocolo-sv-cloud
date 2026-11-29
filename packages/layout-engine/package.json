@@ -18,5 +18,9 @@
   "devDependencies": {
     "@psv/config": "workspace:*",
     "fast-check": "4.10.2"
+  },
+  "dependencies": {
+    "@psv/fonts": "workspace:*",
+    "fontkit": "2.0.4"
   }
 }
