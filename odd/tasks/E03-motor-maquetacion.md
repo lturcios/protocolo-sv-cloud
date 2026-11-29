@@ -35,7 +35,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T03 · S10–S12 · ruta: packages/layout-engine · inline · commit: 4980f74
 - [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
 - [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
-- [ ] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: 165b477
 
 ## Log
 
@@ -78,3 +78,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L37 2026-11-28 E03-T06 RED: `pnpm --filter @psv/layout-engine test` → 12 failed (`positionLine is not a function`). Durante GREEN falló una prueba mal armada (70 letras + " y" cabían en 75 caracteres); se corrigió el caso a 71 + " y" en 72, con el ancho medido.
 - L38 2026-11-28 E03-T06 GREEN: 110 passed, líneas 100 %. Propiedad de 500 casos (3 familias, 40–170 mm, JUSTIFY y LEFT, negrita y subrayado): fin justificado a ≤ 1e-4 de xEnd, orden estricto sin solapes (§7.3) y dentro del área (§7.2); pasa también con FC_SEED 1, 2 y 3.
 - L39 2026-11-28 E03-T06 VERIFY: `pnpm -w verify` → 26/26. S19 CUMPLE (ejemplo notarial de 3 renglones + propiedad; huecos iguales). S20 CUMPLE (renglón con break y último renglón: sin justificar, primera palabra en xStart). S21 CUMPLE ("aa bb" con hueco enorme → izquierda y `fillable`; con ratio 1000 se justifica). S22 CUMPLE (LEFT: ningún renglón justificado).
+- L40 2026-11-28 E03-T06 DONE: commit 165b477.
