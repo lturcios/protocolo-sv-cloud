@@ -44,7 +44,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
 - [x] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: 165b477
 - [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
-- [ ] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T08 · S26–S29 · ruta: packages/layout-engine · inline · commit: 0b370bf
 
 ## Log
 
@@ -99,3 +99,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L49 2026-11-28 E03-T08 RED: `pnpm --filter @psv/layout-engine test` → 11 failed (`placeLines is not a function`).
 - L50 2026-11-28 E03-T08 GREEN: 132 passed, líneas 100 %. Propiedad de 500 libros aleatorios (folio inicial 1–5, 1–8 hojas, 1–6 renglones por cara, inutilizados al azar, 0–120 renglones): continuidad con `nextPosition` (§7.4), ningún inutilizado (§7.8), faltantes exactos, virtuales solo después del libro; pasa también con FC_SEED 1, 2 y 3.
 - L51 2026-11-28 E03-T08 VERIFY: `pnpm -w verify` → 26/26. S26 CUMPLE (2V31, 2V32, 3F1). S27 CUMPLE (inutilizados 3 y 4 → salta a 5F1; propiedad). S28 CUMPLE (7 renglones con 3 reales → 4 virtuales en el folio 26 y `BOOK_OUT_OF_SHEETS {neededLines: 4}`). S29 CUMPLE (`yMm` = [31.25, 40.5, 49.8125] exactos).
+- L52 2026-11-28 E03-T08 DONE: commit 0b370bf.
