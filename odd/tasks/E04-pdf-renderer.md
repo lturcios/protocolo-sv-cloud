@@ -15,7 +15,7 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 ## Tasks
 
 - [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
-- [ ] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: —
+- [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
 
 ## Log
 
@@ -32,3 +32,4 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L11 2026-11-29 E04-T02 RED: 8 failed (`planProtocol is not a function`, sin fuentes incrustadas). En GREEN la prueba de `pdftotext` se omitía: el `pdftotext` de esta máquina es Xpdf 4.00, que responde a `-v` con código 99; la detección ahora solo lo da por ausente si no se encuentra el programa.
 - L12 2026-11-29 E04-T02 GREEN: 21 passed, líneas 98 %. Propiedades: codificar una palabra da los mismos glifos que codificar letra por letra (300 casos con fi/ffl/ffi, acento descompuesto, ñ); el ancho de pdf-lib (`widthOfTextAtSize`) es igual al del motor a menos de 1e-9 mm en Mono, Serif Bold y Sans Italic (300 casos). pdf-lib escribe la tabla `W` como `advanceWidth × 1000 / unitsPerEm` sin redondear.
 - L13 2026-11-29 E04-T02 VERIFY: `pnpm -w verify` → 30/30. S4 CUMPLE (`pdftotext -raw -enc UTF-8` sobre el PDF: las palabras salen en el orden del layout; además el plan dibuja cada segmento en sus coordenadas). S5 CUMPLE (solo "-", cantidad máxima que cabe, fin a ≤ 1e-9 de `toMm`). S6 CUMPLE (documento con regular y negrita → solo `/LiberationSerif-Bold` y `/LiberationSerif-Regular` como fuentes Type0).
+- L14 2026-11-29 E04-T02 DONE: commit 964a8f1.
