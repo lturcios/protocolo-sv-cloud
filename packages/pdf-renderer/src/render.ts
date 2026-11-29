@@ -6,35 +6,38 @@
  * The renderer never decides line breaks or word positions: everything comes from the engine's
  * LayoutResult (ADR-0001).
  */
-import { addPage, assertPageSize, createPdf, LETTER, savePdf, type PageSize } from './pdf.js';
-import { drawProtocolPlan, planProtocol, type ProtocolInput } from './protocol.js';
+import { addPage, assertPageSize, createPdf, LETTER, savePdf } from './pdf.js';
+import { planCalibration, planTest, type CalibrationInput, type TestInput } from './modes.js';
+import { drawPlan, planProtocol, type ProtocolInput, type ProtocolPlan } from './protocol.js';
 
-/** One page per real side used by the layout with its lines; one blank page when there is none. */
-async function sidePages(input: ProtocolInput): Promise<Uint8Array> {
+/** Draws a plan; one blank page when it has none (an empty layout still gives a valid PDF). */
+async function renderPlan(
+  plan: ProtocolPlan,
+  input: Pick<ProtocolInput, 'sheet' | 'fonts' | 'printer'>,
+): Promise<Uint8Array> {
   assertPageSize(input.sheet);
   const pdf = await createPdf();
-  const plan = planProtocol(input);
   if (plan.pages.length === 0) addPage(pdf, input.sheet);
-  else await drawProtocolPlan(pdf, plan, input.sheet, input.fonts, input.printer);
+  else await drawPlan(pdf, plan, input.sheet, input.fonts, input.printer);
   return savePdf(pdf);
 }
 
 /** PROTOCOL: text and blank fill only, no background, on the protocol paper. */
-export function renderProtocol(input: ProtocolInput): Promise<Uint8Array> {
-  return sidePages(input);
-}
-
-/** TEST: the same pages on plain paper, with the sheet background and a "PRUEBA" mark (E04-T04). */
-export function renderTest(input: ProtocolInput): Promise<Uint8Array> {
-  return sidePages(input);
-}
-
-/** CALIBRATION: one sheet-sized page with the calibration marks (content in E04-T04). */
-export async function renderCalibration(input: { readonly sheet: PageSize }): Promise<Uint8Array> {
+export async function renderProtocol(input: ProtocolInput): Promise<Uint8Array> {
   assertPageSize(input.sheet);
-  const pdf = await createPdf();
-  addPage(pdf, input.sheet);
-  return savePdf(pdf);
+  return renderPlan(planProtocol(input), input);
+}
+
+/** TEST: the same pages on plain paper, with the sheet background and the "PRUEBA" mark. */
+export async function renderTest(input: TestInput): Promise<Uint8Array> {
+  assertPageSize(input.sheet);
+  return renderPlan(planTest(input), input);
+}
+
+/** CALIBRATION: grid, crosses, profile lines, ruler and instructions, one page per side. */
+export async function renderCalibration(input: CalibrationInput): Promise<Uint8Array> {
+  assertPageSize(input.sheet);
+  return renderPlan(planCalibration(input), input);
 }
 
 /** DOCUMENT: free documents on letter paper (content in E04-T07). */

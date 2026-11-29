@@ -13,12 +13,16 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - S6 [E04-T02] El PDF incrusta solo las fuentes usadas.
 - S7 [E04-T03] Con desviaciones sintéticas conocidas, `solveCalibration` recupera dx, dy, scaleX, scaleY con error ≤ 0.01 mm / 0.0001.
 - S8 [E04-T03] Valores fuera de rango se limitan y devuelven advertencia.
+- S9 [E04-T04] La hoja de calibración incluye el texto "Imprimir al 100%, sin ajustar a página, sin márgenes adicionales".
+- S10 [E04-T04] Las cruces están a 15 mm de cada borde (verificado por coordenadas en la prueba).
+- S11 [E04-T04] `renderTest` incluye la imagen de fondo (si se provee) y la marca diagonal.
 
 ## Tasks
 
 - [x] E04-T01 · S1–S3 · ruta: packages/pdf-renderer · inline · commit: 1d84586
 - [x] E04-T02 · S4–S6 · ruta: packages/pdf-renderer · inline · commit: 964a8f1
 - [x] E04-T03 · S7–S8 · ruta: packages/pdf-renderer · inline · commit: f870bb0
+- [ ] E04-T04 · S9–S11 · ruta: packages/pdf-renderer · inline · commit: —
 
 ## Log
 
@@ -43,3 +47,8 @@ Rama: `feat/E04-pdf-renderer` (desde `main` 21462f2) · Ficha: `backlog/epics/E0
 - L19 2026-11-29 E04-T03 GREEN: 30 passed (líneas 98.5 %); propiedades también con FC_SEED 1, 2 y 3.
 - L20 2026-11-29 E04-T03 VERIFY: `pnpm -w verify` → 30/30. S7 CUMPLE (500 perfiles sintéticos al azar en todo el rango, impresora simulada como su inversa exacta, cruces a 15 mm de los bordes: error ≪ 0.01 mm / 0.0001; caso conocido 1.3 / −2.4 / 1.012 / 0.987 recuperado exacto y la impresión corregida cae donde se pidió; prueba de que la fórmula lineal fallaría). S8 CUMPLE (14 / −12 / 1.08 / 0.9 → 10 / −10 / 1.05 / 0.95 con cuatro advertencias `OUT_OF_RANGE` que traen el valor exacto). Además `pageMatrix` lleva cada punto a su posición corregida (500 casos) y el PDF trae una matriz distinta para FRENTE y VUELTO.
 - L21 2026-11-29 E04-T03 DONE: commit f870bb0.
+- L22 2026-11-29 E04-T04 tarea original: "Modos prueba y calibración. Objetivo: `renderTest` (fondo + marca "PRUEBA – NO ES PROTOCOLO") y `renderCalibration` (retícula 10 mm, cruces, renglones del perfil, regla, instrucciones en español)." (FR-PRN-02 CA1, FR-PRT-02, docs/10 P-08.)
+- L23 2026-11-29 E04-T04 decisiones: `modes.ts` con `planTest`/`planCalibration` y las constantes `TEST_MARK` y `CALIBRATION_INSTRUCTIONS` (la primera línea es FR-PRN-02 CA1 literal). Prueba: fondo PNG/JPEG por cara a toda la hoja (opacidad 0.35, como la vista de hoja), dibujado dentro de la corrección de impresora igual que el texto (si no, en el bond mostraría el error crudo de la impresora entre fondo y texto); marca diagonal en Sans Bold gris al 35 %, ángulo atan(alto/ancho), 75 % de la diagonal, mitad de la línea base en el centro de la hoja. Calibración: una página por cara (márgenes y renglones distintos), retícula de 10 mm, renglones del perfil entre márgenes, regla en mm arriba (número cada 10 mm), cruces a 15 mm de los bordes con brazos de 5 mm y etiquetas P1/P2, instrucciones y "Cara: …"; acepta perfil de impresora (nueva prueba tras calibrar). `LineOp` pasa a dos puntos y hay `ImageOp`; el ejecutor `drawPlan` sirve a los tres modos. `renderCalibration` ahora pide la geometría completa y las fuentes. Literales 15 y 0.1 justificados con `// not-legal:`.
+- L24 2026-11-29 E04-T04 RED: modes.test.ts no carga (`planCalibration is not a function`). En GREEN: `renderCalibration` lanzaba de forma síncrona (ahora las funciones de render son `async`), y el guardián legal marcó el grosor 0.1 de la retícula (justificado). Un heredoc volvió a comerse barras invertidas de una expresión regular; se hizo con reemplazos de texto.
+- L25 2026-11-29 E04-T04 GREEN: 43 passed, líneas 99.5 %.
+- L26 2026-11-29 E04-T04 VERIFY: `pnpm -w verify` → 30/30. S9 CUMPLE (texto en el plan de cada página y extraído con `pdftotext`). S10 CUMPLE (brazos horizontal y vertical de cada cruz centrados exactamente en (15, 15), (201, 15), (15, 315) y (201, 315) en las dos caras; P1 y P2). S11 CUMPLE (imagen primera a 216 × 330 mm y objeto `/Image` en el PDF; sin fondo no hay imagen; marca al final con el ángulo exacto, centrada a < 3 mm, y extraída con `pdftotext`). Además: retícula 10…210 × 10…320, 24 renglones del perfil por cara, 217 marcas de regla, salida idéntica en dos renders.

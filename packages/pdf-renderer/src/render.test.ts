@@ -16,6 +16,25 @@ import {
 } from './index.js';
 
 const SHEET = { widthMm: 216, heightMm: 330 };
+const GEOMETRY = {
+  ...SHEET,
+  sides: {
+    FRENTE: {
+      lineCount: 24,
+      firstBaselineMm: 40,
+      linePitchMm: 10.5,
+      marginLeftMm: 30,
+      marginRightMm: 15,
+    },
+    VUELTO: {
+      lineCount: 24,
+      firstBaselineMm: 40,
+      linePitchMm: 10.5,
+      marginLeftMm: 15,
+      marginRightMm: 30,
+    },
+  },
+};
 const FONTS = { fonts: loadFontBytes, typography: { family: 'SERIF', sizePt: 12 } } as const;
 
 /** A LayoutResult with no lines (enough for the page structure of E04-T01). */
@@ -80,9 +99,11 @@ describe('page size (E04-T01, ADR-0002)', () => {
     }
   });
 
-  it('renderCalibration gives one sheet-sized page', async () => {
-    const boxes = await mediaBoxes(await renderCalibration({ sheet: SHEET }));
-    expect(boxes).toHaveLength(1);
+  it('renderCalibration gives one sheet-sized page per side', async () => {
+    const boxes = await mediaBoxes(
+      await renderCalibration({ sheet: GEOMETRY, fonts: loadFontBytes }),
+    );
+    expect(boxes).toHaveLength(2);
     expect(boxes[0]?.height).toBeCloseTo(mmToPt(330), 6);
   });
 
@@ -98,11 +119,11 @@ describe('page size (E04-T01, ADR-0002)', () => {
   });
 
   it('rejects a sheet size that is not positive', async () => {
-    await expect(renderCalibration({ sheet: { widthMm: 0, heightMm: 330 } })).rejects.toThrow(
-      RangeError,
-    );
     await expect(
-      renderCalibration({ sheet: { widthMm: 216, heightMm: Number.NaN } }),
+      renderCalibration({ sheet: { ...GEOMETRY, widthMm: 0 }, fonts: loadFontBytes }),
+    ).rejects.toThrow(RangeError);
+    await expect(
+      renderCalibration({ sheet: { ...GEOMETRY, heightMm: Number.NaN }, fonts: loadFontBytes }),
     ).rejects.toThrow(RangeError);
   });
 });

@@ -184,15 +184,17 @@ describe('protocol lines (E04-T02)', () => {
     expect(lines[0]).toEqual({
       kind: 'line',
       x1Mm: word?.xMm,
+      y1Mm: (line?.yMm ?? 0) + 0.12 * sizeMm,
       x2Mm: (word?.xMm ?? 0) + (word?.widthMm ?? 0),
-      yMm: (line?.yMm ?? 0) + 0.12 * sizeMm,
+      y2Mm: (line?.yMm ?? 0) + 0.12 * sizeMm,
       thicknessMm: 0.06 * sizeMm,
     });
     expect(lines[1]).toEqual({
       kind: 'line',
       x1Mm: line?.filler?.fromMm,
+      y1Mm: (line?.yMm ?? 0) - 0.25 * sizeMm,
       x2Mm: line?.filler?.toMm,
-      yMm: (line?.yMm ?? 0) - 0.25 * sizeMm,
+      y2Mm: (line?.yMm ?? 0) - 0.25 * sizeMm,
       thicknessMm: 0.06 * sizeMm,
     });
   });
@@ -224,7 +226,7 @@ describe('protocol lines (E04-T02)', () => {
     const plan = planProtocol(inputOf(layout));
     expect(plan.pages.map(({ folio, side }) => [folio, side])).toEqual([[25, 'VUELTO']]);
     const realLines = layout.lines.filter((line) => line.virtual !== true);
-    const ys = new Set(plan.pages[0]?.ops.map((op) => op.yMm));
+    const ys = new Set(plan.pages[0]?.ops.map((op) => (op.kind === 'line' ? op.y1Mm : op.yMm)));
     for (const line of realLines) expect(ys.has(line.yMm)).toBe(true);
   });
 

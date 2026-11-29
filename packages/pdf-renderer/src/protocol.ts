@@ -24,6 +24,7 @@ import {
 } from '@psv/layout-engine';
 import {
   concatTransformationMatrix,
+  degrees,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -61,17 +62,36 @@ export interface TextOp {
   readonly xMm: number;
   /** Baseline, from the top edge of the sheet. */
   readonly yMm: number;
+  /** Counter-clockwise rotation around the start of the baseline (the test mark). */
+  readonly rotateDeg?: number;
+  /** 0 = black … 1 = white; black when absent. */
+  readonly gray?: number;
+  readonly opacity?: number;
 }
 
 export interface LineOp {
   readonly kind: 'line';
   readonly x1Mm: number;
+  readonly y1Mm: number;
   readonly x2Mm: number;
-  readonly yMm: number;
+  readonly y2Mm: number;
   readonly thicknessMm: number;
+  /** 0 = black … 1 = white; black when absent. */
+  readonly gray?: number;
 }
 
-export type DrawOp = TextOp | LineOp;
+/** A PNG or JPEG drawn in the box [xMm, yMm] → [xMm + widthMm, yMm + heightMm] (top-left). */
+export interface ImageOp {
+  readonly kind: 'image';
+  readonly bytes: Uint8Array;
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly widthMm: number;
+  readonly heightMm: number;
+  readonly opacity?: number;
+}
+
+export type DrawOp = TextOp | LineOp | ImageOp;
 
 export interface PagePlan {
   readonly folio: number;
@@ -151,8 +171,9 @@ export function planProtocol(input: ProtocolInput): ProtocolPlan {
         {
           kind: 'line',
           x1Mm: filler.fromMm,
+          y1Mm: line.yMm - LINE_FILL_RAISE * sizeMm,
           x2Mm: filler.toMm,
-          yMm: line.yMm - LINE_FILL_RAISE * sizeMm,
+          y2Mm: line.yMm - LINE_FILL_RAISE * sizeMm,
           thicknessMm: RULE_THICKNESS * sizeMm,
         },
       ];
@@ -193,8 +214,9 @@ export function planProtocol(input: ProtocolInput): ProtocolPlan {
           ops.push({
             kind: 'line',
             x1Mm: segment.xMm,
+            y1Mm: line.yMm + UNDERLINE_OFFSET * segmentSizeMm,
             x2Mm: segments[i + 1]?.xMm ?? word.xMm + word.widthMm,
-            yMm: line.yMm + UNDERLINE_OFFSET * segmentSizeMm,
+            y2Mm: line.yMm + UNDERLINE_OFFSET * segmentSizeMm,
             thicknessMm: RULE_THICKNESS * segmentSizeMm,
           });
         }
@@ -216,8 +238,22 @@ export function planProtocol(input: ProtocolInput): ProtocolPlan {
   return { pages };
 }
 
-/** Draws the plan: one page per planned side, fonts embedded only when a text uses them. */
-export async function drawProtocolPlan(
+type PdfImage = Awaited<ReturnType<PDFDocument['embedPng']>>;
+
+const isPng = (bytes: Uint8Array) =>
+  bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+const isJpeg = (bytes: Uint8Array) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+
+/** Throws RangeError unless the bytes are a PNG or a JPEG. */
+export function assertImage(bytes: Uint8Array): void {
+  if (!isPng(bytes) && !isJpeg(bytes)) throw new RangeError('Images must be PNG or JPEG');
+}
+
+/**
+ * Draws a plan: one page per planned side, fonts embedded only when a text uses them, each image
+ * embedded once. A side's printer correction moves and scales everything drawn on its page.
+ */
+export async function drawPlan(
   pdf: PDFDocument,
   plan: ProtocolPlan,
   sheet: PageSize,
@@ -225,18 +261,24 @@ export async function drawProtocolPlan(
   printer?: PrinterProfile,
 ): Promise<void> {
   const embedded = new Map<FontId, PDFFont>();
+  const images = new Map<Uint8Array, PdfImage>();
   for (const page of plan.pages) {
     for (const op of page.ops) {
       if (op.kind === 'text' && !embedded.has(op.fontId)) {
         embedded.set(op.fontId, await embedPdfFont(pdf, op.fontId, fonts(op.fontId)));
+      } else if (op.kind === 'image' && !images.has(op.bytes)) {
+        assertImage(op.bytes);
+        images.set(
+          op.bytes,
+          isPng(op.bytes) ? await pdf.embedPng(op.bytes) : await pdf.embedJpg(op.bytes),
+        );
       }
     }
   }
-  const black = rgb(0, 0, 0);
+  const shade = (gray: number | undefined) => rgb(gray ?? 0, gray ?? 0, gray ?? 0);
   for (const pagePlan of plan.pages) {
     const page = addPage(pdf, sheet);
     const y = (yMm: number) => mmToPt(sheet.heightMm - yMm);
-    // The side's printer correction moves and scales everything drawn on the page.
     const offsets = printer?.[pagePlan.side];
     const corrected = offsets !== undefined && !isIdentity(offsets);
     if (corrected) {
@@ -254,14 +296,26 @@ export async function drawProtocolPlan(
           y: y(op.yMm),
           size: op.sizePt,
           font,
-          color: black,
+          color: shade(op.gray),
+          ...(op.rotateDeg === undefined ? {} : { rotate: degrees(op.rotateDeg) }),
+          ...(op.opacity === undefined ? {} : { opacity: op.opacity }),
+        });
+      } else if (op.kind === 'line') {
+        page.drawLine({
+          start: { x: mmToPt(op.x1Mm), y: y(op.y1Mm) },
+          end: { x: mmToPt(op.x2Mm), y: y(op.y2Mm) },
+          thickness: mmToPt(op.thicknessMm),
+          color: shade(op.gray),
         });
       } else {
-        page.drawLine({
-          start: { x: mmToPt(op.x1Mm), y: y(op.yMm) },
-          end: { x: mmToPt(op.x2Mm), y: y(op.yMm) },
-          thickness: mmToPt(op.thicknessMm),
-          color: black,
+        const image = images.get(op.bytes);
+        if (image === undefined) throw new Error('Image not embedded');
+        page.drawImage(image, {
+          x: mmToPt(op.xMm),
+          y: y(op.yMm + op.heightMm),
+          width: mmToPt(op.widthMm),
+          height: mmToPt(op.heightMm),
+          ...(op.opacity === undefined ? {} : { opacity: op.opacity }),
         });
       }
     }

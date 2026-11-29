@@ -14,11 +14,21 @@ export {
 } from './calibration.js';
 export { LETTER, type PageSize } from './pdf.js';
 export {
-  drawProtocolPlan,
+  CALIBRATION_INSTRUCTIONS,
+  planCalibration,
+  planTest,
+  TEST_MARK,
+  type CalibrationInput,
+  type TestInput,
+} from './modes.js';
+export {
+  assertImage,
+  drawPlan,
   embedPdfFont,
   planProtocol,
   type DrawOp,
   type FontBytes,
+  type ImageOp,
   type LineOp,
   type PagePlan,
   type ProtocolInput,
