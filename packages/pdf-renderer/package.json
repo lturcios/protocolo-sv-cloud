@@ -1,0 +1,25 @@
+{
+  "name": "@psv/pdf-renderer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*"
+  },
+  "dependencies": {
+    "@psv/layout-engine": "workspace:*",
+    "pdf-lib": "1.17.1"
+  }
+}
