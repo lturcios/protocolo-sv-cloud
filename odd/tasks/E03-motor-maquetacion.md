@@ -39,7 +39,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T04 · S13–S15 · ruta: packages/layout-engine · inline · commit: 01f00a5
 - [x] E03-T05 · S16–S18 · ruta: packages/layout-engine · inline · commit: f5d10bf
 - [x] E03-T06 · S19–S22 · ruta: packages/layout-engine · inline · commit: 165b477
-- [ ] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: —
+- [x] E03-T07 · S23–S25 · ruta: packages/layout-engine · inline · commit: ebf0aed
 
 ## Log
 
@@ -88,3 +88,4 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L43 2026-11-28 E03-T07 RED: `pnpm --filter @psv/layout-engine test` → 8 failed (sin `filler`/`leadingFiller` ni alineación CENTER). En GREEN falló S23 por tolerancia de la prueba: `contentEndMm` suma dos valores ya redondeados (hasta 1e-4 de diferencia), no un error del código; se ajustó la tolerancia a 1e-4 y se documentó.
 - L44 2026-11-28 E03-T07 GREEN: 121 passed, líneas 100 %. Propiedad de 500 casos (3 familias, 40–170 mm, JUSTIFY/LEFT/CENTER, DASHES/LINE, mínimo 1–10 mm): relleno después del texto, termina en xEnd, alcanza el mínimo, ninguno en justificados, CENTER simétrico ≤ 1e-4; pasa también con FC_SEED 1, 2 y 3. Las pruebas de T06 siguen pasando (su ayudante usa `blankFill: 'NONE'`).
 - L45 2026-11-28 E03-T07 VERIFY: `pnpm -w verify` → 26/26. S23 CUMPLE (40 mm libres → `{fromMm: fin + espacio, toMm: xEnd, kind: 'DASHES'}`; LINE y NONE también). S24 CUMPLE (por debajo del mínimo sin relleno; exactamente el mínimo con relleno; 2 mm libres con 3 mm por defecto → sin relleno). S25 CUMPLE ("COMPRAVENTA" centrado: dos rellenos de igual longitud, un espacio de separación a cada lado).
+- L46 2026-11-28 E03-T07 DONE: commit ebf0aed.
