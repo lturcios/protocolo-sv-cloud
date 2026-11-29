@@ -54,6 +54,8 @@ export interface BrokenLine {
   readonly end: LineEnd;
   /** Natural width: pieces plus the spaces between them, in font units. */
   readonly widthUnits: number;
+  /** Space after the last piece in its style (before a blank fill); 0 for an empty line. */
+  readonly trailingSpaceUnits: number;
   /** Source range of the words; an empty line has from = to at its break or paragraph end. */
   readonly from: number;
   readonly to: number;
@@ -125,11 +127,13 @@ class Breaker {
   closeLine(end: LineEnd, emptyAt: number): void {
     const first = this.#pieces[0];
     const last = this.#pieces.at(-1);
+    const trailingSpaceUnits = this.#spaceAfterLast();
     if (last !== undefined) last.spaceAfterUnits = 0;
     this.lines.push({
       pieces: this.#pieces,
       end,
       widthUnits: this.#width,
+      trailingSpaceUnits,
       from: first?.from ?? emptyAt,
       to: last?.to ?? emptyAt,
     });

@@ -60,6 +60,7 @@ export interface LaidOutLine {
   xStartMm: number; xEndMm: number; // área útil
   words: LaidOutWord[];             // palabras con x absoluta
   filler?: { fromMm: number; toMm: number; kind: 'DASHES' | 'LINE' };
+  leadingFiller?: { fromMm: number; toMm: number; kind: 'DASHES' | 'LINE' }; // solo CENTER: relleno simétrico a la izquierda (§6.7, E03-T07)
   justified: boolean;
   paragraphIndex: number;
   isParagraphEnd: boolean;
@@ -210,6 +211,11 @@ Para renglones no justificados (último del párrafo, `break`, alineación izqui
 - `LINE`: una línea recta a la altura de la línea base − 0.25 × tamaño.
 - `NONE`: sin relleno.
 
+Aclaraciones (E03-T07, `positionLine` con `blankFill` y `fillerMinMm`):
+- El espacio que separa el texto del relleno se mide en el estilo de la última palabra (el mismo criterio de §6.1). Un renglón vacío se rellena desde `xStart` hasta `xEnd`.
+- "Espacio restante" es la longitud del relleno (`toMm − fromMm`), ya descontado ese espacio; si es menor que `fillerMinMm`, no hay relleno. Exactamente igual al mínimo sí se rellena.
+- Los renglones justificados nunca llevan relleno; todos los demás (`fillable`) pueden llevarlo.
+
 ### 6.5 Avance de posición
 `nextPosition(pos)`: si `line < lineCount(side)` → `line+1`; si `side = FRENTE` → `VUELTO` renglón 1 del mismo folio; si `VUELTO` → siguiente folio no inutilizado, `FRENTE` renglón 1. Si se supera `lastFolio`: advertencia `BOOK_OUT_OF_SHEETS` con los renglones faltantes; los renglones restantes se devuelven con `folio = lastFolio + k` marcados como virtuales (`virtual: true`) para que la UI muestre hojas faltantes.
 
@@ -218,6 +224,8 @@ Para renglones no justificados (último del párrafo, `break`, alineación izqui
 
 ### 6.7 Alineación CENTER
 Solo para títulos: el renglón se centra; con `blankFill` se rellena a ambos lados de forma simétrica (DR-041, OQ-002).
+
+Aclaraciones (E03-T07): las palabras empiezan en `xStart + (ancho útil − ancho natural) / 2` con espacios naturales (si el renglón no cabe, empieza en `xStart`). Con relleno, `leadingFiller` va de `xStart` hasta un espacio antes del texto, y `filler` es su espejo: empieza en `xStart + xEnd − leadingFiller.toMm`, así que las dos longitudes coinciden (diferencia ≤ 1e-4 mm por redondeo). Ambos usan el espacio de la última palabra, y si alguno queda por debajo de `fillerMinMm` no se dibuja ninguno. Un renglón vacío centrado se rellena como cualquier renglón vacío.
 
 ## 7. Invariantes (se prueban con fast-check)
 

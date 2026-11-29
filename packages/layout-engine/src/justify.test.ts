@@ -50,6 +50,8 @@ const options = (
   xEndMm: X_END,
   align: 'JUSTIFY',
   maxWordGapRatio: 3,
+  blankFill: 'NONE',
+  fillerMinMm: 3,
   ...overrides,
 });
 

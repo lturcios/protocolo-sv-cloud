@@ -23,6 +23,8 @@ export {
 } from './fonts/registry.js';
 export {
   positionLine,
+  type BlankFill,
+  type Filler,
   type LaidOutSegment,
   type LaidOutWord,
   type LineAlign,

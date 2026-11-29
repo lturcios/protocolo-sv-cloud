@@ -14,7 +14,17 @@ import type { BrokenLine, LinePiece } from './break-lines.js';
 import { round4 } from './canonical.js';
 import { unitsToMm, type TextStyle } from './measure.js';
 
-export type LineAlign = 'JUSTIFY' | 'LEFT';
+export type LineAlign = 'JUSTIFY' | 'LEFT' | 'CENTER';
+
+/** `Typography.blankFill` (spec 06 §5, DR-040). */
+export type BlankFill = 'DASHES' | 'LINE' | 'NONE';
+
+/** Blank fill drawn by the renderer between `fromMm` and `toMm` (spec 06 §6.4). */
+export interface Filler {
+  readonly fromMm: number;
+  readonly toMm: number;
+  readonly kind: 'DASHES' | 'LINE';
+}
 
 export interface PositionOptions {
   readonly unitsPerEm: number;
@@ -24,6 +34,9 @@ export interface PositionOptions {
   readonly align: LineAlign;
   /** Above this many natural spaces per gap, the line is aligned left (spec 06 §5). */
   readonly maxWordGapRatio: number;
+  readonly blankFill: BlankFill;
+  /** A filler shorter than this is not drawn (spec 06 §5, default 3 mm). */
+  readonly fillerMinMm: number;
 }
 
 export interface LaidOutSegment {
@@ -54,6 +67,10 @@ export interface PositionedLine {
   readonly fillable: boolean;
   /** End of the last word, or `xStartMm` for an empty line. */
   readonly contentEndMm: number;
+  /** Fill after the text up to `xEndMm` (§6.4); for CENTER, the right-hand one. */
+  readonly filler?: Filler;
+  /** CENTER only: fill from `xStartMm` up to the text, symmetric to `filler` (§6.7, DR-041). */
+  readonly leadingFiller?: Filler;
 }
 
 function styleOf(fontId: TextStyle['fontId'], sizePt: number, underline: boolean): TextStyle {
@@ -64,6 +81,9 @@ function styleOf(fontId: TextStyle['fontId'], sizePt: number, underline: boolean
 export function positionLine(line: BrokenLine, options: PositionOptions): PositionedLine {
   const { unitsPerEm, sizePt, xStartMm, xEndMm, align, maxWordGapRatio } = options;
   if (!(xEndMm > xStartMm)) throw new RangeError('xEndMm must be greater than xStartMm');
+  if (!Number.isFinite(options.fillerMinMm) || options.fillerMinMm < 0) {
+    throw new RangeError('fillerMinMm must be a number ≥ 0');
+  }
   const mm = (units: number) => unitsToMm(units, unitsPerEm, sizePt);
   const { pieces } = line;
   const gaps = pieces.length - 1;
@@ -76,6 +96,9 @@ export function positionLine(line: BrokenLine, options: PositionOptions): Positi
   });
   const justified =
     align === 'JUSTIFY' && line.end === 'WRAP' && gaps > 0 && extraMm >= 0 && spacesWithinRatio;
+  // CENTER: the same margin on both sides; a line wider than the area starts at xStart.
+  const lineStartMm =
+    align === 'CENTER' && pieces.length > 0 ? xStartMm + Math.max(0, extraMm / 2) : xStartMm;
 
   let unitsBefore = 0;
   const words = pieces.map((piece, index): LaidOutWord => {
@@ -84,20 +107,48 @@ export function positionLine(line: BrokenLine, options: PositionOptions): Positi
     const xMm =
       justified && isLast
         ? round4(round4(xEndMm) - widthMm)
-        : round4(xStartMm + mm(unitsBefore) + (justified ? index * gapExtraMm : 0));
+        : round4(lineStartMm + mm(unitsBefore) + (justified ? index * gapExtraMm : 0));
     unitsBefore += piece.widthUnits + piece.spaceAfterUnits;
     return placeWord(piece, xMm, widthMm, sizePt, mm);
   });
 
   const last = words.at(-1);
-  return {
-    xStartMm,
-    xEndMm,
-    words,
-    justified,
-    fillable: !justified,
-    contentEndMm: last === undefined ? xStartMm : round4(last.xMm + last.widthMm),
+  const contentEndMm = last === undefined ? xStartMm : round4(last.xMm + last.widthMm);
+  const placed = { xStartMm, xEndMm, words, justified, fillable: !justified, contentEndMm };
+  if (justified || options.blankFill === 'NONE') return placed;
+  const fill = {
+    kind: options.blankFill,
+    minMm: options.fillerMinMm,
+    spaceMm: mm(line.trailingSpaceUnits),
   };
+  return { ...placed, ...fillers(placed, align === 'CENTER' ? lineStartMm : null, fill) };
+}
+
+/**
+ * Blank fill of a line that is not justified. After the text it starts one space (in the style
+ * of the last word) after the last word, or at xStart on an empty line, and ends at xEnd. A
+ * centered line gets two fillers: the leading one ends one space before the text and the trailing
+ * one mirrors it, so both have the same length. Any filler shorter than the minimum is dropped
+ * (for CENTER, both).
+ */
+function fillers(
+  line: Pick<PositionedLine, 'xStartMm' | 'xEndMm' | 'words' | 'contentEndMm'>,
+  centeredStartMm: number | null,
+  fill: { readonly kind: 'DASHES' | 'LINE'; readonly minMm: number; readonly spaceMm: number },
+): Pick<PositionedLine, 'filler' | 'leadingFiller'> {
+  const { xStartMm, xEndMm, words, contentEndMm } = line;
+  const { kind, minMm, spaceMm } = fill;
+  if (centeredStartMm !== null && words.length > 0) {
+    const leadingTo = round4(centeredStartMm - spaceMm);
+    const trailingFrom = round4(xStartMm + xEndMm - leadingTo);
+    if (Math.min(leadingTo - xStartMm, xEndMm - trailingFrom) < minMm) return {};
+    return {
+      leadingFiller: { fromMm: xStartMm, toMm: leadingTo, kind },
+      filler: { fromMm: trailingFrom, toMm: xEndMm, kind },
+    };
+  }
+  const fromMm = words.length === 0 ? xStartMm : round4(contentEndMm + spaceMm);
+  return xEndMm - fromMm < minMm ? {} : { filler: { fromMm, toMm: xEndMm, kind } };
 }
 
 function placeWord(
