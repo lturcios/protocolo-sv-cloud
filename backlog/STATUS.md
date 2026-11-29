@@ -59,7 +59,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E03-T10 | Suite de propiedades · M | E03-T09 | DONE | 2026-11-28 | 513961f |   |
 | E03-T11 | Golden files · M | E03-T09 | DONE | 2026-11-28 | 97bd2f7 |   |
 | E03-T12 | Rendimiento · S | E03-T09 | DONE | 2026-11-29 | 9512326 |   |
-| E03-T13 | Revisión `layout-qa` y cierre de la épica · S | E03-T10, E03-T11, E03-T12 | IN_PROGRESS |   |   |   |
+| E03-T13 | Revisión `layout-qa` y cierre de la épica · S | E03-T10, E03-T11, E03-T12 | DONE | 2026-11-29 | 612948a |   |
 
 ## E04 · Render PDF y calibración (`@psv/pdf-renderer`)
 
