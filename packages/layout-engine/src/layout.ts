@@ -22,7 +22,7 @@ import {
 } from '@psv/domain';
 import type { TypographyFamily } from '@psv/fonts';
 import { breakParagraph, type BrokenLine, type Hyphenation } from './break-lines.js';
-import { canonicalJson } from './canonical.js';
+import { canonicalSha256Hex } from './canonical.js';
 import { createLineFlow, type FlowBook, type LineSlot, type SheetGeometry } from './flow.js';
 import type { FontRegistry } from './fonts/registry.js';
 import {
@@ -33,7 +33,6 @@ import {
   type LineAlign,
 } from './justify.js';
 import { createMeasurer, type Measurer, type TextStyle } from './measure.js';
-import { sha256Hex } from './sha256.js';
 import { tokenizeDoc } from './tokenize.js';
 import { ENGINE_VERSION } from './version.js';
 
@@ -167,7 +166,7 @@ export function createLayoutEngine(
   function layout(input: LayoutInput): LayoutResult {
     const { doc, sheet, typography, start, book } = input;
     assertTypography(typography);
-    const inputHash = sha256Hex(canonicalJson(input));
+    const inputHash = canonicalSha256Hex(input);
     const flow = createLineFlow({ start, book, sheet });
     const zoneStart = reservedZoneStart(input);
     const tokenized = tokenizeDoc(
@@ -288,7 +287,7 @@ export function createLayoutEngine(
       next,
       sidesUsed,
       warnings,
-      outputHash: sha256Hex(canonicalJson({ lines, end, next })),
+      outputHash: canonicalSha256Hex({ lines, end, next }),
     };
   }
 

@@ -64,7 +64,7 @@ export interface TokenizedDoc {
 }
 
 const PARAGRAPH_SEPARATOR = String.fromCharCode(10);
-const SPACE = ' ';
+const SPACE_CODE = 0x20;
 
 const styleOf = (run: TextRun): SegmentStyle => ({
   bold: run.bold === true,
@@ -82,34 +82,52 @@ export function spaceStyleAfter(word: Word): SegmentStyle {
   return last.style;
 }
 
-/** Builds the words of one paragraph while walking its normalized runs. */
+interface OpenSegment {
+  readonly style: SegmentStyle;
+  readonly from: number;
+  to: number;
+  text: string;
+}
+
+/**
+ * Builds the words of one paragraph. A segment grows by whole pieces of a run (one slice of the
+ * run's own flat string per piece), never character by character, so there is no object or
+ * string per character (E03-T12). Slicing the growing plain text instead would flatten it on
+ * every word: a quadratic cost.
+ */
 class ParagraphBuilder {
   readonly items: (Word | LineBreak)[] = [];
-  #segments: WordSegment[] = [];
+  #open: OpenSegment[] = [];
 
-  /** Adds one character of a word at plain offset `at`. */
-  addChar(char: string, style: SegmentStyle, at: number): void {
-    const last = this.#segments.at(-1);
-    if (last !== undefined && last.to === at && sameStyle(last.style, style)) {
-      this.#segments[this.#segments.length - 1] = { ...last, text: last.text + char, to: at + 1 };
+  /** Adds `piece` (plain offsets [from, to)), all with `style`, to the current word. */
+  extend(style: SegmentStyle, piece: string, from: number, to: number): void {
+    const last = this.#open.at(-1);
+    if (last !== undefined && last.to === from && sameStyle(last.style, style)) {
+      last.to = to;
+      last.text += piece;
     } else {
-      this.#segments.push({ text: char, style, from: at, to: at + 1 });
+      this.#open.push({ style, from, to, text: piece });
     }
   }
 
   endWord(): void {
-    const first = this.#segments[0];
-    const last = this.#segments.at(-1);
+    const first = this.#open[0];
+    const last = this.#open.at(-1);
     if (first === undefined || last === undefined) return;
-    const text = this.#segments.map((segment) => segment.text).join('');
+    const segments = this.#open.map(({ style, from, to, text }): WordSegment => ({
+      text,
+      style,
+      from,
+      to,
+    }));
     this.items.push({
       kind: 'word',
-      text,
-      segments: this.#segments,
+      text: segments.length === 1 ? first.text : segments.map((segment) => segment.text).join(''),
+      segments,
       from: first.from,
       to: last.to,
     });
-    this.#segments = [];
+    this.#open = [];
   }
 
   addBreak(at: number): void {
@@ -133,12 +151,21 @@ export function tokenizeDoc(doc: ResolvedDoc, options: NormalizeOptions = {}): T
         continue;
       }
       const style = styleOf(run);
-      // By code unit, so each offset is one step; the separator " " is a single unit and a
-      // surrogate pair is rebuilt when its two units join the same segment.
-      for (const unit of run.text.split('')) {
-        if (unit === SPACE) builder.endWord();
-        else builder.addChar(unit, style, text.length);
-        text += unit;
+      const base = text.length;
+      text += run.text;
+      // Offsets count code units; the only separator, " ", is one unit, so a surrogate pair
+      // always stays inside one range.
+      let i = 0;
+      while (i < run.text.length) {
+        if (run.text.charCodeAt(i) === SPACE_CODE) {
+          builder.endWord();
+          i++;
+          continue;
+        }
+        let j = i + 1;
+        while (j < run.text.length && run.text.charCodeAt(j) !== SPACE_CODE) j++;
+        builder.extend(style, run.text.slice(i, j), base + i, base + j);
+        i = j;
       }
     }
     builder.endWord();

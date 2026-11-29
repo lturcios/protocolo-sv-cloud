@@ -44,6 +44,8 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - S37 [E03-T11] Existen al menos los 15 casos listados en spec §10.
 - S38 [E03-T11] `pnpm --filter @psv/layout-engine test:golden` pasa dos veces seguidas sin cambios.
 - S39 [E03-T11] `golden:update` exige variable `CONFIRM_GOLDEN=1`.
+- S40 [E03-T12] `pnpm --filter @psv/layout-engine bench` reporta mediana ≤ 150 ms para el caso de 30 caras en la máquina de desarrollo (registrar especificaciones de la máquina en el Log).
+- S41 [E03-T12] Ningún golden cambia por las optimizaciones.
 
 ## Tasks
 
@@ -58,6 +60,7 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - [x] E03-T09 · S30–S34 · ruta: packages/layout-engine · inline · commit: 0095c96
 - [x] E03-T10 · S35–S36 · ruta: packages/layout-engine · inline · commit: 513961f
 - [x] E03-T11 · S37–S39 · ruta: packages/layout-engine/test/golden · inline · commit: 97bd2f7
+- [ ] E03-T12 · S40–S41 · ruta: packages/layout-engine · inline · commit: —
 
 ## Log
 
@@ -137,3 +140,9 @@ Rama: `feat/E03-layout-engine` (desde `main` e04f129) · Ficha: `backlog/epics/E
 - L70 2026-11-28 E03-T11 revisión de las salidas antes de aceptarlas: 03 pasa de 1F24 a 1V1; 05 salta el folio 3 inutilizado a 4F1; 07 corta con "-" (fin 200.7431 ≤ xEnd 201) y WORD_TOO_LONG en 1F2; 08 deja renglón vacío con relleno; 09 párrafo vacío con relleno; 10 título centrado con relleno a ambos lados; 13 renglón virtual 3F1 y BOOK_OUT_OF_SHEETS {1}; 15 "Straße" → "STRASSE"; 06 con segmentos. Todo según la spec.
 - L71 2026-11-28 E03-T11 VERIFY: `pnpm -w verify` → 27/27 (incluye `test:golden`, 24 passed). S37 CUMPLE (23 casos ≥ 15, con prueba que lo exige). S38 CUMPLE (dos corridas seguidas pasan; checksum de las 23 salidas idéntico antes y después de otra corrida: 9d547e84e8a2619c). S39 CUMPLE (sin variable → exit 1, "golden:update refused…", 0 archivos escritos; con `CONFIRM_GOLDEN=1` → 23 escritos). Prueba en contra: `ENGINE_VERSION` cambiado a 1.0.1 temporalmente → 23 golden fallan (revertido; salidas intactas).
 - L72 2026-11-28 E03-T11 DONE: commit 97bd2f7.
+- L73 2026-11-28 E03-T12 tarea original: "Rendimiento. Objetivo: benchmark de 720 renglones ≤ 150 ms y optimizaciones necesarias." (NFR-PERF-01, spec §9)
+- L74 2026-11-28 E03-T12 máquina de desarrollo: Intel Core i7-8750H @ 2.20 GHz (6 núcleos, 12 hilos), 32 GB, Windows 11 Pro 10.0.26300, Node 22.15.0. Laptop con Teams, Docker, AWCC y DPTF activos: la carga de CPU osciló entre 34 % y 98 % durante la tarea (registrada junto a cada corrida).
+- L75 2026-11-28 E03-T12 RED: `pnpm --filter @psv/layout-engine bench` (720 renglones exactos, 10 788 palabras) → mediana 292.5 ms, falla.
+- L76 2026-11-28 E03-T12 perfil (`node --cpu-prof` sobre un script suelto que importa `dist`, en el scratchpad; Vitest cierra su proceso antes de escribir el perfil): huellas ~40 % (`sha256` 18.7 %, `canonicalJson` ~18 %), recolector de basura 9–29 %, normalización de @psv/domain ~20 %, caché LRU 4–7 %.
+- L77 2026-11-28 E03-T12 optimizaciones, cada una con sus pruebas en verde: (1) SHA-256 sin asignación por bloque (locales, `| 0`, lectura directa; solo el bloque final se copia); (2) `canonicalJson` con bucles y un solo string, claves entrecomilladas en caché acotada, ciclos con una pila revisada solo pasados 64 niveles; (3) `Sha256` incremental y `canonicalSha256Hex`: el mismo serializador alimenta el hash sin construir el texto (propiedad: = `sha256Hex(canonicalJson(v))`, y cualquier partición del texto da el mismo hash); (4) caché LRU de dos generaciones (un acierto no reordena); (5) @psv/domain: camino rápido para unidades < U+0300 seguidas de otra < U+0300 (verificado: todo punto de código < U+0300 es estable ante NFC y no hay marcas combinantes antes de U+0300; diferencial viejo vs nuevo en 40 000 documentos con marcas, sustitutos, NBSP, ß y mayúsculas → 0 diferencias; commit propio ac8d23a); (6) tokenizador sin objeto por carácter. En (6) cometí una regresión: recortar del texto global en crecimiento lo aplanaba en cada palabra (costo cuadrático; A/B 121.7 → 157.8 ms); corregido recortando del texto plano de cada run (A/B en el mismo proceso: 122.9 → 107.1 ms y 102.1 → 98.4 ms, salida idéntica). Las pruebas de (3) se escribieron después del código (sin RED propio).
+- L78 2026-11-28 E03-T12 VERIFY: bench con carga 39/37/53 % → medianas 113.5 / 115.2 / 107.0 ms (p90 144.7 / 139.6 / 135.9; mínimos 87–91). Con la máquina saturada (71–98 %) llegó a 233–320 ms: el límite depende de la carga ajena. S40 CUMPLE (tres corridas seguidas ≤ 150 ms en condiciones normales). S41 CUMPLE (`test:golden` 24/24 y checksum de las 23 salidas idéntico al de E03-T11: 9d547e84e8a2619c). `pnpm -w verify` → 27/27; layout-engine 164 tests, domain 179.

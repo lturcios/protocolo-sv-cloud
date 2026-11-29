@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, inject, it } from 'vitest';
-import { sha256Hex, utf8Bytes } from './index.js';
+import { Sha256, sha256Hex, utf8Bytes } from './index.js';
 
 // Expected digests: NIST FIPS 180-4 examples, plus boundary cases computed once with Node's
 // crypto (the engine itself may not use it, ADR-0001).
@@ -97,5 +97,46 @@ describe('utf8Bytes (E03-T01)', () => {
     expect([...utf8Bytes('aé€😀')]).toEqual([
       0x61, 0xc3, 0xa9, 0xe2, 0x82, 0xac, 0xf0, 0x9f, 0x98, 0x80,
     ]);
+  });
+});
+
+describe('Sha256 incremental (E03-T12)', () => {
+  it('property: any split of the text gives the digest of the whole text (500 runs)', () => {
+    fc.assert(
+      fc.property(
+        fc.string({ unit: 'binary', maxLength: 200 }),
+        fc.array(fc.nat(), { maxLength: 6 }),
+        (text, cuts) => {
+          const points = [...new Set(cuts.map((cut) => cut % (text.length + 1)))].sort(
+            (a, b) => a - b,
+          );
+          const hash = new Sha256();
+          let from = 0;
+          for (const point of points) {
+            hash.update(text.slice(from, point));
+            from = point;
+          }
+          hash.update(text.slice(from));
+          expect(hash.digestHex()).toBe(sha256Hex(text));
+        },
+      ),
+      { numRuns: 500, seed: inject('fcSeed') },
+    );
+  });
+
+  it('joins a surrogate pair split across updates; a lone high surrogate at the end is U+FFFD', () => {
+    const smile = '😀';
+    const split = new Sha256().update(smile.charAt(0)).update(smile.charAt(1)).digestHex();
+    expect(split).toBe(sha256Hex(smile));
+    const lone = new Sha256().update(`a${smile.charAt(0)}`).digestHex();
+    expect(lone).toBe(sha256Hex(Uint8Array.from([0x61, 0xef, 0xbf, 0xbd])));
+  });
+
+  it('rejects an update after digest', () => {
+    const hash = new Sha256().update('abc');
+    expect(hash.digestHex()).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+    expect(() => hash.update('d')).toThrow(/after digest/);
   });
 });

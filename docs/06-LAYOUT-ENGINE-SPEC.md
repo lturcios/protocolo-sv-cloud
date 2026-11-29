@@ -283,6 +283,11 @@ type PatchItem =
 - Caché de anchos por (fontId, sizePt, palabra) con LRU de 20k entradas. Implementado (E03-T03) por (fontId, palabra) en unidades de fuente: el tamaño solo multiplica al convertir a mm, así que la misma entrada sirve para todos los tamaños con el mismo resultado.
 - Objetivo NFR-PERF-01: 720 renglones ≤ 150 ms. Benchmark en `packages/layout-engine/bench/`.
 
+Aclaraciones (E03-T12):
+- `pnpm --filter @psv/layout-engine bench`: 720 renglones exactos (30 caras de 24 del perfil por defecto, SERIF 12, justificado, una palabra en negrita cada 17), 30 corridas en caliente tras una en frío; reporta mediana, mínimo y p90, y falla si la mediana pasa de 150 ms. No forma parte de `verify` (depende de la máquina).
+- La caché de anchos es una LRU aproximada de dos generaciones (recientes y anteriores): un acierto en recientes no reordena nada. No puede cambiar la salida, porque solo evita volver a medir.
+- `inputHash` y `outputHash` se calculan con `canonicalSha256Hex`: el mismo serializador que `canonicalJson`, alimentando un SHA-256 incremental, sin construir el texto completo.
+
 ## 10. Golden files
 
 - `packages/layout-engine/test/golden/cases/*.input.json` → `*.output.json`.

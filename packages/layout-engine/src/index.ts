@@ -11,7 +11,7 @@ export {
   type PieceSegment,
   type WordTooLongWarning,
 } from './break-lines.js';
-export { canonicalJson, round4 } from './canonical.js';
+export { canonicalJson, canonicalSha256Hex, round4 } from './canonical.js';
 export {
   createLineFlow,
   placeLines,
@@ -60,7 +60,7 @@ export {
   type TextStyle,
   type WordMeasure,
 } from './measure.js';
-export { sha256, sha256Hex, utf8Bytes } from './sha256.js';
+export { Sha256, sha256, sha256Hex, utf8Bytes } from './sha256.js';
 export {
   spaceStyleAfter,
   tokenizeDoc,

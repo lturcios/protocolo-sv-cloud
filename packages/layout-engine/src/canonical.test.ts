@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, inject, it } from 'vitest';
-import { canonicalJson, ENGINE_VERSION, round4 } from './index.js';
+import { canonicalJson, canonicalSha256Hex, ENGINE_VERSION, round4, sha256Hex } from './index.js';
 
 describe('ENGINE_VERSION (spec 06)', () => {
   it('starts at 1.0.0', () => {
@@ -121,6 +121,33 @@ describe('canonicalJson (E03-T01)', () => {
       }),
       { numRuns: 500, seed: inject('fcSeed') },
     );
+  });
+});
+
+describe('canonicalSha256Hex (E03-T12)', () => {
+  it('equals sha256Hex(canonicalJson(value)) for any JSON value (500 runs)', () => {
+    const value = fc.letrec((tie) => ({
+      v: fc.oneof(
+        { depthSize: 'small' },
+        fc.constant(null),
+        fc.boolean(),
+        fc.string({ unit: 'binary' }),
+        fc.double({ noNaN: true, noDefaultInfinity: true, min: -1e9, max: 1e9 }),
+        fc.array(tie('v')),
+        fc.dictionary(fc.string(), tie('v')),
+      ),
+    })).v;
+    fc.assert(
+      fc.property(value, (v) => {
+        expect(canonicalSha256Hex(v)).toBe(sha256Hex(canonicalJson(v)));
+      }),
+      { numRuns: 500, seed: inject('fcSeed') },
+    );
+  });
+
+  it('rejects what canonicalJson rejects', () => {
+    expect(() => canonicalSha256Hex({ d: new Date(0) })).toThrow(TypeError);
+    expect(() => canonicalSha256Hex([Number.NaN])).toThrow(RangeError);
   });
 });
 

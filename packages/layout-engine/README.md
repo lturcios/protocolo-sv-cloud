@@ -112,6 +112,11 @@ result for 23 cases, laid out on the default sheet profile.
   (PowerShell: `$env:CONFIRM_GOLDEN=1` first). Review the diff, bump `ENGINE_VERSION` if the
   output changed, and record why in the ODD log.
 
+## Performance
+
+`pnpm --filter @psv/layout-engine bench` lays out 720 lines (30 sides) and fails when the median
+exceeds 150 ms (NFR-PERF-01). It is not part of `verify`, because timings depend on the machine.
+
 ## Not yet
 
 - `layoutPatch` (amendments) arrives in E09.
