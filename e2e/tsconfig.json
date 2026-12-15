@@ -4,5 +4,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["tests", "playwright.config.ts", "e2e.env.ts"]
+  "include": ["tests", "fixtures", "playwright.config.ts", "e2e.env.ts"]
 }

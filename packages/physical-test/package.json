@@ -1,0 +1,26 @@
+{
+  "name": "@psv/physical-test",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "psv-physical-test": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@psv/api-contract": "workspace:*",
+    "@psv/domain": "workspace:*",
+    "@psv/fonts": "workspace:*",
+    "@psv/layout-engine": "workspace:*",
+    "@psv/pdf-renderer": "workspace:*"
+  },
+  "devDependencies": {
+    "@psv/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "pdf-lib": "1.17.1"
+  }
+}

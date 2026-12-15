@@ -12,7 +12,11 @@
     "@playwright/test": "1.65.1",
     "@psv/api": "workspace:*",
     "@psv/config": "workspace:*",
+    "@psv/fonts": "workspace:*",
+    "@psv/layout-engine": "workspace:*",
+    "@psv/pdf-renderer": "workspace:*",
     "@psv/web": "workspace:*",
-    "@types/node": "22.20.7"
+    "@types/node": "22.20.7",
+    "vite": "8.4.0"
   }
 }

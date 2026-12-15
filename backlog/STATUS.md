@@ -65,14 +65,14 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 
 | ID | Tarea | Depende de | Estado | Fecha | Commit | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| E04-T01 | Andamiaje y página en milímetros · S | E03-T09 | TODO |   |   |   |
-| E04-T02 | Render de renglones de protocolo · M | E04-T01, E03-T02 | TODO |   |   |   |
-| E04-T03 | Perfil de impresora y calibración por dos puntos · S | E04-T02 | TODO |   |   |   |
-| E04-T04 | Modos prueba y calibración · M | E04-T03 | TODO |   |   |   |
-| E04-T05 | Huella reproducible Node = navegador · M | E04-T02 | TODO |   |   |   |
-| E04-T06 | Golden PDF rasterizado · S | E04-T04 | TODO |   |   |   |
-| E04-T07 | Modo documento (carta) · M | E04-T02 | TODO |   |   |   |
-| E04-T08 | CLI de prueba física · S | E04-T04 | TODO |   |   |   |
+| E04-T01 | Andamiaje y página en milímetros · S | E03-T09 | DONE | 2026-11-29 | 1d84586 |   |
+| E04-T02 | Render de renglones de protocolo · M | E04-T01, E03-T02 | DONE | 2026-11-29 | 964a8f1 |   |
+| E04-T03 | Perfil de impresora y calibración por dos puntos · S | E04-T02 | DONE | 2026-11-29 | f870bb0 |   |
+| E04-T04 | Modos prueba y calibración · M | E04-T03 | DONE | 2026-11-29 | 87b8371 |   |
+| E04-T05 | Huella reproducible Node = navegador · M | E04-T02 | DONE | 2026-11-29 | 8570541 |   |
+| E04-T06 | Golden PDF rasterizado · S | E04-T04 | DONE | 2026-11-29 | 5ffee8f |   |
+| E04-T07 | Modo documento (carta) · M | E04-T02 | DONE | 2026-11-29 | f476e30 |   |
+| E04-T08 | CLI de prueba física · S | E04-T04 | DONE | 2026-11-29 | 8ea9169 |   |
 | E04-T09 | Prueba física en impresoras reales (Puerta G1) **(HUMANO)** · S | E04-T08, E00-T10 | TODO |   |   |   |
 
 ## E05 · Backend base: inquilinos, autenticación, RLS, bitácora, archivos
