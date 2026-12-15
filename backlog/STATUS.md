@@ -74,6 +74,9 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E04-T07 | Modo documento (carta) · M | E04-T02 | DONE | 2026-11-29 | f476e30 |   |
 | E04-T08 | CLI de prueba física · S | E04-T04 | DONE | 2026-11-29 | 8ea9169 |   |
 | E04-T09 | Prueba física en impresoras reales (Puerta G1) **(HUMANO)** · S | E04-T08, E00-T10 | TODO |   |   |   |
+| E04-T10 | Relleno simétrico del título centrado · S | E04-T02 | TODO |   |   |   |
+| E04-T11 | Cobertura del golden: VUELTO, impresora y control negativo · S | E04-T06 | TODO |   |   |   |
+| E04-T12 | Trazabilidad del PDF: /ID, engineVersion y versión del renderer · S | E04-T05 | TODO |   |   |   |
 
 ## E05 · Backend base: inquilinos, autenticación, RLS, bitácora, archivos
 
@@ -116,7 +119,7 @@ Regenerar conservando estados: `node scripts/backlog-check.mjs --write`. Fechas 
 | E07-T05 | Ajustes: notario, tipografía, perfiles de hoja · M | E07-T01, E06-T02 | TODO |   |   |   |
 | E07-T06 | Editor TipTap · L | E07-T01, E06-T08 | TODO |   |   |   |
 | E07-T07 | Web Worker de maquetación y fuentes · M | E07-T06, E03-T09 | TODO |   |   |   |
-| E07-T08 | Vista de hoja (SVG) · L | E07-T07 | TODO |   |   |   |
+| E07-T08 | Vista de hoja (SVG) · L | E07-T07, E04-T10 | TODO |   |   |   |
 | E07-T09 | Vínculo vista de hoja ↔ editor · M | E07-T08 | TODO |   |   |   |
 | E07-T10 | Barra de tipografía, posición de inicio y advertencias · M | E07-T08 | TODO |   |   |   |
 | E07-T11 | Responsive y móvil · M | E07-T10 | TODO |   |   |   |

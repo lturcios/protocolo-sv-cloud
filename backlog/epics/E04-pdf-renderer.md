@@ -124,3 +124,43 @@
   2. Todas las desviaciones tras calibrar ≤ 0.5 mm, o se abre una tarea de corrección con el análisis.
 - **DoD específica:** decisión G1 registrada en Engram `decision/gate-g1`.
 - **Verificación:** revisión del archivo de resultados
+
+### E04-T10 — Relleno simétrico del título centrado
+- **Objetivo:** alinear el relleno izquierdo del renglón centrado a `fromMm` (espejo del derecho) y precisar en docs/06 §6.4 y §6.7 cómo se alinea cada relleno y cómo se subraya entre palabras.
+- **Por qué:** revisión `layout-qa` de E04 (SF-2, N-5): con COMPRAVENTA en Serif 12, el relleno izquierdo deja 1.25 mm libres junto al margen y el derecho llega al margen; la spec dice "simétrica" sin definir la alineación. La vista de hoja (E07-T08) debe dibujar lo mismo.
+- **Refs:** docs/06 §6.4 y §6.7, ADR-0001, `packages/pdf-renderer/src/protocol.ts` (leadingFiller)
+- **Depende de:** E04-T02
+- **Skills:** psv-layout-engine, psv-pdf-print
+- **Tamaño:** S · **HUMANO:** no
+- **Criterios de aceptación:**
+  1. En un título centrado con relleno, la distancia del margen izquierdo al primer guion es igual a la del último guion al margen derecho (±0.01 mm).
+  2. docs/06 describe la alineación de cada relleno y el subrayado entre palabras.
+- **DoD específica:** golden `protocolo` regenerado con el diff explicado en el Log; `RENDERER_VERSION` actualizado.
+- **Verificación:** `pnpm --filter @psv/pdf-renderer test` y `test:golden`
+
+### E04-T11 — Cobertura del golden: VUELTO, impresora y control negativo
+- **Objetivo:** agregar al golden un caso con corrección de impresora distinta por cara que rasterice también el VUELTO, y un control negativo que demuestre que un corrimiento de 0.5 mm se detecta.
+- **Por qué:** revisión `layout-qa` de E04 (SF-4, SF-5): `raster.ts` usa `-singlefile` (solo la página 1), ningún caso usa `printer` y la igualdad Node = navegador (S13) solo se comprobó a mano porque la CI no corre e2e.
+- **Refs:** docs/12 §Golden, `packages/pdf-renderer/test/golden/`, `e2e/pdf-hash`
+- **Depende de:** E04-T06
+- **Skills:** psv-pdf-print, psv-testing
+- **Tamaño:** S · **HUMANO:** no
+- **Criterios de aceptación:**
+  1. Existe el caso `protocolo-calibrado` con FRENTE y VUELTO rasterizados y comparados.
+  2. Una prueba renderiza con `dxMm: 0.5` y exige píxeles distintos contra el golden.
+  3. La CI corre `pnpm -w e2e -- --grep pdf-hash`, o queda registrada la razón para no hacerlo.
+- **DoD específica:** —
+- **Verificación:** `pnpm --filter @psv/pdf-renderer test:golden` (con poppler o `PSV_GOLDEN_DOCKER=1`)
+
+### E04-T12 — Trazabilidad del PDF: /ID, engineVersion y versión del renderer
+- **Objetivo:** escribir en el PDF un `/ID` derivado del `outputHash` del `LayoutResult`, y `engineVersion` y `outputHash` en los metadatos; crear `packages/pdf-renderer/CHANGELOG.md` con la regla de subir `RENDERER_VERSION` cada vez que cambie un golden.
+- **Por qué:** revisión `layout-qa` de E04 (SF-6): hoy el PDF solo lleva `Creator`, sin `/ID` ni versión del motor, así que dos PDF del mismo folio hechos con versiones distintas no se distinguen ni se ligan a su `LayoutResult` (ADR-0002, skill psv-pdf-print).
+- **Refs:** ADR-0002, skill psv-pdf-print, `packages/pdf-renderer/src/pdf.ts`, `src/version.ts`
+- **Depende de:** E04-T05
+- **Skills:** psv-pdf-print
+- **Tamaño:** S · **HUMANO:** no
+- **Criterios de aceptación:**
+  1. El trailer del PDF tiene `/ID [<h> <h>]` derivado del `outputHash`, y los metadatos traen `engineVersion` y `outputHash`.
+  2. Dos renders de la misma entrada siguen dando el mismo sha256 (S12) y Node = navegador (S13).
+- **DoD específica:** golden y huellas e2e regenerados con el diff explicado en el Log.
+- **Verificación:** `pnpm --filter @psv/pdf-renderer test`, `test:golden` y `pnpm -w e2e -- --grep pdf-hash`

@@ -108,7 +108,7 @@
 - **Objetivo:** componente `SheetView` según la skill: fondo, palabras en mm, subrayados, rellenos, numeración opcional, miniaturas de caras, zoom 50–200%, caras congeladas con candado.
 - **Por qué:** FR-EDIT-03; "pantalla = papel".
 - **Refs:** FR-EDIT-03, docs/10 P-05
-- **Depende de:** E07-T07
+- **Depende de:** E07-T07, E04-T10
 - **Skills:** psv-frontend-react, psv-layout-engine
 - **Tamaño:** L · **HUMANO:** no
 - **Criterios de aceptación:**
