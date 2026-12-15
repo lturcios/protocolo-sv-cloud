@@ -13,9 +13,16 @@ import {
   type Typography,
 } from '@psv/layout-engine';
 import fc from 'fast-check';
-import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { describe, expect, inject, it } from 'vitest';
-import { embedPdfFont, planProtocol, renderProtocol, type ProtocolInput } from './index.js';
+import {
+  embedPdfFont,
+  pdfPoint,
+  planProtocol,
+  renderProtocol,
+  type DrawOp,
+  type ProtocolInput,
+} from './index.js';
 
 const registry = createFontRegistry();
 for (const id of FONT_IDS) registry.register(id, loadFontBytes(id));
@@ -290,5 +297,53 @@ describe('width parity with the engine (pantalla = papel)', () => {
       ),
       { numRuns: 300, seed: inject('fcSeed') },
     );
+  });
+});
+
+describe('PDF coordinates match the plan in mm (pantalla = papel)', () => {
+  /** Decoded content stream of the first page. */
+  async function firstPageContent(bytes: Uint8Array): Promise<string> {
+    const pdf = await PDFDocument.load(bytes);
+    const contents = pdf.getPage(0).node.get(PDFName.of('Contents'));
+    const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
+    return refs
+      .map((ref) => (ref === undefined ? undefined : pdf.context.lookup(ref)))
+      .filter((stream): stream is PDFRawStream => stream instanceof PDFRawStream)
+      .map((stream) => new TextDecoder().decode(decodePDFRawStream(stream).decode()))
+      .join('\n');
+  }
+
+  const numbers = (match: RegExpMatchArray) => match.slice(1).map(Number);
+
+  it('every text origin and line end in the PDF is the plan position converted to points', async () => {
+    const input = inputOf(
+      layoutOf({
+        paragraphs: [{ runs: [text(LONG)] }, { runs: [text('Testigo', { underline: true })] }],
+      }),
+    );
+    const plan = planProtocol(input);
+    const ops = plan.pages[0]?.ops ?? [];
+    const content = await firstPageContent(await renderProtocol(input));
+
+    const texts = ops.filter((op): op is Extract<DrawOp, { kind: 'text' }> => op.kind === 'text');
+    const tms = [...content.matchAll(/\S+ \S+ \S+ \S+ (\S+) (\S+) Tm/gu)].map(numbers);
+    expect(tms).toHaveLength(texts.length);
+    texts.forEach((op, i) => {
+      const expected = pdfPoint(op.xMm, op.yMm, SHEET.heightMm);
+      expect(tms[i]?.[0], `x of "${op.text}"`).toBeCloseTo(expected.x, 6);
+      expect(tms[i]?.[1], `y of "${op.text}"`).toBeCloseTo(expected.y, 6);
+    });
+
+    const lines = ops.filter((op): op is Extract<DrawOp, { kind: 'line' }> => op.kind === 'line');
+    expect(lines.length).toBeGreaterThan(0);
+    const segments = [...content.matchAll(/(\S+) (\S+) m\s+(\S+) (\S+) l/gu)].map(numbers);
+    expect(segments).toHaveLength(lines.length);
+    lines.forEach((op, i) => {
+      const start = pdfPoint(op.x1Mm, op.y1Mm, SHEET.heightMm);
+      const end = pdfPoint(op.x2Mm, op.y2Mm, SHEET.heightMm);
+      [start.x, start.y, end.x, end.y].forEach((value, k) =>
+        expect(segments[i]?.[k]).toBeCloseTo(value, 6),
+      );
+    });
   });
 });
