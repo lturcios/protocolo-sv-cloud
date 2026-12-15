@@ -1,6 +1,7 @@
 // Golden PDF (E04-T06, docs/12): each case is rendered, rasterized with `pdftoppm -r 150` and
 // compared with test/golden/png/<case>.png using pixelmatch (threshold 0.1, 0 different pixels).
-// Without pdftoppm the comparison is skipped with a message; CI installs poppler-utils and runs it.
+// Without pdftoppm the comparison is skipped with a message locally; in CI (CI=true) a missing
+// pdftoppm fails, so the golden can never pass there without comparing (S16).
 // `golden:update` (CONFIRM_GOLDEN=1) rewrites the PNGs, with Docker when pdftoppm is missing.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -17,6 +18,7 @@ const DOCKER = process.env.PSV_GOLDEN_DOCKER === '1';
 const LOCAL = hasPdftoppm();
 const useDocker = !LOCAL && (UPDATE || DOCKER);
 const CAN_COMPARE = LOCAL || DOCKER;
+const IN_CI = process.env.CI === 'true' || process.env.CI === '1';
 const pngPath = (name: string) => new URL(`./png/${name}.png`, import.meta.url);
 
 describe('golden PDF (E04-T06)', () => {
@@ -28,6 +30,13 @@ describe('golden PDF (E04-T06)', () => {
       'parche-vacio',
       'documento',
     ]);
+  });
+
+  it.runIf(IN_CI)('CI can compare: pdftoppm is installed (S16)', () => {
+    expect(
+      LOCAL,
+      'pdftoppm is missing in CI: install poppler-utils (.github/workflows/ci.yml)',
+    ).toBe(true);
   });
 
   if (UPDATE) {
