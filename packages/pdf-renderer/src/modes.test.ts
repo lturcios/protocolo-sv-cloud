@@ -263,7 +263,10 @@ describe('test sheet on plain paper (E04-T04, FR-PRT-02)', () => {
 
   it.skipIf(!hasPdftotext())('S11: the mark is in the PDF text (pdftotext)', async () => {
     const text = extractText(await renderTest(testInput));
-    expect(text.replace(/\s+/gu, ' ')).toContain('PRUEBA – NO ES PROTOCOLO');
+    // Poppler (CI) extracts the rotated mark glyph by glyph with spaces in between
+    // ("P R U E B A – N O …") while Xpdf keeps the words; compare without whitespace.
+    const squash = (value: string) => value.replace(/\s+/gu, '');
+    expect(squash(text)).toContain(squash('PRUEBA – NO ES PROTOCOLO'));
   });
 
   it('rejects a background that is neither PNG nor JPEG', () => {
