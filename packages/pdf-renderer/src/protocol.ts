@@ -18,6 +18,7 @@ import {
   createMeasurer,
   fontIdFor,
   PT_TO_MM,
+  sha256Hex,
   type Filler,
   type FontRegistry,
   type LaidOutLine,
@@ -294,15 +295,19 @@ export async function drawPlan(
   printer?: PrinterProfile,
 ): Promise<void> {
   const embedded = new Map<FontId, PDFFont>();
-  const images = new Map<Uint8Array, PdfImage>();
+  // Keyed by content hash, not by buffer identity: the same image passed as one shared buffer or
+  // as two equal copies must embed once and give the same bytes (determinism, ADR-0002).
+  const images = new Map<string, PdfImage>();
   for (const page of plan.pages) {
     for (const op of page.ops) {
       if (op.kind === 'text' && !embedded.has(op.fontId)) {
         embedded.set(op.fontId, await embedPdfFont(pdf, op.fontId, fonts(op.fontId)));
-      } else if (op.kind === 'image' && !images.has(op.bytes)) {
+      } else if (op.kind === 'image') {
+        const key = sha256Hex(op.bytes);
+        if (images.has(key)) continue;
         assertImage(op.bytes);
         images.set(
-          op.bytes,
+          key,
           isPng(op.bytes) ? await pdf.embedPng(op.bytes) : await pdf.embedJpg(op.bytes),
         );
       }
@@ -341,7 +346,7 @@ export async function drawPlan(
           color: shade(op.gray),
         });
       } else {
-        const image = images.get(op.bytes);
+        const image = images.get(sha256Hex(op.bytes));
         if (image === undefined) throw new Error('Image not embedded');
         page.drawImage(image, {
           x: mmToPt(op.xMm),

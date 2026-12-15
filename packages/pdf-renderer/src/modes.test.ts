@@ -57,7 +57,7 @@ const registry = createFontRegistry();
 for (const id of FONT_IDS) registry.register(id, loadFontBytes(id));
 const engine = createLayoutEngine(registry);
 
-const layout: LayoutResult = engine.layout({
+const layoutInput: Parameters<typeof engine.layout>[0] = {
   doc: { paragraphs: [{ runs: [{ kind: 'text', text: 'Doy fe de lo expuesto.' }] }] },
   sheet: SHEET,
   typography: {
@@ -74,7 +74,8 @@ const layout: LayoutResult = engine.layout({
   },
   start: { folio: 1, side: 'FRENTE', line: 1 },
   book: { firstFolio: 1, lastFolio: 25, voidFolios: [] },
-});
+};
+const layout: LayoutResult = engine.layout(layoutInput);
 
 const testInput = {
   layout,
@@ -278,6 +279,29 @@ describe('test sheet on plain paper (E04-T04, FR-PRT-02)', () => {
   it('renders the same bytes twice', async () => {
     const input = { ...testInput, background: { FRENTE: PNG } };
     expect(await renderTest(input)).toEqual(await renderTest(input));
+  });
+
+  it('S12: the bytes depend on the background content, not on whether buffers are shared', async () => {
+    const twoSides = engine.layout({
+      ...layoutInput,
+      doc: {
+        paragraphs: [{ runs: [{ kind: 'text', text: 'Doy fe de lo expuesto. '.repeat(160) }] }],
+      },
+    });
+    expect(new Set(twoSides.sidesUsed.map(({ side }) => side))).toEqual(
+      new Set(['FRENTE', 'VUELTO']),
+    );
+    const shared = await renderTest({
+      ...testInput,
+      layout: twoSides,
+      background: { FRENTE: PNG, VUELTO: PNG },
+    });
+    const copied = await renderTest({
+      ...testInput,
+      layout: twoSides,
+      background: { FRENTE: PNG, VUELTO: PNG.slice() },
+    });
+    expect(copied).toEqual(shared);
   });
 });
 
